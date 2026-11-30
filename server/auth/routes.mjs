@@ -5,6 +5,7 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 import { findCandidate } from '../../src/assortment-registry.mjs';
+import {priceForSku,euro} from '../../src/assortment-prices.mjs';
 const prefix = '/api/beheer';
 const cookieSession = 'aura_beheer_session';
 const cookieCsrf = 'aura_beheer_csrf';
@@ -199,7 +200,11 @@ export function mountAdminRoutes(app,{adminStore,config,now=Date.now}) {
       const lead=await adminStore.getLead(req.beheerUser,req.params.requestId);
       const p=lead.profile||{};
       const pack=findCandidate(p.offerPhase||p.phase,p.moduleCount);
-      res.json({ok:true,lead:{...lead,selection:pack?{sku:pack.sku,assortmentStatus:pack.assortmentStatus}:null}});
+      const price=pack?priceForSku(pack.sku):null;
+      res.json({ok:true,lead:{...lead,selection:pack?{
+        sku:pack.sku,assortmentStatus:pack.assortmentStatus,
+        priceLabel:price?euro(price.incVatCents)+' incl. 21% btw en standaardinstallatie':null,
+      }:null}});
     }
     catch(error){backendError(res,error);}
   });
