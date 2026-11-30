@@ -30,6 +30,43 @@ export async function renderIvoStageHtml(){
   html=html.replaceAll('twaalf configuraties','14 configuraties');
   html=html.replaceAll('Twaalf configuraties','14 configuraties');
   html=html.replaceAll('9–27 kWh','9–54 kWh');
+  // A single catalog-based message replaces the obsolete 5/12-pack claims.
+  // Never publish stale marketing claims from legacy HTML/JSON-LD.
+  const faq=[
+    {question:'Welke HYXI AURA-pakketten biedt Thuisbatterij Team aan?',answer:'Veertien geprijsde BAT-Q9-/omvormerconfiguraties: twee voor 1 fase met 5 kW en twaalf voor 3 fasen met 5 tot 30 kW. De capaciteit loopt per beschikbare combinatie van 9 tot circa 54 kWh. Alle nieuwe installatievarianten vereisen technische bevestiging.'},
+    {question:'Zijn de HYXI AURA-prijzen inclusief installatie?',answer:'Ja. De veertien door Ivo aangeleverde consumentenprijzen zijn inclusief 21% btw en standaardinstallatie. Afwijkend meerwerk wordt na de installatiecheck afzonderlijk besproken. Prijzen zijn geen automatisch bindende offerte.'},
+    {question:'Kan ik elke omvormer met zes BAT-Q9-modules combineren?',answer:'Nee, dat is niet bevestigd. Alleen de veertien geselecteerde combinatiekandidaten hebben een prijs; technische compatibiliteit, voorraad en de back-upgroepen moeten per exacte modelcode worden getoetst.'}
+  ];
+  if(path==='index.html'){
+    const markup=faq.map(item=>'<details><summary>'+item.question+'</summary><p>'+item.answer+'</p></details>').join('\n');
+    html=html.replace(/<!-- FAQ_START -->[\s\S]*?<!-- FAQ_END -->/,'<!-- FAQ_START -->\n'+markup+'\n<!-- FAQ_END -->');
+    html=html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g,
+      (full,prefix,json,suffix)=>{
+        try{
+          const obj=JSON.parse(json);
+          const graph=obj['@graph'];
+          if(!Array.isArray(graph))return full;
+          const item=graph.find(x=>x['@type']==='FAQPage');
+          if(!item)return full;
+          item.mainEntity=faq.map(x=>({'@type':'Question',name:x.question,acceptedAnswer:{'@type':'Answer',text:x.answer}}));
+          return prefix+JSON.stringify(obj).replaceAll('<','\\u003c')+suffix;
+        }catch{return full;}
+      });
+    html=html.replace(/<p class="hero-description">[\s\S]*?<\/p>/,
+      '<p class="hero-description">HYXI AURA biedt veertien geprijsde BAT-Q9-opstellingen. Kies eerst fase en opslag en vergelijk daarna het exacte omvormervermogen. Alle prijzen omvatten 21% btw en standaardinstallatie; technische geschiktheid wordt gecontroleerd.</p>');
+    html=html.replace(/<div class="hero-snapshot"[^>]*>[\s\S]*?<\/div>/,
+      '<div class="hero-snapshot" aria-label="HYXI AURA in het kort"><span><strong>14</strong> geprijsde varianten</span><span>9–54 kWh</span><span>1 of 3 fasen</span></div>');
+  }else if(path==='modellen/index.html'){
+    html=html.replace(/<p class="lead">[\s\S]*?<\/p>/,
+      '<p class="lead">Veertien geprijsde BAT-Q9-opstellingen met verschillende omvormers. Vergelijk hieronder de exacte modellen en prijzen. Technische geschiktheid en leverbaarheid worden per systeem bevestigd.</p>');
+    html=html.replace(/<p class="hero-note">[\s\S]*?<\/p>/,
+      '<p class="hero-note">De productfamilies HSA2 en HTA2 bieden verschillende vermogens. Dat is niet hetzelfde als opslagcapaciteit. Onze tabel betreft veertien prijsvarianten, geen technische afgifte van alle theoretische combinaties.</p>');
+    html=html.replace(/<div class="topic-notice">[\s\S]*?<\/div>/,
+      '<div class="topic-notice"><strong>14 BAT-Q9-systeemvarianten in beoordeling.</strong><p>Consumentenprijzen zijn inclusief btw en standaardinstallatie. Technische vrijgave, Odoo-productkoppeling en leverbaarheid blijven onder beoordeling; BAT-Q7 is geen verkoopoptie.</p></div>');
+  }else if(path==='offerte/index.html'){
+    html=html.replace('Geen verzonnen vanafprijzen. Geen standaardvoorstel dat toevallig past.',
+      'Bekijk de exacte pakketprijs inclusief standaardinstallatie; onze adviseur beoordeelt daarna de technische uitvoering.');
+  }
   if(path==='index.html'){
    const cards=['single','three'].map(phase=>{
     const header='<h4 class="package-phase-heading">'+(phase==='single'?'1 fase · HSA2':'3 fasen · HTA2')+'</h4>';
