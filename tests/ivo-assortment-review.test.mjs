@@ -73,14 +73,14 @@ test('five old SKUs retained exactly, nine new keys, seven old variants retired 
 
 test('all Ivo variants stay in review: no falsely approved installation, inventory, Odoo mapping or public price',()=>{
  assert.equal(IVO_RELEASE_GATES.ownerTargetAssortment,'approved_14_replace_12');
- assert.equal(IVO_RELEASE_GATES.standardInstallation,'UNCONFIRMED');
+ assert.equal(IVO_RELEASE_GATES.standardInstallation,'CONFIRMED_INCLUDED_BY_OWNER_2026_11_30');
  assert.equal(IVO_RELEASE_GATES.odooProductMapping,'NOT_MAPPED');
  assert.equal(IVO_RELEASE_GATES.publicPriceRelease,'HOLD');
  for(const p of IVO_CANDIDATES){
    assert.equal(p.sourceStatus,'HOLD');
    assert.equal(p.technicalRelease,'pending');
    assert.equal(p.odooMapping,'NOT_MAPPED');
-   assert.equal(p.installationScope,'UNCONFIRMED');
+   assert.equal(p.installationScope,'standard_included');
    assert.equal(p.publicPriceRelease,'HOLD');
    assert.equal(p.priceApproval,'REVIEW');
  }
