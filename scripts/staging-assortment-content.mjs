@@ -141,6 +141,8 @@ export async function renderTwelvePackagePreviewContent(){
   else if(path==='modellen/index.html')s=patchModels(s);
   else if(path==='offerte/index.html'){
     s=safeTextReplace(s,'Thuisbatterij Team biedt uitsluitend vijf BAT-Q9-pakketten aan. Bij 1 fase hoort 5 kW (9/18 kWh); bij 3 fasen 10 kW (9/18/27 kWh).','De uitgebreide selectie heeft twaalf BAT-Q9-configuraties: '+threePhase+'. De zeven nieuwe systemen wachten nog op technische vrijgave.');
+    s=safeTextReplace(s,'<p class="selection" id="selectionLabel" aria-live="polite">',
+      '<p class="quote-scope-note">Alle getoonde pakketprijzen zijn inclusief 21% btw en standaardinstallatie. Voor zeven nieuwe opstellingen geldt eerst een technische installatiecheck.</p><p class="selection" id="selectionLabel" aria-live="polite">');
     // Pre-render the complete select: screen readers/no-JS source can inspect
     // all six capacities, while JS still verifies the chosen combination.
     s=safeTextReplace(s,
