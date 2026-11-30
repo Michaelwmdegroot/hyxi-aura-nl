@@ -248,3 +248,45 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
           include-hidden-files: false
+
+  ivo-fourteen-review:
+    name: Ivo 14-SKU exact inverter and price (isolated noindex)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    env:
+      CI: 'true'
+      NODE_ENV: test
+      VITE_AURA_IVO_FOURTEEN: 'true'
+      AURA_IVO_FOURTEEN_ENABLED: 'true'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Build private noindex 14-product catalog and pages
+        run: npm run build
+      - name: Verify all exact SKU/price selections via isolated API
+        run: node --test tests/ivo-request-integration.test.mjs
+      - name: Prepare Chromium
+        run: |
+          if [ -x /usr/bin/google-chrome ]; then
+            echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/google-chrome" >> "$GITHUB_ENV"
+          else
+            npx --no-install playwright install --with-deps chromium
+          fi
+      - name: Verify homepage, models and quote 14-SKU responsive (without customer submission)
+        run: node tests/ivo-fullsite-browser.mjs
+      - name: Upload 14-SKU isolated review screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ivo-site-preview-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ivo-fullsite-review/
+          if-no-files-found: ignore
+          retention-days: 14
+          include-hidden-files: false
