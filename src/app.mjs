@@ -116,7 +116,30 @@ if (previewTwelve) {
   selectedPrice.className='staged-price-detail';
   selectedPrice.setAttribute('aria-live','polite');
   $('#offer-inverter')?.after(selectedPrice);
+  const copyOverrides=[
+    ['.hero-description','HYXI AURA is een modulair thuisbatterijsysteem met geïntegreerde back-up. Vergelijk twaalf BAT-Q9-configuraties met 9 tot 54 kWh en laat Thuisbatterij Team de installatie beoordelen. Zeven grotere systeemopstellingen zijn nog in technische review.'],
+    ['.feature-strip div:nth-child(2) small','Twaalf BAT-Q9-configuraties in technische preview'],
+    ['.configurator-section .section-heading>p','Zes capaciteiten per fase: 9 tot 54 kWh. De zeven nieuwe configuraties wachten nog op technische bevestiging.'],
+    ['.package-overview-head>p','Twaalf systemen met BAT-Q9-modules en geïntegreerde back-up. Technische vrijgave per nieuwe SKU vereist.']
+  ];
+  for(const [selector,copy] of copyOverrides){
+    const target=$(selector);if(target)target.textContent=copy;
+  }
+  const snapshot=$('.hero-snapshot');
+  if(snapshot){
+    const pieces=snapshot.querySelectorAll('span');
+    if(pieces[0])pieces[0].textContent='12 systeemconfiguraties';
+    if(pieces[1])pieces[1].textContent='9–54 kWh';
+  }
   const overview = document.querySelector('.package-options');
+  for(const p of STAGED_PACKAGES.filter(p=>p.assortmentStatus==='existing_reference')){
+    const button=overview?.querySelector('.package-option[data-phase="'+p.phase+'"][data-count="'+p.count+'"]');
+    if(!button)continue;
+    const price=document.createElement('small');
+    price.className='package-list-price';
+    price.textContent=euro(priceForSku(p.sku).incVatCents)+' incl. btw';
+    button.append(price);
+  }
   for (const p of STAGED_PACKAGES.filter(p => p.assortmentStatus === 'new_candidate')) {
     const item = document.createElement('button');
     item.type = 'button';
