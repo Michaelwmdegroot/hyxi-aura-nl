@@ -27,6 +27,7 @@ try{
   assert.equal(await page.locator('.package-option').count(),14,'14 exact combinations');
   assert.equal(await page.locator('.package-list-price').count(),14);
   assert.equal(await page.locator('#ivo-inverter-select').count(),1);
+  assert.match(await page.locator('.module-option:has(input[value="three"]) em').innerText(),/5–30 kW/,'three-phase is not limited to 10 kW');
   if(width<=390){
     const sequence=await page.evaluate(()=>{
       const keys=['.config-controls>h3','.module-fieldset','.config-preview','.count-control','.ivo-inverter-picker'];
