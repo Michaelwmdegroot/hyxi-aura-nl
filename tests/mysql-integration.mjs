@@ -146,16 +146,23 @@ try {
   const worker = createNotificationWorker({ store, transport: mockMail, config });
   assert.equal(await worker.flush(8), 6);
   assert.equal(accepted.length, 6);
+  // All three fictional leads have two notifications; delivery order is not an invariant.
+  const recipients = new Map();
   for (const message of accepted) {
     assert.ok(['leads@example.test', 'sales@example.test'].includes(message.to));
+    const match = message.subject.match(/Fictional (Alpha|Beta|Parallel) \| Leiden$/);
+    assert.ok(match, 'Only fictional samples are emitted');
+    const key = match[1] + '|' + message.to;
+    assert.equal(recipients.has(key), false, 'Exactly one mail per sample and recipient');
+    recipients.set(key, true);
     if (message.to === 'leads@example.test') {
-      assert.equal(message.subject, 'Fictional Alpha | Leiden');
       assert.match(message.text, /Verkende opstelling: 2 × BAT-Q9/);
     } else {
-      assert.equal(message.subject, 'Nieuwe HYXI AURA lead | Fictional Alpha | Leiden');
       assert.match(message.text, /Gekozen HYXI AURA-pakket: 18 kWh/);
     }
+    assert.match(message.text, /HYXI SKU: HYX-AUR-18-100-3/);
   }
+  assert.equal(recipients.size, 6);
   assert.equal(await worker.flush(8), 0, 'SMTP acceptance must not resend accepted notifications');
   assert.equal((await status(initial.requestId)).delivery_status, 'accepted');
 
