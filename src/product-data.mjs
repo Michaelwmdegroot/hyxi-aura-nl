@@ -25,7 +25,7 @@ export const sourceUrls = Object.freeze({
 export const faqs = Object.freeze([
   {
     question: 'Wat kost een HYXI AURA inclusief installatie?',
-    answer: 'De prijs hangt af van de batterijmodules, de omvormer, je meterkast en de gewenste back-upvoorziening. We publiceren daarom nog geen vanafprijs. Thuisbatterij Team bekijkt je situatie en bevestigt de actuele prijs, beschikbaarheid en installatiekosten in een persoonlijk voorstel. Je aanvraag is vrijblijvend.',
+    answer: 'De getoonde HYXI AURA-pakketprijzen zijn inclusief 21% btw en standaardinstallatie. Bij zeven nieuwe combinaties beoordelen we eerst of de opstelling technisch geschikt en leverbaar is. Eventuele extra werkzaamheden bespreken we na de installatiecheck. Een vrijblijvende aanvraag is nog geen definitieve offerte.',
   },
   {
     question: 'Kan de AURA bij mijn bestaande zonnepanelen?',
@@ -35,7 +35,7 @@ export const faqs = Object.freeze([
   },
   {
     question: 'Is de AURA geschikt voor 1 fase én 3 fasen?',
-    answer: 'Thuisbatterij Team biedt 1-fasepakketten met een 5 kW omvormer en 9 of 18 kWh BAT-Q9-opslag, en 3-fasenpakketten met een 10 kW omvormer en 9, 18 of 27 kWh BAT-Q9-opslag. De fabrikant beschrijft daarnaast andere vermogens, maar die bieden wij hier niet aan. De installateur controleert je aansluiting, gewenste back-upgroepen en de uiteindelijke uitvoering.',
+    answer: 'De uitgebreide HYXI AURA-keuze bestaat uit twaalf BAT-Q9-configuraties: 1 fase met een 5 kW omvormer of 3 fasen met een 10 kW omvormer, elk met 9, 18, 27, 36, 45 of 54 kWh geadverteerde nominale opslag. De zeven nieuwe configuraties wachten nog op technische installatievrijgave. Aansluiting, back-upgroepen en montage worden per woning gecontroleerd.',
     sourceUrl: sourceUrls.productEnglish,
     sourceLabel: 'Datasheets van beide uitvoeringen',
   },
@@ -47,7 +47,7 @@ export const faqs = Object.freeze([
   },
   {
     question: 'Kan ik klein beginnen en later uitbreiden?',
-    answer: 'AURA is technisch modulair. Wij bieden hier vijf BAT-Q9-pakketten aan: 9 en 18 kWh bij 1 fase (5 kW) en 9, 18 en 27 kWh bij 3 fasen (10 kW). De fabrikant beschrijft ook andere modules, maar die maken geen deel uit van ons standaardaanbod. Geschiktheid, latere uitbreiding en back-upgroepen beoordelen we per woning.',
+    answer: 'Binnen de BAT-Q9-familie zijn één tot zes modules per omvormer voorzien. Dat is maximaal 54,24 kWh nominaal en 51,6 kWh bruikbaar (afgerond 54 kWh in de pakketnaam). Uitbreiden is alleen mogelijk na controle van controller, omvormer, mechanische montage en de installatie. Zeven grotere pakketten staan nog onder technische beoordeling.',
     sourceUrl: sourceUrls.singlePhase,
     sourceLabel: 'Batterijgegevens in de datasheet',
   },

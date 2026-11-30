@@ -21,6 +21,7 @@ function origin(value) {
 
 export function loadConfig(env = process.env) {
   const production = env.NODE_ENV === 'production';
+  // Public non-binding enquiries are distinct from installer technical approval.
   const siteUrl = origin(env.SITE_URL || 'https://hyxi-aura.nl');
   if (!siteUrl) throw new Error('SITE_URL must be an absolute http(s) origin.');
   const allowedOrigins = new Set([siteUrl]);

@@ -1,4 +1,18 @@
 import nodemailer from 'nodemailer';
+import { findCandidate } from '../src/assortment-registry.mjs';
+import { priceForSku, euro } from '../src/assortment-prices.mjs';
+const selectedPackage = p => findCandidate(p.offerPhase || p.phase,p.moduleCount);
+const pendingTechnicalReview = p => selectedPackage(p)?.assortmentStatus === 'new_candidate';
+const technicalReviewLines = p => pendingTechnicalReview(p) ? [
+  'TECHNISCHE HOLD: nieuwe BAT-Q9-configuratie; installateur/importeur moet uitvoering eerst bevestigen.',
+  'Niet als definitief leverbaar of installatiegeschikt offreren voordat technische controle is afgerond.',
+] : [];
+const selectedPrice = p => {const pack=selectedPackage(p);return pack?priceForSku(pack.sku):null;};
+const priceLines = p => {const price=selectedPrice(p);return price?[
+  `Goedgekeurde pakketprijs incl. 21% btw en standaardinstallatie: ${euro(price.incVatCents)}`,
+  `Pakketprijs excl. btw: ${euro(price.exVatCents)}`,
+  'Afwijkende werkzaamheden: uitsluitend na installatiecheck en afzonderlijk overleg.',
+]:['Pakketprijs: niet vastgesteld (aansluiting/uitvoering onbekend).'];};
 
 const LABELS = {
   solar: { yes: 'Zonnepanelen aanwezig', planned: 'Zonnepanelen gepland', no: 'Geen zonnepanelen' },
@@ -12,6 +26,7 @@ function packageDetails(lead) {
   const three = phase === 'three';
   const knownPhase = phase === 'single' || phase === 'three';
   return {
+    sku: selectedPackage(p)?.sku || 'Niet vastgesteld',
     phase: knownPhase ? (three ? '3 fasen' : '1 fase') : 'Aansluiting te bevestigen',
     inverter: knownPhase ? (three ? '10 kW' : '5 kW') : 'Omvormer te bevestigen',
     packageLabel: knownPhase ? `${p.moduleCount * 9} kWh · ${three ? '3 fasen' : '1 fase'} · ${three ? '10 kW' : '5 kW'} omvormer · ${p.moduleCount} × BAT-Q9` : `${p.moduleCount * 9} kWh · aansluiting te bevestigen · ${p.moduleCount} × BAT-Q9`,
@@ -69,8 +84,12 @@ export function buildLeadMail(config, lead, requestId, now) {
     `Aansluiting: ${LABELS.phase[p.phase]}`,
     `Verkende opstelling: ${p.moduleCount} × BAT-Q9`,
     `Gekozen pakket: ${selected}, geïntegreerde back-up (groepen na installatiecheck)`,
+    `HYXI SKU: ${selectedPackage(p)?.sku || 'Niet vastgesteld'}`,
+    `Batterijmodules: ${p.moduleCount} × BAT-Q9`,
     `Nominale capaciteit: ${nominal.toFixed(2)} kWh`,
     `Bruikbare capaciteit volgens voorlopige datasheet: ${usable.toFixed(1)} kWh`,
+    ...priceLines(p),
+    ...technicalReviewLines(p),
     'Dit is de keuze van de bezoeker, geen technisch installatieadvies of definitieve offerte.',
     ...(quote && lead.projectDetails ? ['', 'Aanvullende wensen (door de aanvrager aangeleverd)', lead.projectDetails] : []),
     '',
@@ -107,8 +126,11 @@ export function buildSalesNotificationMail(config, lead, requestId, now) {
     `Woonplaats: ${place}`,
     `Telefoonnummer: ${lead.phone}`,
     `Gekozen HYXI AURA-pakket: ${details.packageLabel}`,
+    `HYXI SKU: ${details.sku}`,
     `Fase: ${details.phase}`,
     `Omvormer: ${details.inverter}`,
+    ...priceLines(p),
+    ...technicalReviewLines(p),
     'Back-up: geïntegreerd; groepen en definitieve uitvoering volgens installatiecheck',
     `Aanvraagtype: ${quote ? 'offerte' : 'advies'}`,
     '',

@@ -65,3 +65,72 @@
 .config-controls > p:has(> [data-quote-link]),
 .config-quote-link,
 [data-quote-link] { display: none !important; }
+
+/* Opt-in staging review, never enabled in ordinary production build. */
+.aura-twelve-preview .package-options{grid-template-columns:repeat(6,minmax(0,1fr))}
+.aura-twelve-preview .battery-stage{min-height:325px}
+@media(max-width:950px){.aura-twelve-preview .package-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.aura-twelve-preview .package-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.aura-twelve-preview .package-option>small{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+@media(max-width:700px){.aura-twelve-preview .package-option:last-child{grid-column:auto}}
+
+/* Commercial-approved numbers remain visible only within opted-in isolated staging builds. */
+.aura-twelve-preview .staged-price-detail{font-size:12px;line-height:1.65;margin-block:8px 12px;color:#374a40;max-width:38rem}
+.aura-twelve-preview .package-option>small.package-list-price{white-space:normal;font-weight:750;color:#344b3c;font-size:11px;line-height:1.45;margin-top:4px}
+@media(max-width:700px){.aura-twelve-preview .staged-price-detail{font-size:11px}.aura-twelve-preview .package-option>small.package-list-price{font-size:10px}}
+
+/* Twelve-offer release candidate: calm phase hierarchy with six equal-width choices. */
+.aura-twelve-preview .package-phase-heading{
+  grid-column:1/-1;
+  padding:12px 2px 3px;
+  margin:2px 0 0;
+  color:#334437;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:-.02em;
+}
+.aura-twelve-preview .package-phase-heading:not(:first-child){
+  border-top:1px solid #dfe4d8;
+  margin-top:11px;
+}
+.aura-twelve-preview .package-option{
+  justify-content:flex-start;
+  align-items:flex-start;
+  min-height:107px;
+}
+.aura-twelve-preview .package-option>small.package-list-price{
+  margin-top:auto;
+  padding-top:7px;
+  font-variant-numeric:tabular-nums;
+}
+@media(max-width:700px){
+ .aura-twelve-preview .package-phase-heading{font-size:12px}
+ .aura-twelve-preview .package-option{min-height:110px}
+}
+
+/* Preview-only pricing: a calm full-width line below the physical stack. */
+.aura-twelve-preview .config-preview>.staged-price-detail{
+  align-self:stretch;
+  margin:0 25px 18px;
+  padding:12px 0 0;
+  border-top:1px solid #dfe4d8;
+  color:#344a3a;
+  line-height:1.55;
+  font-variant-numeric:tabular-nums;
+}
+@media(max-width:700px){
+ .aura-twelve-preview .config-preview{grid-template-rows:minmax(174px,auto) auto auto}
+ .aura-twelve-preview .config-preview>.staged-price-detail{
+   grid-column:1/-1;
+   grid-row:2;
+   margin:0;
+   padding:12px 10px 10px;
+   font-size:11px;
+   line-height:1.6;
+ }
+ .aura-twelve-preview .config-preview .config-preview-foot{
+   grid-column:1/-1;
+   grid-row:3;
+ }
+}

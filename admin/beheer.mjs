@@ -423,6 +423,9 @@ async function openDetail(requestId){
       ['Doel',({solar:'Eigen zonnestroom',prices:'Stroomprijzen',backup:'Back-up',unsure:'Advies'})[p.goal]],
       ['Aansluiting',({single:'1-fase',three:'3-fase',unknown:'Onbekend'})[p.phase]],
       ['Modules',p.moduleCount+' × BAT-Q'+p.moduleType],
+      ['Gekozen pakket',r.selection?.sku||'Onbekend / historische aanvraag'],
+      ['Pakketstatus',!r.selection?'Onbekend':r.selection.assortmentStatus==='new_candidate'?'Technische vrijgave vereist':'Bestaande referentie'],
+      ['Goedgekeurde pakketprijs',r.selection?.priceLabel||'Niet vastgesteld'],
       ['Aanvraagtype',r.requestType==='quote'?'Offerteaanvraag':'Adviesaanvraag'],
       ['Aanvullende wensen',r.projectDetails||'Niet opgegeven'],
     ]);

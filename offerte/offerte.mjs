@@ -1,5 +1,9 @@
 // Standalone quote intake. Personal data stays in form memory; never in URL/storage/analytics.
 import '../src/ads-consent.mjs';
+import {configuration} from '../src/configurator-model.mjs';
+import {priceForSku,euro} from '../src/assortment-prices.mjs';
+// All twelve SKUs may be requested for non-binding advice; final installation suitability is checked first.
+const previewTwelve=true;
 import { getCampaignAttribution } from '../src/campaign-attribution.mjs';
 import { createConversionReference, publishAcceptedLeadSignal } from '../src/lead-conversion-signal.mjs';
 const $ = id => document.getElementById(id);
@@ -8,16 +12,31 @@ let config=null,configPromise=null,submitting=false,complete=false,key=null,conv
 function selection(){
   const offeredPhase=$('phase').value==='three'?'three':'single';
   const countField=$('moduleCount');
-  const third=countField.querySelector('option[value="3"]');
-  third.disabled=offeredPhase!=='three';
-  if(third.disabled && countField.value==='3')countField.value='2';
+  for(const option of countField.options){
+    const count=Number(option.value);
+    option.disabled=!previewTwelve && count===3 && offeredPhase!=='three';
+    if(count>3) option.disabled=!previewTwelve;
+  }
+  if(countField.selectedOptions[0]?.disabled) countField.value='2';
   const count=Number(countField.value);
   $('offerPhase').value=offeredPhase;
   const phaseName=offeredPhase==='three'?'3 fasen':'1 fase';
   const inverter=offeredPhase==='three'?'10 kW':'5 kW';
-  const nominal=(9.04*count).toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const packageChoice=configuration(offeredPhase,count,{includePending:previewTwelve});
+  const nominal=packageChoice.nominal.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2});
   const phaseUnknown=$('phase').value==='unknown';
-  $('selectionLabel').textContent=(phaseUnknown?'Voorlopige keuze, aansluiting nog controleren · ':'')+phaseName+' · '+inverter+' omvormer · '+nominal+' kWh · '+count+' × BAT-Q9 · back-up inbegrepen';
+  $('selectionLabel').textContent=(phaseUnknown?'Voorlopige keuze, aansluiting nog controleren · ':'')+phaseName+' · '+inverter+' omvormer · '+nominal+' kWh · '+count+' × BAT-Q9 · '+packageChoice.sku+' · back-up inbegrepen'+(packageChoice.assortmentStatus==='new_candidate'?' · technische vrijgave vereist':'');
+  if(previewTwelve){
+    let priceDetail=$('selectionPrice');
+    if(!priceDetail){
+      priceDetail=document.createElement('p');
+      priceDetail.id='selectionPrice';
+      priceDetail.className='selection-price';
+      priceDetail.setAttribute('aria-live','polite');
+      $('selectionLabel').after(priceDetail);
+    }
+    priceDetail.textContent='Prijs inclusief 21% btw en standaardinstallatie: '+euro(priceForSku(packageChoice.sku).incVatCents)+'. Eventueel meerwerk na schouw in overleg.';
+  }
 }
 function error(message,withFallback=false){
   $('quoteError').textContent=message;$('quoteError').hidden=false;
@@ -71,6 +90,18 @@ function payload(){
   return body;
 }
 form.addEventListener('input',()=>{if(!submitting){key=null;conversionRef=null;clearError();}});
+if(previewTwelve){
+  const select=$('moduleCount');
+  for(let count=4;count<=6;count++){
+    if(select.querySelector('option[value="'+count+'"]'))continue;
+    const option=document.createElement('option');
+    option.value=String(count);
+    option.textContent=(count*9)+' kWh · '+count+' modules · technische controle vereist';
+    select.append(option);
+  }
+  const hint=document.querySelector('.field-hint');
+  if(hint)hint.textContent='Kies uit zes opslagcapaciteiten per fase. Voor zeven nieuwe combinaties bevestigt de installateur de technische uitvoerbaarheid voordat een definitieve offerte wordt aangeboden. Alle prijzen zijn inclusief 21% btw en standaardinstallatie; eventuele extra werkzaamheden worden na een installatiecheck besproken.';
+}
 const preset=new URLSearchParams(location.search);
 // Legacy BAT-Q7 and 4-6-module URLs are deliberately not accepted as offers.
 // Only anonymous, allowlisted installation-check answers may be prefilled.
@@ -79,9 +110,9 @@ for(const [field,allowed] of Object.entries({solar:['yes','planned','no'],phase:
   const value=preset.get(field);
   if(value!==null && allowed.includes(value)){$(field).value=value;prefilled=true;}
 }
-if(preset.get('moduleType')==='9' && /^[1-3]$/.test(preset.get('moduleCount')||'')){
+if(preset.get('moduleType')==='9' && (previewTwelve?/^[1-6]$/:/^[1-3]$/).test(preset.get('moduleCount')||'')){
   const count=Number(preset.get('moduleCount'));
-  if(count<=2 || $('phase').value==='three')$('moduleCount').value=String(count);
+  if(previewTwelve || count<=2 || $('phase').value==='three')$('moduleCount').value=String(count);
 }
 if(prefilled)$('check-prefill-note').hidden=false;
 $('phase').addEventListener('change',selection);

@@ -1,5 +1,8 @@
 import './ads-consent.mjs';
-import { configuration, decimal } from './configurator-model.mjs';
+import { configuration, decimal, STAGED_PACKAGES } from './configurator-model.mjs';
+import {priceForSku,euro} from './assortment-prices.mjs';
+// Public discovery is owner-approved; seven new installations remain technical-review only.
+const previewTwelve = true;
 import { energyScenario } from './energy-model.mjs';
 import { mountFallbackScene } from './fallback-scene.mjs';
 import { getCampaignAttribution } from './campaign-attribution.mjs';
@@ -106,12 +109,82 @@ if ('IntersectionObserver' in window) {
 } else startScene();
 
 
+// Explicit staging-only build opt-in; default public build retains exactly five packages.
+if (previewTwelve) {
+  document.documentElement.classList.add('aura-twelve-preview');
+  const selectedPrice=document.createElement('p');
+  selectedPrice.id='selected-system-price';
+  selectedPrice.className='staged-price-detail';
+  selectedPrice.setAttribute('aria-live','polite');
+  $('.config-preview .capacity-result')?.after(selectedPrice);
+  const copyOverrides=[
+    ['.hero-description','HYXI AURA is een modulair thuisbatterijsysteem met geïntegreerde back-up. Vergelijk twaalf BAT-Q9-configuraties met 9 tot 54 kWh en laat Thuisbatterij Team de installatie beoordelen. Voor zeven nieuwe opstellingen is vooraf een technische beoordeling nodig.'],
+    ['.feature-strip div:nth-child(2) small','Twaalf BAT-Q9-configuraties van 9 tot 54 kWh'],
+    ['.configurator-section .section-heading>p','Zes capaciteiten per fase: 9 tot 54 kWh. Voor zeven nieuwe combinaties beoordelen we de technische uitvoerbaarheid vóór een definitieve offerte.'],
+    ['.package-overview-head>p','Twaalf systemen met BAT-Q9-modules en geïntegreerde back-up. Technische bevestiging vereist voor zeven nieuwe combinaties.']
+  ];
+  for(const [selector,copy] of copyOverrides){
+    const target=$(selector);if(target)target.textContent=copy;
+  }
+  const snapshot=$('.hero-snapshot');
+  if(snapshot){
+    const pieces=snapshot.querySelectorAll('span');
+    if(pieces[0])pieces[0].textContent='12 systeemconfiguraties';
+    if(pieces[1])pieces[1].textContent='9–54 kWh';
+  }
+  const overview = document.querySelector('.package-options');
+  for(const p of STAGED_PACKAGES.filter(p=>p.assortmentStatus==='existing_reference')){
+    const button=overview?.querySelector('.package-option[data-phase="'+p.phase+'"][data-count="'+p.count+'"]');
+    if(!button)continue;
+    const price=document.createElement('small');
+    price.className='package-list-price';
+    price.textContent=euro(priceForSku(p.sku).incVatCents)+' incl. btw en standaardinstallatie';
+    if(!button.querySelector('.package-list-price'))button.append(price);
+  }
+  for (const p of STAGED_PACKAGES.filter(p => p.assortmentStatus === 'new_candidate')) {
+    if(overview?.querySelector('.package-option[data-phase="'+p.phase+'"][data-count="'+p.count+'"]'))continue;
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'package-option';
+    item.dataset.phase = p.phase;
+    item.dataset.count = String(p.count);
+    item.setAttribute('aria-pressed','false');
+    const phase = document.createElement('span'); phase.textContent=p.phaseLabel;
+    const capacity = document.createElement('strong'); capacity.textContent=p.advertisedKwh+' kWh';
+    const details = document.createElement('small'); details.textContent=p.inverterKw+' kW · '+p.count+'× BAT-Q9';
+    const price=document.createElement('small');price.className='package-list-price';
+    price.textContent=euro(priceForSku(p.sku).incVatCents)+' incl. btw en standaardinstallatie';
+    item.append(phase,capacity,details,price); overview?.append(item);
+  }
+  // Present two predictable six-capacity ranges rather than interleaving legacy and new cards.
+  // Existing buttons keep their event handlers and keyboard semantics.
+  if(!overview?.querySelector('.package-phase-heading')) for(const phase of ['single','three']){
+    const heading=document.createElement('h4');
+    heading.className='package-phase-heading';
+    heading.textContent=phase==='single'?'1 fase · 5 kW omvormer':'3 fasen · 10 kW omvormer';
+    overview?.append(heading);
+    for(const p of STAGED_PACKAGES.filter(p=>p.phase===phase).sort((a,b)=>a.count-b.count)){
+      const button=overview?.querySelector('.package-option[data-phase="'+p.phase+'"][data-count="'+p.count+'"]');
+      if(button)overview.append(button);
+    }
+  }
+  const heading = $('#package-overview-title');
+  if (heading) heading.textContent = 'Twaalf configuraties. Eén helder overzicht.';
+  const group=overview?.closest('[role="group"]') ?? overview;
+  group?.setAttribute('aria-label','Twaalf BAT-Q9-configuraties, waarvan zeven onder technische beoordeling');
+  const helper=$('#module-help');
+  if (helper) helper.textContent='1 of 3 fasen: 9, 18, 27, 36, 45 of 54 kWh. Zeven nieuwe opstellingen uitsluitend na technische toetsing.';
+  const note=document.createElement('p');
+  note.className='source-note';
+  note.textContent='De twaalf getoonde systeemprijzen zijn door Thuisbatterij Team vastgesteld. Voor zeven nieuwe opstellingen geldt een technische beoordeling vóór bevestiging van de installatie. Alle bedragen zijn inclusief 21% btw en standaardinstallatie. Afwijkend of extra installatiewerk wordt na de schouw afzonderlijk besproken; definitieve geschiktheid en beschikbaarheid worden gecontroleerd.';
+  overview?.after(note);
+}
 function updateConfiguration() {
   const phase = $('input[name="offer-phase"]:checked').value;
   const slider = $('#module-count');
-  slider.max = phase === 'single' ? '2' : '3';
+  slider.max = previewTwelve ? '6' : phase === 'single' ? '2' : '3';
   if (Number(slider.value) > Number(slider.max)) slider.value = slider.max;
-  chosen = configuration(phase, Number(slider.value));
+  chosen = configuration(phase, Number(slider.value), {includePending:previewTwelve});
   const moduleText = chosen.count + (chosen.count === 1 ? ' module' : ' modules');
   $('#module-count-label').textContent = chosen.advertisedKwh + ' kWh · ' + moduleText;
   slider.setAttribute('aria-valuetext', chosen.advertisedKwh + ' kWh · ' + moduleText);
@@ -140,7 +213,12 @@ function updateConfiguration() {
     module.className = 'stack-module';
     stack.append(module);
   }
-  $('#form-configuration').textContent = chosen.phaseLabel + ' · ' + chosen.advertisedKwh + ' kWh';
+  if(previewTwelve){
+    const price=priceForSku(chosen.sku);
+    const label=$('#selected-system-price');
+    label.textContent='Pakketprijs: '+euro(price.incVatCents)+' incl. 21% btw · '+euro(price.exVatCents)+' excl. btw. Inclusief standaardinstallatie. Eventueel maatwerk na installatiecheck afzonderlijk in overleg.';
+  }
+  $('#form-configuration').textContent = chosen.phaseLabel + ' · ' + chosen.advertisedKwh + ' kWh' + (previewTwelve ? ' · ' + chosen.sku : '');
 }
 $$('input[name="offer-phase"]').forEach(input => input.addEventListener('change', updateConfiguration));
 $('#module-count').addEventListener('input', updateConfiguration);
