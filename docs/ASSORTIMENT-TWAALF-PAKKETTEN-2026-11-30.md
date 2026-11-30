@@ -1,6 +1,6 @@
 # HYXI AURA — 12 BAT-Q9 system packages | staged release 2026-11-30
 
-**Status: HOLD for new public assortment/prices.** Issue #69, branch `feature/aura-bat-q9-12-packages-20261130`. Master `TBT-HYXI-AURA-PRICE-2026-11-30-v1.0` (private handover file; do not publish unapproved price list). Only `hyxi-aura.nl` is in scope.
+**Status: SKU/prices/standard installation APPROVED; technical release for seven new packages HOLD.** Issue #69, branch `feature/aura-bat-q9-12-packages-20261130`. Master `TBT-HYXI-AURA-PRICE-2026-11-30-v1.0` (private handover file; do not publish unapproved price list). Only `hyxi-aura.nl` is in scope.
 
 ## Architecture and reconciliation
 
@@ -26,8 +26,8 @@
 
 - [ ] Reconcile the five current approved prices and current public policy with the master; never silently change an existing price.
 - [ ] Confirm scenario B amounts from the **private** JSON against private Excel/Markdown, including exact EUR and 21% VAT arithmetic.
-- [ ] Sales owner confirms whether installation is included, excluded or quoted separately and any site-specific extras.
-- [ ] Written approval for public price display per SKU, separately from public product offer approval. No fictitious availability, lead time or discount.
+- [x] Owner confirmed 2026-11-30: all twelve approved sale prices include **standard installation**; installation-specific extras are reviewed separately.
+- [x] Owner approved all twelve prices and SKU identifiers. Public publication remains subject to separate technical approval of the seven larger packages. No fictitious availability, lead time or discount.
 
 ## QA and non-regression
 
@@ -68,3 +68,14 @@ The publicly indexed earlier manufacturer V1.4 sheet and some supplier descripti
 **HOLD**: announcing seven larger combinations as definitively installable, publicly enabling 12-package purchase intent, unconditional full-house back-up, inclusion/exclusion of installation costs as a fact, putting VAT-inclusive price schema on live SEO pages, and merging/publishing this branch without full green CI and explicit installation review.
 
 The independent owner decision has been recorded in [PR #70](https://github.com/Michaelwmdegroot/hyxi-aura-nl/pull/70) and tracked in [issue #69](https://github.com/Michaelwmdegroot/hyxi-aura-nl/issues/69).
+
+
+## Binding owner scope clarification — 2026-11-30 (latest commercial decision)
+
+**This paragraph supersedes all earlier phrases in this document that label installation inclusion as "unconfirmed", "pending_installation_inclusion" or "to be confirmed".** The owner explicitly confirmed that **all twelve approved HYXI AURA package prices include standard installation**, in addition to 21% VAT. No price figures, SKU identifiers, or commercial capacity definitions changed.
+
+Canonical code: `src/assortment-prices.mjs` defines `installationScope:'standard_included'` and `publicScopeDisclosure:'includes_standard_installation'` for all twelve SKUs. This statement is exposed in the staging configurator, package cards, quote selector and model overview. The tests enforce both flags.
+
+**Careful sales language:** "Prijs inclusief 21% btw en standaardinstallatie." Following an installation survey, any **non-standard work** may be discussed and quoted separately; do not invent a fixed surcharge or suggest that any installation is always straightforward. This statement does not imply free extra work, final delivery confirmation, or blanket suitability for a home's wiring and backup needs.
+
+**Remaining release gate is exclusively technical/operational** for the seven new configurations (stack/controller, installation safety, layout, model variants, feasibility and supplier confirmation), plus final staging/QA and authorized deployment. Commercial approval and included standard installation do **not** lift the seven-package technical HOLD. `main` remains unchanged until that gate is satisfied.
