@@ -1,14 +1,19 @@
 /**
  * HYXI AURA assortment release registry — source: master 2026-11-30 v1.0.
- * Prices deliberately excluded: pending commercial approval, and repository is public.
+ * Approved prices are stored separately in assortment-prices.mjs.
  * Legacy IDs are retained; proposed SKUs are new stable external references.
  * Never expose pending candidates in production without independent gates.
  */
 import { MODULES } from './product-data.mjs';
 export const MASTER_ID='TBT-HYXI-AURA-PRICE-2026-11-30-v1.0';
+/** Owner-confirmed portfolio ceiling. Marketing rounds nominal BAT-Q9 capacity. */
+export const MAX_BAT_Q9_MODULES=6;
+export const MAX_ADVERTISED_KWH=54;
+export const MAX_NOMINAL_KWH=54.24;
+export const MAX_USABLE_KWH=51.6;
 export const PACKAGE_CANDIDATES=Object.freeze(
   [['single',5,'050','1'],['three',10,'100','3']].flatMap(([phase,inverterKw,code,suffix])=>
-    Array.from({length:6},(_,i)=>{
+    Array.from({length:MAX_BAT_Q9_MODULES},(_,i)=>{
       const count=i+1,advertisedKwh=count*9;
       const existing=phase==='single'?count<=2:count<=3;
       return Object.freeze({
@@ -26,8 +31,8 @@ export const PACKAGE_CANDIDATES=Object.freeze(
         backup:true,
         assortmentStatus:existing?'existing_reference':'new_candidate',
         technicalRelease:existing?'verify_existing':'pending',
-        publicPriceRelease:'pending',
-        installationScope:'unconfirmed',
+        publicPriceRelease:'approved_pending_technical_signoff',
+        installationScope:'standard_included',
       });
     })
   )
