@@ -8,11 +8,11 @@
 
 | Populatie | Omvormermodellen | Rekenregels met 1–6 BAT-Q9 | Ivo heeft prijs | Prijs ontbreekt |
 |---|---:|---:|---:|---:|
-| Complete HSA2 + HTA2 reeks genoemd in geraadpleegde fabrikantbronnen | 9 × 1-fase + 11 × 3-fasen = **21** | **126** | 14 | **112** |
+| Complete HSA2 + HTA2 reeks genoemd in geraadpleegde fabrikantbronnen | 10 × 1-fase + 11 × 3-fasen = **21** | **126** | 14 | **112** |
 | Alleen de omvormermodellen die Ivo zelf noemt | 1 × 1-fase + 7 × 3-fasen = **8** | **48** | 14 | **34** |
 | Expliciet door Ivo samengesteld assortiment | 8 | **14** | 14 | 0 |
 
-**Leeswijzer:** de 120 zijn een *cartesisch inventarisatieoverzicht*, géén bewijs dat bijvoorbeeld een 30-kW-HTA2 met één BAT-Q9 technisch toegestaan is. De actuele fabrikant-/installatie- en firmwarevoorwaarden, netaansluiting, controller, batterijspanning, back-upwerking en beschikbaarheid kunnen combinaties uitsluiten. In de eerste plaats Ivo's 34 ontbrekende prijzen onderzoeken; de extra 78 uit de bredere catalogus alleen uitwerken indien sales/importeur ze daadwerkelijk wil leveren.
+**Leeswijzer:** de 126 zijn een *cartesisch inventarisatieoverzicht*, géén bewijs dat bijvoorbeeld een 30-kW-HTA2 met één BAT-Q9 technisch toegestaan is. De actuele fabrikant-/installatie- en firmwarevoorwaarden, netaansluiting, controller, batterijspanning, back-upwerking en beschikbaarheid kunnen combinaties uitsluiten. In de eerste plaats Ivo's 34 ontbrekende prijzen onderzoeken; de extra 78 uit de bredere catalogus alleen uitwerken indien sales/importeur ze daadwerkelijk wil leveren.
 
 ## Matrix: prijs bekend versus ontbrekend
 
@@ -44,7 +44,7 @@ Bedragen in de matrix zijn Ivo's **consumentenprijzen inclusief 21% btw en stand
 
 **Aandachtspunten bij de fabrikantlijsten:** de HSA2-voorlopige datasheet noemt modellen van 3 t/m 12 kW en omvat 3K6, 4K6 en bovendien H9K9 in de gedetailleerde specificatietabel (de voorbladkop noemt die 9K9 niet); de HTA2-voorlopige datasheet noemt modellen van 5 t/m 30 kW en omvat afzonderlijke 9K9- en 29K9-modelcodes. Deze afwijkende modelnummers zijn niet hetzelfde als 10 of 30 kW. SKU's voor zulke aanvullende modellen zijn daarom in de spreadsheet uitsluitend **voorstellen** en nooit een bevestigde Odoo-koppeling.
 
-## Waarom 120 geen vrijgegeven aanbod is
+## Waarom 126 geen vrijgegeven aanbod is
 
 - HYXI bevestigt **maximaal zes batterijpacks onder één AURA-omvormer**. Dit bepaalt de opslagreeks van 9, 18, 27, 36, 45, 54 kWh, maar niet automatisch welke omvormer elk packaantal ondersteunt.
 - De officiële AURA HSA2/HTA2-documenten leveren de **modelidentiteiten**, niet een uitputtende, ondertekende compatibiliteitsmatrix voor alle 126 combinaties.
