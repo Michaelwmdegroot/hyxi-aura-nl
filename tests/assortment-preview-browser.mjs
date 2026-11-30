@@ -50,6 +50,8 @@ try{
       }).filter(x=>x.width>0&&(x.right>innerWidth+1||x.left< -1)).sort((a,b)=>b.right-a.right).slice(0,12));
       throw new Error(width+' overflow: '+JSON.stringify({metrics,offenders}));
     }
+    await page.goto(origin+'/modellen/',{waitUntil:'networkidle'});
+    assert.equal(await page.locator('#staging-twaalf-pakketten tbody tr').count(),12,'model overview rows '+width);
     await page.goto(origin+'/offerte/',{waitUntil:'networkidle'});
     for(const phase of ['single','three']){
       await page.locator('#phase').selectOption(phase);
