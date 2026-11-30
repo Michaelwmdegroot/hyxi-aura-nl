@@ -222,3 +222,13 @@ jobs:
           fi
       - name: Verify all twelve candidates in responsive preview without sending mail
         run: node tests/assortment-preview-browser.mjs
+
+      - name: Upload twelve-package desktop/mobile visual approval evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: assortment-preview-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/assortment-preview/
+          if-no-files-found: ignore
+          retention-days: 14
+          include-hidden-files: false
