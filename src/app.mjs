@@ -1,8 +1,10 @@
 import './ads-consent.mjs';
 import { configuration, decimal, STAGED_PACKAGES } from './configurator-model.mjs';
 import {priceForSku,euro} from './assortment-prices.mjs';
+import {initIvoConfigurator} from './ivo-configurator-ui.mjs';
 // Public discovery is owner-approved; seven new installations remain technical-review only.
-const previewTwelve = true;
+const previewIvo = import.meta.env.VITE_AURA_IVO_FOURTEEN === 'true';
+const previewTwelve = !previewIvo;
 import { energyScenario } from './energy-model.mjs';
 import { mountFallbackScene } from './fallback-scene.mjs';
 import { getCampaignAttribution } from './campaign-attribution.mjs';
@@ -23,6 +25,8 @@ document.querySelectorAll('.config-quote-link, [data-quote-link]').forEach(link 
 });
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="/icons.svg#${name}"></use></svg>`;
 let chosen = configuration();
+// Shared with the request dialog: assign from the active catalog branch below.
+let updateConfiguration=()=>{};
 let mode = 'solar';
 let batteryEnabled = true;
 let scene = null;
@@ -109,7 +113,8 @@ if ('IntersectionObserver' in window) {
 } else startScene();
 
 
-// Explicit staging-only build opt-in; default public build retains exactly five packages.
+// Current public 12-SKU mode and gated 14-SKU review are never active together.
+if (!previewIvo) {
 if (previewTwelve) {
   document.documentElement.classList.add('aura-twelve-preview');
   const selectedPrice=document.createElement('p');
@@ -179,7 +184,7 @@ if (previewTwelve) {
   note.textContent='De twaalf getoonde systeemprijzen zijn door Thuisbatterij Team vastgesteld. Voor zeven nieuwe opstellingen geldt een technische beoordeling vóór bevestiging van de installatie. Alle bedragen zijn inclusief 21% btw en standaardinstallatie. Afwijkend of extra installatiewerk wordt na de schouw afzonderlijk besproken; definitieve geschiktheid en beschikbaarheid worden gecontroleerd.';
   overview?.after(note);
 }
-function updateConfiguration() {
+updateConfiguration = function updateConfigurationForPublicCatalog() {
   const phase = $('input[name="offer-phase"]:checked').value;
   const slider = $('#module-count');
   slider.max = previewTwelve ? '6' : phase === 'single' ? '2' : '3';
@@ -230,6 +235,15 @@ $$('.package-option').forEach(option => option.addEventListener('click', () => {
   updateConfiguration();
 }));
 updateConfiguration();
+}
+if(previewIvo){
+  initIvoConfigurator({onChange:(product)=>{chosen=product;}});
+  // Review only: prevent any advice or quote submission, including keyboard-activated CTAs.
+  document.addEventListener('click',event=>{
+    const opener=event.target?.closest?.('[data-open-lead]');
+    if(opener){event.preventDefault();event.stopImmediatePropagation();}
+  },true);
+}
 
 const scrollHandler = () => {
   document.body.classList.toggle('is-scrolled', scrollY > 25);

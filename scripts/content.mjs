@@ -18,5 +18,10 @@ html = html.replace(/<!-- STRUCTURED_DATA_START -->[\s\S]*?<!-- STRUCTURED_DATA_
 await writeFile(new URL('../index.html', import.meta.url), html);
 console.log('Rendered twelve-configuration FAQ and matching structured data into static HTML.');
 
-const {renderTwelvePackagePreviewContent} = await import('./staging-assortment-content.mjs');
-await renderTwelvePackagePreviewContent();
+if(process.env.VITE_AURA_IVO_FOURTEEN === 'true'){
+  const {renderIvoStageHtml}=await import('./ivo-stage-html.mjs');
+  await renderIvoStageHtml();
+}else{
+  const {renderTwelvePackagePreviewContent}=await import('./staging-assortment-content.mjs');
+  await renderTwelvePackagePreviewContent();
+}

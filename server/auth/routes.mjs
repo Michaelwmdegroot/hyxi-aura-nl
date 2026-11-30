@@ -6,6 +6,7 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 import { findCandidate } from '../../src/assortment-registry.mjs';
 import {priceForSku,euro} from '../../src/assortment-prices.mjs';
+import {findIvoSku,IVO_MASTER_ID} from '../../src/ivo-assortment-review.mjs';
 const prefix = '/api/beheer';
 const cookieSession = 'aura_beheer_session';
 const cookieCsrf = 'aura_beheer_csrf';

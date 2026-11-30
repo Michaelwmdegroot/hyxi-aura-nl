@@ -3,7 +3,7 @@ import {PACKAGE_CANDIDATES} from './assortment-registry.mjs';
 import {priceForSku,euro} from './assortment-prices.mjs';
 if(true && document.body.classList.contains('topic-guide')){
   const anchor=document.querySelector('.topic-notice');
-  if(anchor && location.pathname==='/modellen/' && !document.getElementById('staging-twaalf-pakketten')){
+  if(import.meta.env.VITE_AURA_IVO_FOURTEEN !== 'true' && anchor && location.pathname==='/modellen/' && !document.getElementById('staging-twaalf-pakketten')){
     const section=document.createElement('section');
     section.className='section topic-anchor';
     section.id='staging-twaalf-pakketten';

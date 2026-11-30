@@ -1,16 +1,19 @@
 import nodemailer from 'nodemailer';
 import { findCandidate } from '../src/assortment-registry.mjs';
 import { priceForSku, euro } from '../src/assortment-prices.mjs';
-const selectedPackage = p => findCandidate(p.offerPhase || p.phase,p.moduleCount);
-const pendingTechnicalReview = p => selectedPackage(p)?.assortmentStatus === 'new_candidate';
+import {findIvoSku,IVO_MASTER_ID} from '../src/ivo-assortment-review.mjs';
+// Preserve legacy lead interpretation; a new Ivo submission carries its exact SKU.
+const selectedPackage = p => p.selectedSku?findIvoSku(p.selectedSku):findCandidate(p.offerPhase || p.phase,p.moduleCount);
+const pendingTechnicalReview = p => p.selectedSku ? selectedPackage(p)?.technicalRelease==='pending' : selectedPackage(p)?.assortmentStatus === 'new_candidate';
 const technicalReviewLines = p => pendingTechnicalReview(p) ? [
   'TECHNISCHE HOLD: nieuwe BAT-Q9-configuratie; installateur/importeur moet uitvoering eerst bevestigen.',
   'Niet als definitief leverbaar of installatiegeschikt offreren voordat technische controle is afgerond.',
 ] : [];
-const selectedPrice = p => {const pack=selectedPackage(p);return pack?priceForSku(pack.sku):null;};
+const selectedPrice = p => {const pack=selectedPackage(p);return pack?(p.selectedSku?pack:priceForSku(pack.sku)):null;};
 const priceLines = p => {const price=selectedPrice(p);return price?[
   `Goedgekeurde pakketprijs incl. 21% btw en standaardinstallatie: ${euro(price.incVatCents)}`,
   `Pakketprijs excl. btw: ${euro(price.exVatCents)}`,
+  ...(p.selectedSku?[`Prijsbron/SKU-versie: ${IVO_MASTER_ID}`,`Exact omvormermodel: ${price.inverterModelReference}`]:[]),
   'Afwijkende werkzaamheden: uitsluitend na installatiecheck en afzonderlijk overleg.',
 ]:['Pakketprijs: niet vastgesteld (aansluiting/uitvoering onbekend).'];};
 
@@ -28,8 +31,8 @@ function packageDetails(lead) {
   return {
     sku: selectedPackage(p)?.sku || 'Niet vastgesteld',
     phase: knownPhase ? (three ? '3 fasen' : '1 fase') : 'Aansluiting te bevestigen',
-    inverter: knownPhase ? (three ? '10 kW' : '5 kW') : 'Omvormer te bevestigen',
-    packageLabel: knownPhase ? `${p.moduleCount * 9} kWh · ${three ? '3 fasen' : '1 fase'} · ${three ? '10 kW' : '5 kW'} omvormer · ${p.moduleCount} × BAT-Q9` : `${p.moduleCount * 9} kWh · aansluiting te bevestigen · ${p.moduleCount} × BAT-Q9`,
+    inverter: p.selectedSku ? (selectedPackage(p)?.inverterModelReference || 'Niet vastgesteld')+' · '+(selectedPackage(p)?.inverterKw || '?')+' kW' : knownPhase ? (three ? '10 kW' : '5 kW') : 'Omvormer te bevestigen',
+    packageLabel: p.selectedSku ? `${p.moduleCount * 9} kWh · ${three?'3 fasen':'1 fase'} · ${selectedPackage(p)?.inverterModelReference} · ${selectedPackage(p)?.inverterKw} kW · ${p.moduleCount} × BAT-Q9` : knownPhase ? `${p.moduleCount * 9} kWh · ${three ? '3 fasen' : '1 fase'} · ${three ? '10 kW' : '5 kW'} omvormer · ${p.moduleCount} × BAT-Q9` : `${p.moduleCount * 9} kWh · aansluiting te bevestigen · ${p.moduleCount} × BAT-Q9`,
   };
 }
 
@@ -61,7 +64,7 @@ export function buildLeadMail(config, lead, requestId, now) {
   const nominal = 9.04 * p.moduleCount;
   const usable = 8.6 * p.moduleCount;
   const offerPhase = p.offerPhase || p.phase;
-  const selected = offerPhase === 'three' ? '3 fasen · 10 kW omvormer' : offerPhase === 'single' ? '1 fase · 5 kW omvormer' : 'Aansluiting te bevestigen';
+  const selected = p.selectedSku && selectedPackage(p) ? `${selectedPackage(p).phaseLabel} · ${selectedPackage(p).inverterModelReference} · ${selectedPackage(p).inverterKw} kW omvormer` : offerPhase === 'three' ? '3 fasen · 10 kW omvormer' : offerPhase === 'single' ? '1 fase · 5 kW omvormer' : 'Aansluiting te bevestigen';
   const exactSubject = subjectNameAndPlace(lead);
   const lines = [
     quote ? 'Nieuwe HYXI AURA offerteaanvraag' : 'Nieuwe HYXI AURA adviesaanvraag',
