@@ -10,7 +10,7 @@
  *   purchasing details, profit amounts and margins are deliberately excluded.
  * - All 14 source rows said HOLD, Odoo mapping "Nog te koppelen".
  * - Gross figures are inferred to include 21% VAT from column reconciliation.
- * - Inclusion of standard installation in Ivo's NEW amounts is UNCONFIRMED.
+ * - Owner confirmed these new consumer prices INCLUDE standard installation.
  * - SKU names are proposed website keys, not confirmed Odoo product IDs.
  * - No installer/supplier sign-off has been supplied for these combinations.
  */
@@ -23,7 +23,7 @@ export const IVO_VAT_BASIS_POINTS = 2100;
 export const IVO_RELEASE_GATES = Object.freeze({
   ownerTargetAssortment: 'approved_14_replace_12',
   priceVAT: 'inferred_21_percent_from_source',
-  standardInstallation: 'UNCONFIRMED',
+  standardInstallation: 'CONFIRMED_INCLUDED_BY_OWNER_2026_11_30',
   proposedWebsiteSku: 'REVIEW',
   odooProductMapping: 'NOT_MAPPED',
   installerManufacturerCompatibility: 'HOLD',
@@ -76,7 +76,7 @@ const freezeRow=([phase,count,inverterKw,inverterModelReference,incVatCents])=>{
     skuOrigin:old?'retain_existing_website_sku':'proposed_new_website_sku',
     assortmentReplacement:'ivo_14_replace_current_12',
     sourceStatus:'HOLD',odooMapping:'NOT_MAPPED',
-    priceApproval:'REVIEW',installationScope:'UNCONFIRMED',
+    priceApproval:'REVIEW',installationScope:'standard_included',
     technicalRelease:'pending',publicPriceRelease:'HOLD',
   });
 };
