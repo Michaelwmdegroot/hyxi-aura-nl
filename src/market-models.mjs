@@ -14,10 +14,10 @@ export const MARKET_MODELS = Object.freeze([
     "brand": "HYXI",
     "model": "AURA",
     "category": "hybride",
-    "identity": "Ons HYXI AURA-aanbod: 1 fase met 5 kW en 9/18 kWh, of 3 fasen met 10 kW en 9/18/27 kWh; uitsluitend BAT-Q9",
+    "identity": "Twaalf HYXI AURA-configuraties: 1 fase met 5 kW of 3 fasen met 10 kW; beide 9, 18, 27, 36, 45 of 54 kWh, uitsluitend BAT-Q9",
     "source": "https://www.hyxipower.com/nl/ProductsDetail/hyxi-aura",
-    "capacity": "8,6 kWh bruikbaar per BAT-Q9-module; vijf aangeboden pakketten",
-    "limits": "Geïntegreerde ATS; alleen vijf BAT-Q9-pakketten worden door ons aangeboden; fase- en back-upgroepen controleren",
+    "capacity": "8,6 kWh bruikbaar per BAT-Q9-module; twaalf prijsgoedgekeurde configuraties",
+    "limits": "Geïntegreerde ATS; voor zeven nieuwe combinaties verplichte technische controle vooraf; fase en back-upgroepen controleren",
     "scope": "aanbod"
   },
   {
