@@ -1,5 +1,6 @@
 // HYXI AURA Beheer: only same-origin, cookie-authenticated API requests.
 // Never put contact data in localStorage, query strings or analytics.
+import {findCandidate} from '../src/assortment-registry.mjs';
 const $ = id => document.getElementById(id);
 const labels = {
   new:'Nieuw',contact_planned:'Contact gepland',in_progress:'In behandeling',
@@ -423,6 +424,8 @@ async function openDetail(requestId){
       ['Doel',({solar:'Eigen zonnestroom',prices:'Stroomprijzen',backup:'Back-up',unsure:'Advies'})[p.goal]],
       ['Aansluiting',({single:'1-fase',three:'3-fase',unknown:'Onbekend'})[p.phase]],
       ['Modules',p.moduleCount+' × BAT-Q'+p.moduleType],
+      ['Gekozen pakket',findCandidate(p.offerPhase||(p.phase==='unknown'?'single':p.phase),p.moduleCount)?.sku||'Onbekend / historische aanvraag'],
+      ['Pakketstatus',findCandidate(p.offerPhase||(p.phase==='unknown'?'single':p.phase),p.moduleCount)?.assortmentStatus==='new_candidate'?'Technische vrijgave vereist':'Bestaande referentie'],
       ['Aanvraagtype',r.requestType==='quote'?'Offerteaanvraag':'Adviesaanvraag'],
       ['Aanvullende wensen',r.projectDetails||'Niet opgegeven'],
     ]);
