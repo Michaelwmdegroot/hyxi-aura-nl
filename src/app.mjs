@@ -115,7 +115,7 @@ if (previewTwelve) {
   selectedPrice.id='selected-system-price';
   selectedPrice.className='staged-price-detail';
   selectedPrice.setAttribute('aria-live','polite');
-  $('#offer-inverter')?.after(selectedPrice);
+  $('.config-preview .capacity-result')?.after(selectedPrice);
   const copyOverrides=[
     ['.hero-description','HYXI AURA is een modulair thuisbatterijsysteem met geïntegreerde back-up. Vergelijk twaalf BAT-Q9-configuraties met 9 tot 54 kWh en laat Thuisbatterij Team de installatie beoordelen. Zeven grotere systeemopstellingen zijn nog in technische review.'],
     ['.feature-strip div:nth-child(2) small','Twaalf BAT-Q9-configuraties in technische preview'],
