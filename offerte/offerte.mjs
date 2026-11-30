@@ -1,6 +1,7 @@
 // Standalone quote intake. Personal data stays in form memory; never in URL/storage/analytics.
 import '../src/ads-consent.mjs';
 import {configuration} from '../src/configurator-model.mjs';
+import {priceForSku,euro} from '../src/assortment-prices.mjs';
 const previewTwelve=import.meta.env.VITE_AURA_TWELVE_PACKAGES === 'true';
 import { getCampaignAttribution } from '../src/campaign-attribution.mjs';
 import { createConversionReference, publishAcceptedLeadSignal } from '../src/lead-conversion-signal.mjs';
@@ -23,7 +24,7 @@ function selection(){
   const packageChoice=configuration(offeredPhase,count,{includePending:previewTwelve});
   const nominal=packageChoice.nominal.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2});
   const phaseUnknown=$('phase').value==='unknown';
-  $('selectionLabel').textContent=(phaseUnknown?'Voorlopige keuze, aansluiting nog controleren · ':'')+phaseName+' · '+inverter+' omvormer · '+nominal+' kWh · '+count+' × BAT-Q9 · '+packageChoice.sku+' · back-up inbegrepen'+(packageChoice.assortmentStatus==='new_candidate'?' · technische vrijgave vereist':'');
+  $('selectionLabel').textContent=(phaseUnknown?'Voorlopige keuze, aansluiting nog controleren · ':'')+phaseName+' · '+inverter+' omvormer · '+nominal+' kWh · '+count+' × BAT-Q9 · '+packageChoice.sku+' · back-up inbegrepen'+(packageChoice.assortmentStatus==='new_candidate'?' · technische vrijgave vereist':'')+(previewTwelve?' · prijsmaster '+euro(priceForSku(packageChoice.sku).incVatCents)+' incl. 21% btw; installatie-inclusie nog te bevestigen':'');
 }
 function error(message,withFallback=false){
   $('quoteError').textContent=message;$('quoteError').hidden=false;
@@ -86,7 +87,7 @@ if(previewTwelve){
     select.append(option);
   }
   const hint=document.querySelector('.field-hint');
-  if(hint)hint.textContent='Stagingpreview: zes BAT-Q9-capaciteiten per fase. Nieuwe pakketten zijn nog niet technisch en commercieel vrijgegeven.';
+  if(hint)hint.textContent='Stagingpreview: 1 tot 6 BAT-Q9-modules per fase. De eigenaar heeft de prijzen en SKU’s goedgekeurd; bij zeven nieuwe systemen ontbreekt nog technische installatievrijgave. Installatie-inclusie is niet bevestigd.';
 }
 const preset=new URLSearchParams(location.search);
 // Legacy BAT-Q7 and 4-6-module URLs are deliberately not accepted as offers.
