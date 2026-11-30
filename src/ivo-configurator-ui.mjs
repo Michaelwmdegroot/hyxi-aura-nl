@@ -15,6 +15,13 @@ export function initIvoConfigurator({onChange}){
  control.className='ivo-inverter-picker';
  control.innerHTML='<label for="ivo-inverter-select">3. Kies het exacte omvormermodel</label><select id="ivo-inverter-select" aria-describedby="ivo-inverter-help"><option value="">Selecteer je omvormer</option></select><p id="ivo-inverter-help">Het vermogen (kW) bepaalt niet de opslag (kWh). Verschillende omvormers kunnen een andere pakketprijs hebben.</p>';
  $('.count-control')?.after(control);
+ const phaseLabels=$('.module-option em');
+ if(phaseLabels[0])phaseLabels[0].textContent='5 kW · HSA2';
+ if(phaseLabels[1])phaseLabels[1].textContent='5–30 kW · HTA2';
+ const helper=$('#module-help');
+ if(helper)helper.textContent='1 fase: 9 of 18 kWh bij 5 kW. 3 fasen: 9 tot 54 kWh met meerdere exacte omvormervermogens. Elk systeem vereist technische controle.';
+ const cta=$('.config-cta[data-open-lead]');
+ if(cta){cta.textContent='Preview · aanvragen nog uitgeschakeld';cta.classList.add('ivo-review-disabled-cta');}
  const inverterSelect=$('#ivo-inverter-select');
  const price=document.createElement('p');
  price.id='selected-system-price';price.className='staged-price-detail';
@@ -58,9 +65,6 @@ export function initIvoConfigurator({onChange}){
    }
   }
  }
- const note=document.createElement('p');note.className='source-note';
- note.textContent='Alle 14 bedragen zijn inclusief 21% btw en standaardinstallatie. Dit is een niet-publieke review. Geen van de 14 installaties is technisch vrijgegeven; leverbaarheid, back-upgroepen en afwijkend werk worden apart gecontroleerd.';
- overview?.after(note);
  let selected=null;
  const phaseValue=()=>phaseButtons.find(el=>el.checked)?.value||'single';
  const selectedCount=()=>Number(slider.value);
