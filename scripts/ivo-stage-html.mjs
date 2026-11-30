@@ -27,6 +27,8 @@ export async function renderIvoStageHtml(){
   html=html.replaceAll('vijf BAT-Q9-pakketten','veertien geprijsde combinaties');
   html=html.replaceAll('Vijf pakketten. Helder naast elkaar.','14 configuraties. De exacte omvormer telt.');
   html=html.replaceAll('vijf pakketten','14 geprijsde configuraties');
+  html=html.replaceAll('Kies uit vijf zorgvuldig samengestelde AURA-pakketten.','Kies een exact samengesteld HYXI AURA-pakket met de juiste omvormer.');
+  html=html.replaceAll('vijf zorgvuldig samengestelde AURA-pakketten','14 geprijsde BAT-Q9-/omvormerconfiguraties');
   html=html.replaceAll('twaalf configuraties','14 configuraties');
   html=html.replaceAll('Twaalf configuraties','14 configuraties');
   html=html.replaceAll('9–27 kWh','9–54 kWh');
@@ -83,9 +85,7 @@ export async function renderIvoStageHtml(){
     '<div class="package-options" role="group" aria-label="14 BAT-Q9-configuraties">'+cards+'</div>');
    html=html.replace('id="module-count" type="range" min="1" max="2"','id="module-count" type="range" min="1" max="6"');
    html=html.replace('</html>','</html>'); // no sitemap or live links touched
-   html=html.replace('</head>','<style>.ivo-inverter-picker{display:grid;gap:7px;margin:17px 0}.ivo-inverter-picker label{font-size:13px;font-weight:760}.ivo-inverter-picker select{width:100%;padding:13px 15px;border:1px solid #cfd8d0;border-radius:12px;background:white}.ivo-inverter-picker p{font-size:12px}.aura-ivo-preview .package-option{min-height:112px}.aura-ivo-preview .package-phase-heading{grid-column:1/-1;font-size:13px;margin:20px 0 2px;padding:8px 0;border-bottom:1px solid #e6e9e3}.aura-ivo-preview .staged-price-detail{grid-column:1/-1;border-top:1px solid #e7ede7;margin:12px;padding:12px 0;font-size:13px}@media(max-width:700px){.aura-ivo-preview .staged-price-detail{font-size:12px}}</style></head>');
-   const notice='<p class="source-note" data-ivo-status="hold">'+scope+'</p>';
-   html=html.replace('</div>\n        <p class="source-note">','</div>'+notice+'\n        <p class="source-note">');
+   html=html.replace('</head>','<style>.ivo-review-disabled-cta{pointer-events:none;opacity:.62;cursor:not-allowed!important}.ivo-inverter-picker{display:grid;gap:7px;margin:17px 0}.ivo-inverter-picker label{font-size:13px;font-weight:760}.ivo-inverter-picker select{width:100%;padding:13px 15px;border:1px solid #cfd8d0;border-radius:12px;background:white}.ivo-inverter-picker p{font-size:12px}.aura-ivo-preview .package-option{min-height:112px}.aura-ivo-preview .package-phase-heading{grid-column:1/-1;font-size:13px;margin:20px 0 2px;padding:8px 0;border-bottom:1px solid #e6e9e3}.aura-ivo-preview .staged-price-detail{grid-column:1/-1;border-top:1px solid #e7ede7;margin:12px;padding:12px 0;font-size:13px}@media(max-width:700px){.aura-ivo-preview .staged-price-detail{font-size:12px}}</style></head>');
    html=html.replaceAll('<strong>5</strong> vaste pakketten','<strong>14</strong> geprijsde combinaties');
   } else if(path==='modellen/index.html'){
    const trs=IVO_CANDIDATES.map(p=>'<tr data-sku="'+p.sku+'"><td>'+p.phaseLabel+'</td><td>'+p.advertisedKwh+
