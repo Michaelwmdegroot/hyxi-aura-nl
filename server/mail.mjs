@@ -1,4 +1,6 @@
 import nodemailer from 'nodemailer';
+import { findCandidate } from '../src/assortment-registry.mjs';
+const selectedPackage = p => findCandidate(p.offerPhase || (p.phase==='unknown'?'single':p.phase),p.moduleCount);
 
 const LABELS = {
   solar: { yes: 'Zonnepanelen aanwezig', planned: 'Zonnepanelen gepland', no: 'Geen zonnepanelen' },
@@ -12,6 +14,7 @@ function packageDetails(lead) {
   const three = phase === 'three';
   const knownPhase = phase === 'single' || phase === 'three';
   return {
+    sku: selectedPackage(p)?.sku || 'Niet vastgesteld',
     phase: knownPhase ? (three ? '3 fasen' : '1 fase') : 'Aansluiting te bevestigen',
     inverter: knownPhase ? (three ? '10 kW' : '5 kW') : 'Omvormer te bevestigen',
     packageLabel: knownPhase ? `${p.moduleCount * 9} kWh · ${three ? '3 fasen' : '1 fase'} · ${three ? '10 kW' : '5 kW'} omvormer · ${p.moduleCount} × BAT-Q9` : `${p.moduleCount * 9} kWh · aansluiting te bevestigen · ${p.moduleCount} × BAT-Q9`,
@@ -69,6 +72,8 @@ export function buildLeadMail(config, lead, requestId, now) {
     `Aansluiting: ${LABELS.phase[p.phase]}`,
     `Verkende opstelling: ${p.moduleCount} × BAT-Q9`,
     `Gekozen pakket: ${selected}, geïntegreerde back-up (groepen na installatiecheck)`,
+    `HYXI SKU: ${selectedPackage(p)?.sku || 'Niet vastgesteld'}`,
+    `Batterijmodules: ${p.moduleCount} × BAT-Q9`,
     `Nominale capaciteit: ${nominal.toFixed(2)} kWh`,
     `Bruikbare capaciteit volgens voorlopige datasheet: ${usable.toFixed(1)} kWh`,
     'Dit is de keuze van de bezoeker, geen technisch installatieadvies of definitieve offerte.',
@@ -107,6 +112,7 @@ export function buildSalesNotificationMail(config, lead, requestId, now) {
     `Woonplaats: ${place}`,
     `Telefoonnummer: ${lead.phone}`,
     `Gekozen HYXI AURA-pakket: ${details.packageLabel}`,
+    `HYXI SKU: ${details.sku}`,
     `Fase: ${details.phase}`,
     `Omvormer: ${details.inverter}`,
     'Back-up: geïntegreerd; groepen en definitieve uitvoering volgens installatiecheck',
