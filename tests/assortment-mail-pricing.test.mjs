@@ -19,6 +19,8 @@ test('all twelve approved SKU/price combinations are faithfully represented in b
       assert.ok(mail.text.includes('Goedgekeurde pakketprijs incl. 21% btw en standaardinstallatie: '+euro(price.incVatCents)));
       assert.ok(mail.text.includes('Pakketprijs excl. btw: '+euro(price.exVatCents)));
       assert.match(mail.text,/Afwijkende werkzaamheden: uitsluitend na installatiecheck/);
+      if(pack.assortmentStatus==='new_candidate')assert.match(mail.text,/TECHNISCHE HOLD: nieuwe BAT-Q9-configuratie/);
+      else assert.doesNotMatch(mail.text,/TECHNISCHE HOLD: nieuwe BAT-Q9-configuratie/);
       assert.match(mail.text,new RegExp(pack.count+' × BAT-Q9'));
       assert.ok(mail.text.includes('Leiden'));
     }
