@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { faqs } from '../src/product-data.mjs';
-// Public FAQs come from the single verified product-data source.\nconst renderFaqs = faqs;
+// Public FAQs come from the single verified product-data source.
+const renderFaqs = faqs;
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const faqMarkup = renderFaqs.map(faq => `<details><summary>${escape(faq.question)}</summary><p>${escape(faq.answer)}</p>${faq.sourceUrl ? `<a class="faq-source" href="${escape(faq.sourceUrl)}" target="_blank" rel="noopener">${escape(faq.sourceLabel)}</a>` : ''}</details>`).join('\n');
 const structured = {
