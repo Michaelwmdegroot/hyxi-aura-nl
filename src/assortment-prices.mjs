@@ -2,9 +2,9 @@
  * Owner-approved price points (30 November 2026), copied verbatim from
  * HYXI_AURA_Prijsmaster_v1.0.json, master TBT-HYXI-AURA-PRICE-2026-11-30-v1.0.
  *
- * Approval covers the twelve SKU/price pairs, NOT confirmation of installation
- * inclusions or approval to market unverified seven new hardware combinations.
- * Never infer savings, instalment or all-in pricing from this table.
+ * Owner confirmed on 30 November 2026 that every approved amount INCLUDES
+ * standard installation. Site-dependent non-standard work still requires review.
+ * Approval does not certify the seven unverified hardware combinations.
  *
  * Integer euro cents are used to avoid float rounding in customer-facing text.
  */
@@ -25,7 +25,7 @@ const rows=Object.freeze([
 ]);
 export const APPROVED_PRICES=Object.freeze(Object.fromEntries(rows.map(([sku,exVatCents,incVatCents])=>
   [sku,Object.freeze({sku,exVatCents,incVatCents,vatRate:VAT_RATE,
-    ownerPriceApproval:'approved_2026-11-30',publicScopeDisclosure:'pending_installation_inclusion'})]
+    ownerPriceApproval:'approved_2026-11-30',installationScope:'standard_included',publicScopeDisclosure:'includes_standard_installation'})]
 )));
 export const priceForSku=sku=>APPROVED_PRICES[sku]??null;
 export const euro=cents=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(cents/100);
