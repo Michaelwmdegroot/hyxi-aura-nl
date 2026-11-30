@@ -138,9 +138,10 @@ if (previewTwelve) {
     const price=document.createElement('small');
     price.className='package-list-price';
     price.textContent=euro(priceForSku(p.sku).incVatCents)+' incl. btw en standaardinstallatie';
-    button.append(price);
+    if(!button.querySelector('.package-list-price'))button.append(price);
   }
   for (const p of STAGED_PACKAGES.filter(p => p.assortmentStatus === 'new_candidate')) {
+    if(overview?.querySelector('.package-option[data-phase="'+p.phase+'"][data-count="'+p.count+'"]'))continue;
     const item = document.createElement('button');
     item.type = 'button';
     item.className = 'package-option';
@@ -156,7 +157,7 @@ if (previewTwelve) {
   }
   // Present two predictable six-capacity ranges rather than interleaving legacy and new cards.
   // Existing buttons keep their event handlers and keyboard semantics.
-  for(const phase of ['single','three']){
+  if(!overview?.querySelector('.package-phase-heading')) for(const phase of ['single','three']){
     const heading=document.createElement('h4');
     heading.className='package-phase-heading';
     heading.textContent=phase==='single'?'1 fase · 5 kW omvormer':'3 fasen · 10 kW omvormer';
