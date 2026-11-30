@@ -44,12 +44,14 @@ try{
   await page.locator('#module-count').evaluate(el=>{el.value='2';el.dispatchEvent(new Event('input',{bubbles:true}));});
   await page.locator('#ivo-inverter-select').selectOption('HYX-AUR-18-050-1');
   assert.match(await page.locator('#selected-system-price').innerText(),/8.695,00/);
+  await page.evaluate(()=>{document.activeElement?.blur?.();window.scrollTo({top:0,behavior:'instant'});});
   await page.screenshot({path:resolve(output,'home-'+width+'.png'),fullPage:true,animations:'disabled'});
   await page.goto(origin+'/modellen/',{waitUntil:'networkidle'});
   assert.equal(await page.locator('#ivo-fourteen-comparison tbody tr[data-sku]').count(),14);
   assert.equal(await page.locator('#staging-twaalf-pakketten').count(),0,'no duplicate old twelve-SKU comparison in new model page');
   assert.doesNotMatch(await page.locator('body').innerText(),/Twaalf BAT-Q9-configuraties/i,'no stale 12-SKU offer heading');
   assert.match(await page.locator('#ivo-fourteen-comparison').innerText(),/HYX-H30K-HTA2/);
+  await page.evaluate(()=>{document.activeElement?.blur?.();window.scrollTo({top:0,behavior:'instant'});});
   await page.screenshot({path:resolve(output,'models-'+width+'.png'),fullPage:true,animations:'disabled'});
   await page.goto(origin+'/offerte/',{waitUntil:'networkidle'});
   assert.equal(await page.locator('form#quoteForm[data-ivo-review=hold]').count(),1);
@@ -62,6 +64,7 @@ try{
   assert.match(await page.locator('#selectionPrice').innerText(),/18.995,00/);
   await page.locator('#ivoInverter').selectOption('HYX-AUR-54-300-3');
   assert.match(await page.locator('#selectionPrice').innerText(),/19.795,00/);
+  await page.evaluate(()=>{document.activeElement?.blur?.();window.scrollTo({top:0,behavior:'instant'});});
   await page.screenshot({path:resolve(output,'quote-'+width+'.png'),fullPage:true,animations:'disabled'});
   assert.deepEqual(errors,[],'no unhandled browser script exceptions '+width);
   assert.equal(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1),true,'no page overflow '+width);
