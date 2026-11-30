@@ -1,8 +1,10 @@
 import './ads-consent.mjs';
 import { configuration, decimal, STAGED_PACKAGES } from './configurator-model.mjs';
 import {priceForSku,euro} from './assortment-prices.mjs';
+import {initIvoConfigurator} from './ivo-configurator-ui.mjs';
 // Public discovery is owner-approved; seven new installations remain technical-review only.
-const previewTwelve = true;
+const previewIvo = import.meta.env.VITE_AURA_IVO_FOURTEEN === 'true';
+const previewTwelve = !previewIvo;
 import { energyScenario } from './energy-model.mjs';
 import { mountFallbackScene } from './fallback-scene.mjs';
 import { getCampaignAttribution } from './campaign-attribution.mjs';
@@ -109,7 +111,8 @@ if ('IntersectionObserver' in window) {
 } else startScene();
 
 
-// Explicit staging-only build opt-in; default public build retains exactly five packages.
+// Current public 12-SKU mode and gated 14-SKU review are never active together.
+if (!previewIvo) {
 if (previewTwelve) {
   document.documentElement.classList.add('aura-twelve-preview');
   const selectedPrice=document.createElement('p');
@@ -230,6 +233,15 @@ $$('.package-option').forEach(option => option.addEventListener('click', () => {
   updateConfiguration();
 }));
 updateConfiguration();
+}
+if(previewIvo){
+  initIvoConfigurator({onChange:(product)=>{chosen=product;}});
+  // Review only: prevent any advice or quote submission, including keyboard-activated CTAs.
+  document.addEventListener('click',event=>{
+    const opener=event.target?.closest?.('[data-open-lead]');
+    if(opener){event.preventDefault();event.stopImmediatePropagation();}
+  },true);
+}
 
 const scrollHandler = () => {
   document.body.classList.toggle('is-scrolled', scrollY > 25);
