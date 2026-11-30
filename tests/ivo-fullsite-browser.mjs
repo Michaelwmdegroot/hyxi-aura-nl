@@ -47,6 +47,8 @@ try{
   await page.screenshot({path:resolve(output,'home-'+width+'.png'),fullPage:true,animations:'disabled'});
   await page.goto(origin+'/modellen/',{waitUntil:'networkidle'});
   assert.equal(await page.locator('#ivo-fourteen-comparison tbody tr[data-sku]').count(),14);
+  assert.equal(await page.locator('#staging-twaalf-pakketten').count(),0,'no duplicate old twelve-SKU comparison in new model page');
+  assert.doesNotMatch(await page.locator('body').innerText(),/Twaalf BAT-Q9-configuraties/i,'no stale 12-SKU offer heading');
   assert.match(await page.locator('#ivo-fourteen-comparison').innerText(),/HYX-H30K-HTA2/);
   await page.screenshot({path:resolve(output,'models-'+width+'.png'),fullPage:true,animations:'disabled'});
   await page.goto(origin+'/offerte/',{waitUntil:'networkidle'});
