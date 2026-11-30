@@ -20,7 +20,7 @@ test('12 isolated HTTP lead submissions preserve correct system SKU, VAT-inclusi
   const dist=join(root,'dist');await mkdir(dist);
   await writeFile(join(dist,'index.html'),'<!doctype html><title>isolated fixture</title>');
   const config=loadConfig({NODE_ENV:'test',SITE_URL:'https://hyxi-aura.nl',LEAD_ENABLED:'true',
-    LEAD_RATE_LIMIT:'80',SMTP_DAILY_LIMIT:'80',SMTP_HOST:'smtp.example.test',
+    LEAD_RATE_LIMIT:'60',SMTP_DAILY_LIMIT:'80',SMTP_HOST:'smtp.example.test',
     SMTP_USER:'sender@example.test',SMTP_PASS:'fixture-only-no-real-transport',
     SMTP_FROM:'sender@example.test',LEAD_TO:'leads@example.test',
     SALES_NOTIFICATION_TO:'sales@example.test',
