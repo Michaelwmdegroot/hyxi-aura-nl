@@ -65,3 +65,9 @@
 .config-controls > p:has(> [data-quote-link]),
 .config-quote-link,
 [data-quote-link] { display: none !important; }
+
+/* Opt-in staging review, never enabled in ordinary production build. */
+.aura-twelve-preview .package-options{grid-template-columns:repeat(6,minmax(0,1fr))}
+.aura-twelve-preview .battery-stage{min-height:325px}
+@media(max-width:950px){.aura-twelve-preview .package-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.aura-twelve-preview .package-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
