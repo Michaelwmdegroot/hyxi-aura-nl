@@ -1,20 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { faqs } from '../src/product-data.mjs';
-// The twelve-SKU commercial catalog is approved for public discovery.
-// Seven new installations remain subject to a mandatory technical suitability review.
-const stagedTwelve = true;
-const renderFaqs = stagedTwelve ? faqs.map(faq => {
-  if (faq.question === 'Is de AURA geschikt voor 1 fase én 3 fasen?') return {
-    ...faq, answer: 'De uitgebreide HYXI AURA-keuze bestaat uit twaalf BAT-Q9-configuraties: 1 fase met een 5 kW omvormer of 3 fasen met een 10 kW omvormer, elk met 9, 18, 27, 36, 45 of 54 kWh geadverteerde nominale opslag. De zeven nieuwe configuraties wachten nog op technische installatievrijgave. Aansluiting, back-upgroepen en montage worden per woning gecontroleerd.'
-  };
-  if (faq.question === 'Kan ik klein beginnen en later uitbreiden?') return {
-    ...faq, answer: 'Binnen de BAT-Q9-familie zijn één tot zes modules per omvormer voorzien. Dat is maximaal 54,24 kWh nominaal en 51,6 kWh bruikbaar (afgerond 54 kWh in de pakketnaam). Uitbreiden is alleen mogelijk na controle van controller, omvormer, mechanische montage en de installatie. Zeven grotere pakketten staan nog onder technische beoordeling.'
-  };
-  if (faq.question === 'Wat kost een HYXI AURA inclusief installatie?') return {
-    ...faq, answer: 'Alle twaalf pakketprijzen in de prijsmaster zijn door de eigenaar goedgekeurd inclusief 21% btw en standaardinstallatie. Afwijkende werkzaamheden worden na installatiecheck afzonderlijk besproken. De zeven nieuwe configuraties staan nog onder technische beoordeling; de getoonde prijs is inclusief standaardinstallatie, onder voorbehoud van technische geschiktheid en eventuele afwijkende werkzaamheden.'
-  };
-  return faq;
-}) : faqs;
+// Public FAQs come from the single verified product-data source.\nconst renderFaqs = faqs;
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const faqMarkup = renderFaqs.map(faq => `<details><summary>${escape(faq.question)}</summary><p>${escape(faq.answer)}</p>${faq.sourceUrl ? `<a class="faq-source" href="${escape(faq.sourceUrl)}" target="_blank" rel="noopener">${escape(faq.sourceLabel)}</a>` : ''}</details>`).join('\n');
 const structured = {
