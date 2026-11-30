@@ -154,6 +154,18 @@ if (previewTwelve) {
     price.textContent=euro(priceForSku(p.sku).incVatCents)+' incl. btw en standaardinstallatie';
     item.append(phase,capacity,details,price); overview?.append(item);
   }
+  // Present two predictable six-capacity ranges rather than interleaving legacy and new cards.
+  // Existing buttons keep their event handlers and keyboard semantics.
+  for(const phase of ['single','three']){
+    const heading=document.createElement('h4');
+    heading.className='package-phase-heading';
+    heading.textContent=phase==='single'?'1 fase · 5 kW omvormer':'3 fasen · 10 kW omvormer';
+    overview?.append(heading);
+    for(const p of STAGED_PACKAGES.filter(p=>p.phase===phase).sort((a,b)=>a.count-b.count)){
+      const button=overview?.querySelector('.package-option[data-phase="'+p.phase+'"][data-count="'+p.count+'"]');
+      if(button)overview.append(button);
+    }
+  }
   const heading = $('#package-overview-title');
   if (heading) heading.textContent = 'Twaalf configuraties. Vrijgave per pakket.';
   const group=overview?.closest('[role="group"]') ?? overview;
