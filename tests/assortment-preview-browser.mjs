@@ -41,6 +41,7 @@ try{
         assert.equal(await option.getAttribute('aria-pressed'),'true');
         assert.match(await page.locator('#form-configuration').innerText(),new RegExp('HYX-AUR-'));
         assert.match(await page.locator('#selected-system-price').innerText(),/incl. 21% btw/);
+        assert.match(await page.locator('#selected-system-price').innerText(),/Inclusief standaardinstallatie/);
       }
     }
     const metrics=await page.evaluate(()=>({document:document.documentElement.scrollWidth,body:document.body.scrollWidth,viewport:innerWidth}));
@@ -61,6 +62,7 @@ try{
         await page.locator('#moduleCount').selectOption(String(count));
         assert.match(await page.locator('#selectionLabel').innerText(),new RegExp('HYX-AUR-'+String(count*9).padStart(2,'0')+'-'));
         assert.match(await page.locator('#selectionLabel').innerText(),/prijsmaster.*incl. 21% btw/);
+        assert.match(await page.locator('#selectionLabel').innerText(),/standaardinstallatie inbegrepen/);
       }
     }
     console.log('PASS staging 12-package selector/stack/quote '+width+'px');
