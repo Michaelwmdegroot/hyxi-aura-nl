@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {once} from 'node:events';
 import {resolve} from 'node:path';
+import {mkdir} from 'node:fs/promises';
 import {chromium} from '@playwright/test';
 import {createApp} from '../server/app.mjs';
 import {loadConfig} from '../server/config.mjs';
@@ -25,6 +26,8 @@ server.on('request',createApp({config,transport:{async sendMail(mail){calls.push
 const executable=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
 const browser=await chromium.launch({headless:true,...(executable?{executablePath:executable}:{})});
 const errors=[];
+const screenshots=resolve(import.meta.dirname,'../test-results/assortment-preview');
+await mkdir(screenshots,{recursive:true});
 try{
   for(const width of [1440,768,390,320]){
     const page=await browser.newPage({viewport:{width,height:900}});
@@ -64,9 +67,13 @@ try{
       }).filter(x=>x.width>0&&(x.right>innerWidth+1||x.left< -1)).sort((a,b)=>b.right-a.right).slice(0,12));
       throw new Error(width+' overflow: '+JSON.stringify({metrics,offenders}));
     }
+    if(width===1440||width===390) {
+      await page.screenshot({path:resolve(screenshots,'home-'+width+'.png'),fullPage:true,animations:'disabled'});
+    }
     await page.goto(origin+'/modellen/',{waitUntil:'networkidle'});
     assert.equal(await page.locator('#staging-twaalf-pakketten tbody tr').count(),12,'model overview rows '+width);
     assert.match(await page.locator('#staging-twaalf-pakketten tbody tr').last().innerText(),/15.849,79/);
+    if(width===390)await page.screenshot({path:resolve(screenshots,'models-390.png'),fullPage:true,animations:'disabled'});
     await page.goto(origin+'/offerte/',{waitUntil:'networkidle'});
     for(const phase of ['single','three']){
       await page.locator('#phase').selectOption(phase);
@@ -77,6 +84,7 @@ try{
         assert.match(await page.locator('#selectionLabel').innerText(),/standaardinstallatie inbegrepen/);
       }
     }
+    if(width===390)await page.screenshot({path:resolve(screenshots,'quote-390.png'),fullPage:true,animations:'disabled'});
     console.log('PASS staging 12-package selector/stack/quote '+width+'px');
     await page.close();
   }
