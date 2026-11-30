@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { isSelectable } from '../src/assortment-registry.mjs';
+const expansionEnabled = () => process.env.AURA_TWELVE_PACKAGES_ENABLED === 'true';
 
 const clean = z.string().trim();
 const line = max => clean.max(max).refine(value => !/[\r\n\u0000-\u0008\u000b-\u001f]/.test(value), 'Gebruik één regel tekst.');
@@ -19,11 +21,15 @@ export const leadSchema = z.object({
     goal: z.enum(['solar', 'prices', 'backup', 'unsure']),
     phase: z.enum(['single', 'three', 'unknown']),
     moduleType: z.literal(9),
-    moduleCount: z.number().int().min(1).max(3),
+    moduleCount: z.number().int().min(1).max(6),
     offerPhase: z.enum(['single','three']).optional(),
   }).strict().superRefine((p,ctx)=>{
-    if(p.moduleCount===3 && (p.phase==='single' || p.offerPhase==='single' || (p.phase!=='three' && p.offerPhase!=='three'))){
-      ctx.addIssue({code:'custom',path:['moduleCount'],message:'27 kWh is alleen als 3-fasenpakket beschikbaar.'});
+    const chosenPhase=p.offerPhase || (p.phase==='unknown'?'single':p.phase);
+    if (p.offerPhase && p.phase!=='unknown' && p.phase!==p.offerPhase) {
+      ctx.addIssue({code:'custom',path:['offerPhase'],message:'Pakketfase komt niet overeen met de aansluiting.'});
+    }
+    if (!isSelectable(chosenPhase,p.moduleCount,expansionEnabled())) {
+      ctx.addIssue({code:'custom',path:['moduleCount'],message:'Deze BAT-Q9-combinatie is niet vrijgegeven.'});
     }
   }),
   attribution: z.object({
