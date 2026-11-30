@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+import { findCandidate } from '../../src/assortment-registry.mjs';
 const prefix = '/api/beheer';
 const cookieSession = 'aura_beheer_session';
 const cookieCsrf = 'aura_beheer_csrf';
@@ -194,7 +195,12 @@ export function mountAdminRoutes(app,{adminStore,config,now=Date.now}) {
     catch(error){backendError(res,error);}
   });
   app.get(prefix+'/leads/:requestId',authenticated,async(req,res)=>{
-    try{res.json({ok:true,lead:await adminStore.getLead(req.beheerUser,req.params.requestId)});}
+    try{
+      const lead=await adminStore.getLead(req.beheerUser,req.params.requestId);
+      const p=lead.profile||{};
+      const pack=findCandidate(p.offerPhase||p.phase,p.moduleCount);
+      res.json({ok:true,lead:{...lead,selection:pack?{sku:pack.sku,assortmentStatus:pack.assortmentStatus}:null}});
+    }
     catch(error){backendError(res,error);}
   });
   app.post(prefix+'/leads/:requestId/privacy-export',authenticated,administrator,json,bodyOk,async(req,res)=>{
