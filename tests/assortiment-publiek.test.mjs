@@ -35,3 +35,19 @@ test('public pages disclose only owner-approved prices, not private cost/purchas
  assert.match(home,/standaardinstallatie/);
  assert.match(quote,/standaardinstallatie/);
 });
+
+test('all generated public descriptions stay within the twelve-SKU scope without stale five-package claims',async()=>{
+ const paths=['index.html','modellen/index.html','offerte/index.html',
+   'kennis/hoeveel-kwh-nodig/index.html','kennis/uitbreiden/index.html','kennis/garantie/index.html'];
+ const pages=await Promise.all(paths.map(load));
+ for(let i=0;i<paths.length;i++){
+   const html=pages[i];
+   assert.doesNotMatch(html,/wij bieden vijf BAT-Q9-pakketten|Ons aanbod is beperkt tot vijf BAT-Q9-pakketten|Vijf pakketten in ons aanbod/i,
+     paths[i]+' must not claim the old five-SKU catalog');
+ }
+ const sizing=pages[3];
+ assert.match(sizing,/Twaalf BAT-Q9-configuraties/);
+ assert.match(sizing,/9, 18, 27, 36, 45 en 54 kWh/);
+ assert.doesNotMatch(sizing,/1 fase met 5 kW omvormer: 9 of 18 kWh\. 3 fasen met 10 kW omvormer: 9, 18 of 27 kWh\./);
+ assert.match(pages[0],/technische (?:controle|beoordeling|vrijgave)/i);
+});
