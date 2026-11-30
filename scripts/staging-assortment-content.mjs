@@ -1,0 +1,106 @@
+/**
+ * Isolated twelve-package build copy. This is intentionally NOT run for the
+ * production five-offer site. It prepares the source-backed launch editorial
+ * surface without publishing seven technically unapproved installation systems.
+ */
+import {readFile,writeFile} from 'node:fs/promises';
+
+const filePaths=[
+  'index.html',
+  'modellen/index.html',
+  'offerte/index.html',
+  'kennis/uitbreiden/index.html',
+  'kennis/garantie/index.html',
+  'kennis/hoeveel-kwh-nodig/index.html',
+  'kennis/1-fase-of-3-fasen/index.html'
+];
+const choices='9, 18, 27, 36, 45 en 54 kWh';
+const threePhase='1 fase met 5 kW of 3 fasen met 10 kW, beide '+choices;
+const stagedNote='De twaalf configuraties zijn voorbereid. Zeven nieuwe systemen wachten op technische installatievrijgave; beschikbaarheid en geschiktheid worden per woning bevestigd. Alle door de eigenaar goedgekeurde pakketprijzen zijn inclusief 21% btw en standaardinstallatie. Afwijkend werk wordt na de installatiecheck besproken.';
+
+function safeTextReplace(text,a,b){
+ return text.includes(a)?text.replaceAll(a,b):text;
+}
+
+function patchHome(s){
+ const transforms=[
+  ['modulaire BAT-Q9-opslag in vijf pakketten','modulaire BAT-Q9-opslag tot 54 kWh in twaalf configuraties'],
+  ['Vergelijk vijf BAT-Q9-pakketten','Vergelijk twaalf BAT-Q9-configuraties'],
+  ['Kies uit vijf BAT-Q9-pakketten','Bekijk twaalf voorbereide BAT-Q9-configuraties'],
+  ['<strong>5</strong> vaste pakketten','<strong>12</strong> configuraties in voorbereiding'],
+  ['<span>9–27 kWh</span>','<span>9–54 kWh</span>'],
+  ['Vijf BAT-Q9-pakketten met back-up','BAT-Q9: zes capaciteiten per fase'],
+  ['Kies uit vijf zorgvuldig samengestelde AURA-pakketten.','Vergelijk twaalf voorbereide AURA-configuraties. Zeven nieuwe combinaties wachten nog op technische bevestiging.'],
+  ['Vijf pakketten. Helder naast elkaar.','Twaalf configuraties. Helder naast elkaar.'],
+  ['Alle vijf bevatten BAT-Q9-modules','Alle twaalf bevatten BAT-Q9-modules'],
+  ['Kies een van de vijf aangeboden HYXI AURA-pakketten','Vergelijk twaalf voorbereide HYXI AURA-configuraties'],
+  ['Alle vijf pakketten bevatten BAT-Q9-modules','Alle twaalf configuraties bevatten BAT-Q9-modules'],
+  ['BAT-Q9-module in onze vijf AURA-pakketten','BAT-Q9-module in de twaalf voorbereide configuraties'],
+  ['Onze vijf uitvoeringen','Twaalf configuraties'],
+  ['Van 9 tot 27 kWh.','Van 9 tot 54 kWh.'],
+  ['Vijf duidelijke pakketten.','Zes capaciteiten per fase.'],
+  ['de voorwaarden voor onze vijf pakketten','garantievoorwaarden per voorgestelde opstelling'],
+  ['de fabrikant beschrijft ook andere modules, maar die maken geen deel uit van ons standaardaanbod','andere configuraties buiten zes BAT-Q9-modules maken geen deel uit van dit assortiment']
+ ];
+ for(const [a,b] of transforms)s=safeTextReplace(s,a,b);
+ // Keep review score and all five-star reviews intact; they are not assortment counts.
+ return s;
+}
+function patchModels(s){
+ const old='Bekijk de vijf HYXI AURA-pakketten: 1 fase met 5 kW en 9/18 kWh of 3 fasen met 10 kW en 9/18/27 kWh. Altijd BAT-Q9 met geïntegreerde back-up.';
+ s=safeTextReplace(s,old,'Vergelijk twaalf voorbereide BAT-Q9-configuraties met 9 tot 54 kWh: 1 fase 5 kW of 3 fasen 10 kW, met geïntegreerde back-up. Nieuwe combinaties onder technische beoordeling.');
+ s=safeTextReplace(s,'HYXI AURA modellen: 5 BAT-Q9-pakketten','HYXI AURA modellen: 12 BAT-Q9-configuraties');
+ const match=s.match(/<div class="topic-notice"><strong>Ons assortiment: uitsluitend vijf BAT-Q9-pakketten.<\/strong><p>[\s\S]*?<\/p><\/div>/);
+ if(match)s=s.replace(match[0],'<div class="topic-notice"><strong>Onze voorbereiding: twaalf BAT-Q9-configuraties.</strong><p>'+threePhase+'. De vijf oorspronkelijke pakketten blijven leverbaar volgens het bestaande aanbod; de zeven grotere configuraties zijn nog niet technisch vrijgegeven. BAT-Q7 is geen verkoopoptie. <a href="/#samenstellen">Vergelijk de opstellingen</a>.</p></div>');
+ const phrases=[
+  ['Thuisbatterij Team biedt vijf HYXI AURA-pakketten met BAT-Q9 aan. Kies 1 fase met 5 kW en 9 of 18 kWh, of 3 fasen met 10 kW en 9, 18 of 27 kWh.','Thuisbatterij Team bereidt twaalf HYXI AURA-configuraties met BAT-Q9 voor. '+threePhase+'. De zeven nieuwe configuraties wachten nog op technische installatievrijgave.'],
+  ['Thuisbatterij Team levert op deze website alleen vijf BAT-Q9-configuraties (1 fase: 9/18 kWh bij 5 kW; 3 fasen: 9/18/27 kWh bij 10 kW)','Wij vergelijken twaalf voorbereide BAT-Q9-configuraties (zes capaciteiten per fase bij 5 kW of 10 kW)'],
+  ['BAT-Q9 in onze vijf pakketten; andere typen alleen fabrikantinformatie','BAT-Q9 in de twaalf voorbereide configuraties; andere typen alleen fabrikantinformatie'],
+  ['uitsluitend de vijf door ons aangeboden BAT-Q9-pakketten','de twaalf voorbereide BAT-Q9-configuraties'],
+  ['De bovenstaande bredere moduleberekeningen beschrijven alleen de productfamilie van de fabrikant en zijn geen extra koopopties.','Zeven grotere configuraties zijn nog onder technische beoordeling en dus nog niet definitief leverbaar.']
+ ];
+ for(const [a,b] of phrases)s=safeTextReplace(s,a,b);
+ return s;
+}
+function patchGuides(s,path){
+ const replacements=[
+  ['onze vijf BAT-Q9-pakketten','de twaalf voorbereide BAT-Q9-configuraties'],
+  ['vijf aangeboden BAT-Q9-pakketten','twaalf voorbereide BAT-Q9-configuraties'],
+  ['de vijf aangeboden HYXI AURA-pakketten','de twaalf voorbereide HYXI AURA-configuraties'],
+  ['van 9, 18 en 27 kWh','van 9 tot 54 kWh'],
+  ['Ons aanbod is beperkt tot vijf BAT-Q9-pakketten.','Twaalf BAT-Q9-configuraties in voorbereiding.'],
+  ['Bekijk de vijf aangeboden pakketten','Vergelijk de twaalf configuraties'],
+  ['Vijf pakketten in ons aanbod.','Twaalf configuraties in voorbereiding.'],
+  ['Alle vijf met BAT-Q9','Alle twaalf met BAT-Q9'],
+  ['9/18 kWh BAT-Q9-opslag','9/18/27/36/45/54 kWh BAT-Q9-opslag'],
+  ['9/18/27 kWh BAT-Q9-opslag','9/18/27/36/45/54 kWh BAT-Q9-opslag'],
+  ['de vijf bij de woning','een van de twaalf bij de woning'],
+  ['>Vijf pakketten</a>','>Twaalf configuraties</a>'],
+  ['de vijf aangeboden HYXI AURA-pakketten','de twaalf voorbereide HYXI AURA-configuraties'],
+ ];
+ for(const [a,b] of replacements)s=safeTextReplace(s,a,b);
+ if(path==='kennis/uitbreiden/index.html'){
+   const old='De fabrikantdocumentatie hieronder beschrijft ook BAT-Q7 en maximaal zes modules als technische mogelijkheden; die zijn geen standaardverkoopopties van Thuisbatterij Team.';
+   s=safeTextReplace(s,old,'De BAT-Q9-keuze wordt voorbereid voor één tot zes modules per fase. De zeven nieuwe combinaties moeten nog technisch worden vrijgegeven; BAT-Q7 is geen verkoopoptie.');
+ }
+ return s;
+}
+export async function renderTwelvePackagePreviewContent(){
+ for(const path of filePaths){
+  const url=new URL('../'+path,import.meta.url);
+  let s=await readFile(url,'utf8');
+  if(path==='index.html')s=patchHome(s);
+  else if(path==='modellen/index.html')s=patchModels(s);
+  else if(path==='offerte/index.html'){
+    s=safeTextReplace(s,'Thuisbatterij Team biedt uitsluitend vijf BAT-Q9-pakketten aan. Bij 1 fase hoort 5 kW (9/18 kWh); bij 3 fasen 10 kW (9/18/27 kWh).','De uitgebreide selectie heeft twaalf BAT-Q9-configuraties: '+threePhase+'. De zeven nieuwe systemen wachten nog op technische vrijgave.');
+  } else s=patchGuides(s,path);
+  // A standalone staging build is not an authorized product release or SEO publication.
+  if(/<meta name="robots"[^>]*>/.test(s)){
+    s=s.replace(/<meta name="robots"[^>]*>/,'<meta name="robots" content="noindex,nofollow">');
+  }else{
+    s=s.replace('</head>','<meta name="robots" content="noindex,nofollow">\n</head>');
+  }
+  await writeFile(url,s);
+ }
+ console.log('Prepared seven noindex staging routes with consistent twelve-package copy and no public product offers.');
+}
