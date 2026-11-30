@@ -424,7 +424,8 @@ async function openDetail(requestId){
       ['Aansluiting',({single:'1-fase',three:'3-fase',unknown:'Onbekend'})[p.phase]],
       ['Modules',p.moduleCount+' × BAT-Q'+p.moduleType],
       ['Gekozen pakket',r.selection?.sku||'Onbekend / historische aanvraag'],
-      ['Pakketstatus',r.selection?.assortmentStatus==='new_candidate'?'Technische vrijgave vereist':'Bestaande referentie'],
+      ['Pakketstatus',!r.selection?'Onbekend':r.selection.assortmentStatus==='new_candidate'?'Technische vrijgave vereist':'Bestaande referentie'],
+      ['Goedgekeurde pakketprijs',r.selection?.priceLabel||'Niet vastgesteld'],
       ['Aanvraagtype',r.requestType==='quote'?'Offerteaanvraag':'Adviesaanvraag'],
       ['Aanvullende wensen',r.projectDetails||'Niet opgegeven'],
     ]);
