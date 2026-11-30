@@ -27,6 +27,16 @@ try{
   assert.equal(await page.locator('.package-option').count(),14,'14 exact combinations');
   assert.equal(await page.locator('.package-list-price').count(),14);
   assert.equal(await page.locator('#ivo-inverter-select').count(),1);
+  if(width<=390){
+    const sequence=await page.evaluate(()=>{
+      const keys=['.config-controls>h3','.module-fieldset','.config-preview','.count-control','.ivo-inverter-picker'];
+      return keys.map(key=>({key,top:document.querySelector(key)?.getBoundingClientRect().top??NaN}));
+    });
+    for(let index=1;index<sequence.length;index++){
+      assert.ok(sequence[index].top>sequence[index-1].top,
+        'mobile step order must remain title → phase → battery preview → capacity → inverter: '+JSON.stringify(sequence));
+    }
+  }
   assert.equal(await page.locator('#selected-system-price').innerText(),'Kies het omvormermodel om de juiste, door Ivo opgegeven prijs te zien.');
   await page.locator('input[name=offer-phase][value=three]').check();
   await page.locator('#module-count').evaluate(el=>{el.value='6';el.dispatchEvent(new Event('input',{bubbles:true}));});
