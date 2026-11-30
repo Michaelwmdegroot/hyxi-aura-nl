@@ -25,9 +25,6 @@ export const leadSchema = z.object({
     offerPhase: z.enum(['single','three']).optional(),
   }).strict().superRefine((p,ctx)=>{
     const chosenPhase=p.offerPhase || (p.phase==='unknown'?'single':p.phase);
-    if (p.offerPhase && p.phase!=='unknown' && p.phase!==p.offerPhase) {
-      ctx.addIssue({code:'custom',path:['offerPhase'],message:'Pakketfase komt niet overeen met de aansluiting.'});
-    }
     if (!isSelectable(chosenPhase,p.moduleCount,expansionEnabled())) {
       ctx.addIssue({code:'custom',path:['moduleCount'],message:'Deze BAT-Q9-combinatie is niet vrijgegeven.'});
     }
