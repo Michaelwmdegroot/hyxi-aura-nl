@@ -568,7 +568,8 @@ try {
       const [moduleChoice, preview, slider] = await Promise.all(['.module-fieldset', '.config-preview', '.count-control'].map(selector => page.locator(selector).boundingBox()));
       assert.ok(preview.y >= moduleChoice.y + moduleChoice.height - 1, 'Compact mobile preview follows module choice');
       assert.ok(slider.y >= preview.y + preview.height - 1, 'Slider follows the compact live preview');
-      assert.ok(preview.height <= 260, `Mobile preview should stay compact, got ${preview.height}px`);
+      assert.ok(preview.height <= 380, `Mobile preview should remain concise with the now-visible approved all-in price, got ${preview.height}px`);
+       await expect(page.locator('#selected-system-price')).toContainText('Inclusief standaardinstallatie');
     }
     await page.locator('#samenstellen').screenshot({ path: resolve(resultsDir, `${viewport.label}-configurator.png`) });
     for (const legalRoute of ['/privacy/', '/bronnen/', '/offerte/']) {
