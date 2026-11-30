@@ -82,6 +82,29 @@ function patchModels(s){
   ['De bovenstaande bredere moduleberekeningen beschrijven alleen de productfamilie van de fabrikant en zijn geen extra koopopties.','Zeven grotere configuraties zijn nog onder technische beoordeling en dus nog niet definitief leverbaar.']
  ];
  for(const [a,b] of phrases)s=safeTextReplace(s,a,b);
+ // The comparison is part of the static document: no JavaScript is needed
+ // to inspect all twelve SKU/price/capacity rows or their technical status.
+ const headings=['SKU','Fase','Omvormer','Modules','Nominaal','Bruikbaar','Batterijgewicht','Prijs incl. btw + standaardinstallatie','Status'];
+ const cells=headings.map(x=>'<th scope="col">'+x+'</th>').join('');
+ const rows=PACKAGE_CANDIDATES.map(p=>{
+   const values=[p.sku,p.phaseLabel,p.inverterKw+' kW',p.count+' × BAT-Q9',
+     p.nominal.toLocaleString('nl-NL')+' kWh',p.usable.toLocaleString('nl-NL')+' kWh',
+     p.moduleWeightKg+' kg',euro(priceForSku(p.sku).incVatCents),
+     p.assortmentStatus==='new_candidate'?'Technische vrijgave vereist':'Bestaande referentie'];
+   return '<tr>'+values.map(value=>'<td>'+value+'</td>').join('')+'</tr>';
+ }).join('');
+ const block='<section class="section topic-anchor" id="staging-twaalf-pakketten" aria-labelledby="staging-models-title">'+
+   '<h2 id="staging-models-title">Twaalf BAT-Q9-configuraties naast elkaar</h2>'+
+   '<p>Voorlopige technische voorbereiding: de vijf bestaande pakketten zijn onderdeel van het aanbod; zeven grotere configuraties zijn nog niet als standaardinstallatie vrijgegeven. Prijzen zijn commercieel goedgekeurd inclusief 21% btw en standaardinstallatie. Afwijkend werk wordt na de installatiecheck besproken.</p>'+
+   '<div class="table-wrap" role="region" aria-label="Twaalf HYXI AURA-pakketten en prijzen" tabindex="0">'+
+   '<table class="compare-table"><caption>BAT-Q9: 1–6 modules per fase, V2.1 voorlopige batterijgegevens</caption>'+
+   '<thead><tr>'+cells+'</tr></thead><tbody>'+rows+'</tbody></table></div></section>';
+ const opening='<div class="topic-notice"><strong>Onze voorbereiding: twaalf BAT-Q9-configuraties.';
+ const anchor=s.indexOf(opening);
+ if(anchor<0)throw new Error('Model-overview staging insertion anchor missing');
+ const end=s.indexOf('</div>',anchor);
+ if(end<0)throw new Error('Model-overview notice has no end');
+ s=s.slice(0,end+6)+block+s.slice(end+6);
  return s;
 }
 function patchGuides(s,path){
