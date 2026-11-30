@@ -41,6 +41,7 @@ function patchHome(s){
   ['Van 9 tot 27 kWh.','Van 9 tot 54 kWh.'],
   ['Vijf duidelijke pakketten.','Zes capaciteiten per fase.'],
   ['de voorwaarden voor onze vijf pakketten','garantievoorwaarden per voorgestelde opstelling'],
+  ['De fabrikant beschrijft ook andere modules; wij bieden vijf BAT-Q9-pakketten.','We vergelijken uitsluitend BAT-Q9-configuraties; zeven nieuwe combinaties vereisen vooraf een technische beoordeling.'],
   ['de fabrikant beschrijft ook andere modules, maar die maken geen deel uit van ons standaardaanbod','andere configuraties buiten zes BAT-Q9-modules maken geen deel uit van dit assortiment']
  ];
  for(const [a,b] of transforms)s=safeTextReplace(s,a,b);
@@ -124,7 +125,7 @@ function patchGuides(s,path){
  ];
  for(const [a,b] of replacements)s=safeTextReplace(s,a,b);
  if(path==='kennis/hoeveel-kwh-nodig/index.html'){
-   s=s.replace(/<div class="topic-notice"><strong>Twaalf configuraties in het overzicht.<\/strong><p>[\s\S]*?<\/p><\/div>/,
+   s=s.replace(/<div class="topic-notice"><strong>Twaalf BAT-Q9-configuraties.<\/strong><p>[\s\S]*?<\/p><\/div>/,
     '<div class="topic-notice"><strong>Twaalf BAT-Q9-configuraties in het overzicht.</strong><p>'+threePhase+'. De vijf bestaande pakketten zijn beschikbaar onder de huidige voorwaarden. Zeven nieuwe pakketten vereisen nog technische vrijgave en een installatiecheck; BAT-Q7 is geen afzonderlijke verkoopoptie.</p></div>');
  }
  if(path==='kennis/uitbreiden/index.html'){
