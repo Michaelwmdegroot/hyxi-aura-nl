@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isSelectable } from '../src/assortment-registry.mjs';
+import { validateIvoSelection } from '../src/ivo-selection-review.mjs';
 // This endpoint accepts non-binding advice/quote REQUESTS for all 12 approved website SKUs.
 // A successful lead is never certification or an installation agreement; sales must check candidates.
 
@@ -24,8 +25,28 @@ export const leadSchema = z.object({
     moduleType: z.literal(9),
     moduleCount: z.number().int().min(1).max(6),
     offerPhase: z.enum(['single','three']).optional(),
+    // These are required as one validated group only for Ivo's 14-SKU intake.
+    selectedSku: z.string().max(48).optional(),
+    inverterKw: z.number().int().min(1).max(30).optional(),
+    inverterModelReference: line(40).optional(),
   }).strict().superRefine((p,ctx)=>{
     const chosenPhase=p.offerPhase || (p.phase==='unknown'?'single':p.phase);
+    const ivoMode=process.env.AURA_IVO_FOURTEEN_ENABLED==='true' && process.env.NODE_ENV==='test';
+    // No silent default to an inverter when two physical products share a capacity.
+    if(ivoMode){
+      const checked=validateIvoSelection({
+        phase:chosenPhase,count:p.moduleCount,
+        inverterKw:p.inverterKw,inverterModelReference:p.inverterModelReference,
+        selectedSku:p.selectedSku,
+      });
+      if(!checked.ok)ctx.addIssue({code:'custom',path:['selectedSku'],
+        message:'Selecteer een geldige combinatie van fase, opslag en exact omvormermodel.'});
+      return;
+    }
+    if(p.selectedSku!==undefined||p.inverterKw!==undefined||p.inverterModelReference!==undefined){
+      ctx.addIssue({code:'custom',path:['selectedSku'],message:'Deze nieuwe productconfiguratie is nog niet gepubliceerd.'});
+      return;
+    }
     if (!isSelectable(chosenPhase,p.moduleCount,true)) {
       ctx.addIssue({code:'custom',path:['moduleCount'],message:'Deze BAT-Q9-combinatie is niet vrijgegeven.'});
     }
