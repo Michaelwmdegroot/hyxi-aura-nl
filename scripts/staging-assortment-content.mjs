@@ -115,6 +115,14 @@ export async function renderTwelvePackagePreviewContent(){
   else if(path==='modellen/index.html')s=patchModels(s);
   else if(path==='offerte/index.html'){
     s=safeTextReplace(s,'Thuisbatterij Team biedt uitsluitend vijf BAT-Q9-pakketten aan. Bij 1 fase hoort 5 kW (9/18 kWh); bij 3 fasen 10 kW (9/18/27 kWh).','De uitgebreide selectie heeft twaalf BAT-Q9-configuraties: '+threePhase+'. De zeven nieuwe systemen wachten nog op technische vrijgave.');
+    // Pre-render the complete select: screen readers/no-JS source can inspect
+    // all six capacities, while JS still verifies the chosen combination.
+    s=safeTextReplace(s,
+      '<option value="3" disabled>27 kWh · 3 modules (alleen 3 fasen)</option></select>',
+      '<option value="3">27 kWh · 3 modules</option>'+
+      '<option value="4">36 kWh · 4 modules</option>'+
+      '<option value="5">45 kWh · 5 modules</option>'+
+      '<option value="6">54 kWh · 6 modules</option></select>');
   } else s=patchGuides(s,path);
   // A standalone staging build is not an authorized product release or SEO publication.
   if(/<meta name="robots"[^>]*>/.test(s)){
