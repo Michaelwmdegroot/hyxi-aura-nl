@@ -1,7 +1,6 @@
 /**
- * Isolated twelve-package build copy. This is intentionally NOT run for the
- * production five-offer site. It prepares the source-backed launch editorial
- * surface without publishing seven technically unapproved installation systems.
+ * Twelve-package editorial HTML builder for public discovery and test staging.
+ * Seven newly proposed installations remain explicitly contingent on technical review.
  */
 import {readFile,writeFile} from 'node:fs/promises';
 import {PACKAGE_CANDIDATES} from '../src/assortment-registry.mjs';
@@ -18,7 +17,7 @@ const filePaths=[
 ];
 const choices='9, 18, 27, 36, 45 en 54 kWh';
 const threePhase='1 fase met 5 kW of 3 fasen met 10 kW, beide '+choices;
-const stagedNote='De twaalf configuraties zijn voorbereid. Zeven nieuwe systemen wachten op technische installatievrijgave; beschikbaarheid en geschiktheid worden per woning bevestigd. Alle door de eigenaar goedgekeurde pakketprijzen zijn inclusief 21% btw en standaardinstallatie. Afwijkend werk wordt na de installatiecheck besproken.';
+const stagedNote='Voor zeven nieuwe systeemconfiguraties is technische toetsing vereist vóór een definitieve offerte. Alle twaalf goedgekeurde pakketprijzen omvatten 21% btw en standaardinstallatie; eventuele afwijkende werkzaamheden worden vooraf besproken.';
 
 function safeTextReplace(text,a,b){
  return text.includes(a)?text.replaceAll(a,b):text;
@@ -73,7 +72,7 @@ function patchModels(s){
  s=safeTextReplace(s,old,'Vergelijk twaalf voorbereide BAT-Q9-configuraties met 9 tot 54 kWh: 1 fase 5 kW of 3 fasen 10 kW, met geïntegreerde back-up. Nieuwe combinaties onder technische beoordeling.');
  s=safeTextReplace(s,'HYXI AURA modellen: 5 BAT-Q9-pakketten','HYXI AURA modellen: 12 BAT-Q9-configuraties');
  const match=s.match(/<div class="topic-notice"><strong>Ons assortiment: uitsluitend vijf BAT-Q9-pakketten.<\/strong><p>[\s\S]*?<\/p><\/div>/);
- if(match)s=s.replace(match[0],'<div class="topic-notice"><strong>Onze voorbereiding: twaalf BAT-Q9-configuraties.</strong><p>'+threePhase+'. De vijf oorspronkelijke pakketten blijven leverbaar volgens het bestaande aanbod; de zeven grotere configuraties zijn nog niet technisch vrijgegeven. BAT-Q7 is geen verkoopoptie. <a href="/#samenstellen">Vergelijk de opstellingen</a>.</p></div>');
+ if(match)s=s.replace(match[0],'<div class="topic-notice"><strong>Twaalf BAT-Q9-configuraties vergelijken.</strong><p>'+threePhase+'. De vijf bestaande pakketten zijn onderdeel van het aanbod; bij zeven nieuwe configuraties is een technische controle verplicht voordat de installatie wordt bevestigd. BAT-Q7 is geen verkoopoptie. <a href="/#samenstellen">Vergelijk de opstellingen</a>.</p></div>');
  const phrases=[
   ['Thuisbatterij Team biedt vijf HYXI AURA-pakketten met BAT-Q9 aan. Kies 1 fase met 5 kW en 9 of 18 kWh, of 3 fasen met 10 kW en 9, 18 of 27 kWh.','Thuisbatterij Team bereidt twaalf HYXI AURA-configuraties met BAT-Q9 voor. '+threePhase+'. De zeven nieuwe configuraties wachten nog op technische installatievrijgave.'],
   ['Thuisbatterij Team levert op deze website alleen vijf BAT-Q9-configuraties (1 fase: 9/18 kWh bij 5 kW; 3 fasen: 9/18/27 kWh bij 10 kW)','Wij vergelijken twaalf voorbereide BAT-Q9-configuraties (zes capaciteiten per fase bij 5 kW of 10 kW)'],
@@ -99,7 +98,7 @@ function patchModels(s){
    '<div class="table-wrap" role="region" aria-label="Twaalf HYXI AURA-pakketten en prijzen" tabindex="0">'+
    '<table class="compare-table"><caption>BAT-Q9: 1–6 modules per fase, V2.1 voorlopige batterijgegevens</caption>'+
    '<thead><tr>'+cells+'</tr></thead><tbody>'+rows+'</tbody></table></div></section>';
- const opening='<div class="topic-notice"><strong>Onze voorbereiding: twaalf BAT-Q9-configuraties.';
+ const opening='<div class="topic-notice"><strong>Twaalf BAT-Q9-configuraties vergelijken.';
  const anchor=s.indexOf(opening);
  if(anchor<0)throw new Error('Model-overview staging insertion anchor missing');
  const end=s.indexOf('</div>',anchor);
@@ -115,7 +114,7 @@ function patchGuides(s,path){
   ['van 9, 18 en 27 kWh','van 9 tot 54 kWh'],
   ['Ons aanbod is beperkt tot vijf BAT-Q9-pakketten.','Twaalf BAT-Q9-configuraties in voorbereiding.'],
   ['Bekijk de vijf aangeboden pakketten','Vergelijk de twaalf configuraties'],
-  ['Vijf pakketten in ons aanbod.','Twaalf configuraties in voorbereiding.'],
+  ['Vijf pakketten in ons aanbod.','Twaalf BAT-Q9-configuraties.'],
   ['Alle vijf met BAT-Q9','Alle twaalf met BAT-Q9'],
   ['9/18 kWh BAT-Q9-opslag','9/18/27/36/45/54 kWh BAT-Q9-opslag'],
   ['9/18/27 kWh BAT-Q9-opslag','9/18/27/36/45/54 kWh BAT-Q9-opslag'],
@@ -151,13 +150,15 @@ export async function renderTwelvePackagePreviewContent(){
       '<option value="5">45 kWh · 5 modules</option>'+
       '<option value="6">54 kWh · 6 modules</option></select>');
   } else s=patchGuides(s,path);
-  // A standalone staging build is not an authorized product release or SEO publication.
-  if(/<meta name="robots"[^>]*>/.test(s)){
-    s=s.replace(/<meta name="robots"[^>]*>/,'<meta name="robots" content="noindex,nofollow">');
+  // CI preview stays noindex. The normal production build is indexable.
+  if(process.env.NODE_ENV === 'test'){
+    if(/<meta name="robots"[^>]*>/.test(s))s=s.replace(/<meta name="robots"[^>]*>/,'<meta name="robots" content="noindex,nofollow">');
+    else s=s.replace('</head>','<meta name="robots" content="noindex,nofollow">\n</head>');
   }else{
-    s=s.replace('</head>','<meta name="robots" content="noindex,nofollow">\n</head>');
+    if(/<meta name="robots"[^>]*>/.test(s))s=s.replace(/<meta name="robots"[^>]*>/,'<meta name="robots" content="index,follow,max-image-preview:large">');
+    else s=s.replace('</head>','<meta name="robots" content="index,follow,max-image-preview:large">\n</head>');
   }
   await writeFile(url,s);
  }
- console.log('Prepared seven noindex staging routes with consistent twelve-package copy and no public product offers.');
+ console.log('Prepared seven editorial routes with twelve-SKU discovery, approved prices and technical-review caveats.');
 }
