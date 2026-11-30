@@ -2,7 +2,8 @@
 import '../src/ads-consent.mjs';
 import {configuration} from '../src/configurator-model.mjs';
 import {priceForSku,euro} from '../src/assortment-prices.mjs';
-const previewTwelve=import.meta.env.VITE_AURA_TWELVE_PACKAGES === 'true';
+// All twelve SKUs may be requested for non-binding advice; final installation suitability is checked first.
+const previewTwelve=true;
 import { getCampaignAttribution } from '../src/campaign-attribution.mjs';
 import { createConversionReference, publishAcceptedLeadSignal } from '../src/lead-conversion-signal.mjs';
 const $ = id => document.getElementById(id);
@@ -95,11 +96,11 @@ if(previewTwelve){
     if(select.querySelector('option[value="'+count+'"]'))continue;
     const option=document.createElement('option');
     option.value=String(count);
-    option.textContent=(count*9)+' kWh · '+count+' modules · nog niet vrijgegeven';
+    option.textContent=(count*9)+' kWh · '+count+' modules · technische controle vereist';
     select.append(option);
   }
   const hint=document.querySelector('.field-hint');
-  if(hint)hint.textContent='Stagingpreview: 1 tot 6 BAT-Q9-modules per fase. De eigenaar heeft de prijzen en SKU’s goedgekeurd; bij zeven nieuwe systemen ontbreekt nog technische installatievrijgave. Alle prijzen zijn inclusief 21% btw en standaardinstallatie; eventuele extra werkzaamheden worden na een installatiecheck besproken.';
+  if(hint)hint.textContent='Kies uit zes opslagcapaciteiten per fase. Voor zeven nieuwe combinaties bevestigt de installateur de technische uitvoerbaarheid voordat een definitieve offerte wordt aangeboden. Alle prijzen zijn inclusief 21% btw en standaardinstallatie; eventuele extra werkzaamheden worden na een installatiecheck besproken.';
 }
 const preset=new URLSearchParams(location.search);
 // Legacy BAT-Q7 and 4-6-module URLs are deliberately not accepted as offers.
