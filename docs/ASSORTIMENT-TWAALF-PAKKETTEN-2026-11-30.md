@@ -1,15 +1,15 @@
 # HYXI AURA — 12 BAT-Q9 system packages | staged release 2026-11-30
 
-**Status: SKU/prices/standard installation APPROVED; technical release for seven new packages HOLD.** Issue #69, branch `feature/aura-bat-q9-12-packages-20261130`. Master `TBT-HYXI-AURA-PRICE-2026-11-30-v1.0` (private handover file; do not publish unapproved price list). Only `hyxi-aura.nl` is in scope.
+**Status: SKU/prices/standard installation APPROVED; technical release for seven new packages HOLD.** Issue #69, branch `feature/aura-bat-q9-12-packages-20261130`. Master `TBT-HYXI-AURA-PRICE-2026-11-30-v1.0` (bron-JSON in aangeleverd overdrachtspakket, goedgekeurde verkoopprijzen gescheiden in code). Only `hyxi-aura.nl` is in scope.
 
 ## Architecture and reconciliation
 
 - `src/assortment-registry.mjs` is the sole candidate identity and technical status registry: 12 entries, BAT-Q9 only, 1–6 modules per phase. `src/configurator-model.mjs` retains the original `OFFERED_PACKAGES` API for the current **five** live choices and exposes `STAGED_PACKAGES` for review.
-- Existing identifiers and URLs are unchanged: `single-1q9`, `single-2q9`, `three-1q9`, `three-2q9`, `three-3q9`; homepage `/#configurator`, `/modellen/`, `/offerte/`, `/kennis/...` remain stable. Master SKU strings are *proposed* external keys and **not proven existing Odoo identifiers**.
-- Proposed SKU convention: `HYX-AUR-{09|18|27|36|45|54}-{050-1|100-3}`. The seven candidate keys are `HYX-AUR-27-050-1`, `HYX-AUR-36-050-1`, `HYX-AUR-45-050-1`, `HYX-AUR-54-050-1`, `HYX-AUR-36-100-3`, `HYX-AUR-45-100-3`, `HYX-AUR-54-100-3`.
+- Existing identifiers and URLs are unchanged: `single-1q9`, `single-2q9`, `three-1q9`, `three-2q9`, `three-3q9`; homepage `/#configurator`, `/modellen/`, `/offerte/`, `/kennis/...` remain stable. Owner approved the twelve SKU strings as the website's canonical keys; they are **not claimed to be existing Odoo product IDs**.
+- Approved website SKU convention: `HYX-AUR-{09|18|27|36|45|54}-{050-1|100-3}`. The seven candidate keys are `HYX-AUR-27-050-1`, `HYX-AUR-36-050-1`, `HYX-AUR-45-050-1`, `HYX-AUR-54-050-1`, `HYX-AUR-36-100-3`, `HYX-AUR-45-100-3`, `HYX-AUR-54-100-3`.
 - `VITE_AURA_TWELVE_PACKAGES=true` during an **isolated staging build** enables 1–6 modules, dynamic package cards, configuration preview and quote selection. Without it, the original five remain visible. Staging must not be pointed at production lead or conversion destinations.
 - Independently, `AURA_TWELVE_PACKAGES_ENABLED=true` would allow server-side candidate acceptance. **Do not set on production until SKU-by-SKU technical release**. Both flags must be explicitly enabled in isolated staging for end-to-end review. Never use the flags as a substitute for approval.
-- The public repository does **not** contain the master’s unpublished price figures. The master's JSON remains the private authority pending commercial sign-off. Current public copy continues to request personal price quotes, consistent with the original policy.
+- Owner-approved consumer amounts **are** published in source code `src/assortment-prices.mjs` as immutable integer cents. The original source JSON is kept outside Git. Only the isolated noindex preview shows all twelve; the default production build still keeps five live offers and the existing public pricing policy until technical release.
 - Existing lead profile shape (`moduleCount`, `moduleType=9`, `offerPhase`) remains the same; SKU is derived server-side and recorded in both the existing Odoo-routing mail and the separate sales notification. No extra mail route, outbox, database migration or tracking call is introduced.
 - The capacity preview is a **stylized module-count representation**, not six verified manufacturer photographs, physical rigging instructions or a certified installation drawing. Real manufacturer photos in the existing hero remain untouched.
 
@@ -25,7 +25,7 @@
 ## Commercial gates (separate from technical gates)
 
 - [ ] Reconcile the five current approved prices and current public policy with the master; never silently change an existing price.
-- [ ] Confirm scenario B amounts from the **private** JSON against private Excel/Markdown, including exact EUR and 21% VAT arithmetic.
+- [x] Reconciled all twelve scenario-B price and SKU records across the private JSON and Excel/Markdown; tested the exact 21% VAT arithmetic in `tests/assortment-prices.test.mjs`.
 - [x] Owner confirmed 2026-11-30: all twelve approved sale prices include **standard installation**; installation-specific extras are reviewed separately.
 - [x] Owner approved all twelve prices and SKU identifiers. Public publication remains subject to separate technical approval of the seven larger packages. No fictitious availability, lead time or discount.
 
@@ -43,16 +43,16 @@ No new public SKU pages or price-rich structured data until gated. After technic
 
 ## Current review state
 
-Implementation includes a guarded SKU registry, staged quote/home controls, server-side validation and SKU mail fields. Full price UI, true module-specific manufacturer photo assets, 12 new SEO pages and admin inspection proof are **not certified**; do not mark release GO on the basis of this branch alone. The attached master remains the private price authority.
+Implementation includes a guarded 12-SKU registry, source-backed approved prices, inclusive-standard-installation disclosure, grouped client and no-JS static staging cards, standalone quote, 7 staged noindex editorial routes with matching FAQ structured data, server-side validation, authenticated Beheer pricing and SKU-specific CRM/sales messages. Browser, security and database regression runs are recorded in CI. The original manufacturer hero images remain unchanged; the variable 1–6 module stack is clearly labeled schematic. Installer signoff and final production SEO release remain HOLD. No 12 thin SKU-doorway pages were generated.
 
 ## Commercial owner decision — 30 November 2026 (follow-up)
 
-The owner explicitly approved **the twelve SKU identifiers and the twelve sale prices** as represented in `HYXI_AURA_Prijsmaster_v1.0.json`. This supersedes the earlier commercial price-figure HOLD, but **does not assert installation inclusion, guaranteed availability, manufacturing certification or completion of seven independent technical installation approvals**.
+The owner explicitly approved **the twelve SKU identifiers and the twelve sale prices** as represented in `HYXI_AURA_Prijsmaster_v1.0.json`. This supersedes the earlier commercial price-figure HOLD; the owner also later confirmed **standard installation IS included**. This does not assert guaranteed availability, manufacturer certification or completion of seven independent technical installation approvals.
 
 - **Approved as sale-price data:** all twelve exact EUR amounts ex-VAT and incl. 21% VAT.
 - Source-of-truth for price presentation: `src/assortment-prices.mjs` in integer eurocents, one-to-one keyed by SKU. `tests/assortment-prices.test.mjs` pins all amounts without arithmetic extrapolation.
-- Staging-only price presentation (user-facing Dutch EUR, both VAT components in configurator, incl. VAT on cards/models/quote) is gated behind `VITE_AURA_TWELVE_PACKAGES=true`. Every display explicitly says **installation inclusion is unconfirmed**. A price in the staged interface is **not a binding installed-system total**.
-- Public production remains five choices until installer/supplier signs off the seven new systems and owner confirms exact customer-facing price scope. Do not imply installation is excluded either: the master does not establish excluded **or** included.
+- Staging-only price presentation (user-facing Dutch EUR, both VAT components in configurator, incl. VAT on cards/models/quote) is gated behind `VITE_AURA_TWELVE_PACKAGES=true`. Every display explicitly says **21% VAT and standard installation are included**, with non-standard work subject to an installation check. A staging price is not a guaranteed unconditional final site-specific installation offer.
+- Public production remains five choices until installer/supplier signs off the seven new systems and owner confirms exact customer-facing price scope. Standard installation inclusion was explicitly confirmed by the owner after the original master; never repeat the outdated 'unconfirmed' caveat.
 - No discount, purchase price, installation cost, margin or Odoo catalog change was made.
 
 ### Manufacturer and supplier discovery (not an installation certificate)
@@ -91,3 +91,13 @@ Canonical code: `src/assortment-prices.mjs` defines `installationScope:'standard
 **Owner approval of 12 prices including 21% VAT and standard installation does not constitute product hardware signoff.** The seven expanded SKUs remain on HOLD pending installer/importer verification in [the per-SKU technical acceptance sheet](TECHNISCHE-VRIJGAVE-ZEVEN-PAKKETTEN-2026-11-30.md). No unreviewed `main` merge or production activation permitted.
 
 Note for later release agent: do not simply flip both environment variables after obtaining approval. First review/record evidence for all seven specific combinations; update the production release guard and product-indexable copy in a separate PR, run the entire CI and staging suite, and only then publish with rollback readiness.
+
+
+## Final preparation — staged editorial / no-JS / visual approval
+
+- `scripts/staging-assortment-content.mjs` runs only under **`NODE_ENV=test` with `VITE_AURA_TWELVE_PACKAGES=true`**. Seven existing URLs receive mutually consistent editorial copy and `noindex,nofollow`; public SEO remains five packages until release. `scripts/content.mjs` keeps FAQ text and FAQPage JSON-LD synchronized in both modes.
+- Homepage packs are rendered **statically from the twelve-entry canonical register and approved cents-based prices** in six-capacity 1-phase / 3-phase groups. The JS configurator enhances existing buttons rather than doubling them. At six BAT-Q9 packs the precise values are 54.24 kWh nominal / 51.6 kWh usable; marketing says 54 kWh.
+- Staging quotation selection includes 1–6 modules in the HTML itself, and JS selects the corresponding SKU and approved incl.-VAT/standard-installation price. No 7th pack or BAT-Q7 choice exists.
+- Browser CI validates 1440, 768, 390 and 320 px and also a JavaScript-disabled page. Staging screenshots are uploaded to the **`assortment-preview-<run id>`** Actions artifact (desktop and mobile home, models, quote).
+- The technical fail-closed gate is intentionally stronger than `NODE_ENV=production`: **only `NODE_ENV=test` can enable the staged seven unapproved choices**. Undefined and development Node environments are also blocked; the production build/validator remain five-offer safe.
+- Next release change requires written installer/importer evidence, per-SKU BOM and site-specific deployment go-ahead; then the production flags and blocked technical claims must be reviewed together. Do not copy the staging noindex tags into a real public SEO release without a deliberate change.
