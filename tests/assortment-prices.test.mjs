@@ -27,7 +27,8 @@ test('all 12 owner-approved SKUs have immutable exact master currency amounts an
    assert.equal(price.incVatCents,inc);
    assert.equal(Math.round(ex*1.21),inc);
    assert.equal(price.ownerPriceApproval,'approved_2026-11-30');
-   assert.equal(price.publicScopeDisclosure,'pending_installation_inclusion');
+   assert.equal(price.publicScopeDisclosure,'includes_standard_installation');
+   assert.equal(price.installationScope,'standard_included');
    assert.equal(Object.isFrozen(price),true);
  }
  assert.equal(priceForSku('HYX-AUR-09-999-3'),null);
