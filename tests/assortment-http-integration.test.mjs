@@ -12,9 +12,13 @@ import {PACKAGE_CANDIDATES} from '../src/assortment-registry.mjs';
 import {priceForSku,euro} from '../src/assortment-prices.mjs';
 
 test('12 isolated HTTP lead submissions preserve correct system SKU, VAT-inclusive standard-installation price and existing CRM/sales routing',async t=>{
-  const before=process.env.AURA_TWELVE_PACKAGES_ENABLED;
+  const before=process.env.AURA_TWELVE_PACKAGES_ENABLED,previousNode=process.env.NODE_ENV;
+  process.env.NODE_ENV='test';
   process.env.AURA_TWELVE_PACKAGES_ENABLED='true';
-  t.after(()=>{if(before===undefined)delete process.env.AURA_TWELVE_PACKAGES_ENABLED;else process.env.AURA_TWELVE_PACKAGES_ENABLED=before;});
+  t.after(()=>{
+    if(before===undefined)delete process.env.AURA_TWELVE_PACKAGES_ENABLED;else process.env.AURA_TWELVE_PACKAGES_ENABLED=before;
+    if(previousNode===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=previousNode;
+  });
   const root=await mkdtemp(join(tmpdir(),'aura-assortment-http-'));
   t.after(()=>rm(root,{recursive:true,force:true}));
   const dist=join(root,'dist');await mkdir(dist);
