@@ -1,0 +1,70 @@
+/**
+ * Isolated 14-SKU HTML render only for VITE_AURA_IVO_FOURTEEN=true
+ * AND NODE_ENV=test. This is never deployed or indexed by Hostinger.
+ * Source static pages and their public 12-SKU build remain unchanged.
+ */
+import {readFile,writeFile} from 'node:fs/promises';
+import {IVO_CANDIDATES} from '../src/ivo-assortment-review.mjs';
+import {euro} from '../src/assortment-prices.mjs';
+
+const paths=['index.html','modellen/index.html','offerte/index.html',
+ 'kennis/hoeveel-kwh-nodig/index.html','kennis/uitbreiden/index.html',
+ 'kennis/garantie/index.html','kennis/1-fase-of-3-fasen/index.html'];
+const scope='Veertien geprijsde BAT-Q9-/omvormercombinaties, 9 tot circa 54 kWh. Alle consumentenprijzen inclusief 21% btw en standaardinstallatie. Technische uitvoering, beschikbaarheid en Odoo-SKU-koppeling staan op HOLD.';
+export async function renderIvoStageHtml(){
+ if(process.env.NODE_ENV!=='test'||process.env.VITE_AURA_IVO_FOURTEEN!=='true')
+  throw new Error('Ivo staging HTML may run only in isolated Node test mode');
+ for(const path of paths){
+  const file=new URL('../'+path,import.meta.url);
+  let html=await readFile(file,'utf8');
+  if(/<meta name="robots"[^>]+>/.test(html))html=html.replace(/<meta name="robots"[^>]+>/,'<meta name="robots" content="noindex,nofollow,noarchive">');
+  else html=html.replace('</head>','<meta name="robots" content="noindex,nofollow,noarchive"></head>');
+  html=html.replace(/<meta name="description" content="[^"]*">/,
+   '<meta name="description" content="'+scope+'">');
+  html=html.replace(/<meta property="og:description" content="[^"]*">/,
+   '<meta property="og:description" content="'+scope+'">');
+  // Do not publish obsolete 12-offer FAQ schema from the normal product build.
+  html=html.replaceAll('vijf BAT-Q9-pakketten','veertien geprijsde combinaties');
+  html=html.replaceAll('Vijf pakketten. Helder naast elkaar.','14 configuraties. De exacte omvormer telt.');
+  html=html.replaceAll('vijf pakketten','14 geprijsde configuraties');
+  html=html.replaceAll('twaalf configuraties','14 configuraties');
+  html=html.replaceAll('Twaalf configuraties','14 configuraties');
+  html=html.replaceAll('9–27 kWh','9–54 kWh');
+  if(path==='index.html'){
+   const cards=['single','three'].map(phase=>{
+    const header='<h4 class="package-phase-heading">'+(phase==='single'?'1 fase · HSA2':'3 fasen · HTA2')+'</h4>';
+    const htmlCards=IVO_CANDIDATES.filter(p=>p.phase===phase).map(p=>
+      '<button class="package-option" type="button" aria-pressed="false" data-phase="'+p.phase+
+      '" data-count="'+p.count+'" data-sku="'+p.sku+'"><span>'+p.phaseLabel+
+      '</span><strong>'+p.advertisedKwh+' kWh</strong><small>'+p.inverterKw+' kW · '+
+      p.inverterModelReference+' · '+p.count+'× BAT-Q9 · TECHNISCHE HOLD</small>'+
+      '<small class="package-list-price">'+euro(p.incVatCents)+' incl. 21% btw + standaardinstallatie</small></button>'
+    ).join('');
+    return header+htmlCards;
+   }).join('');
+   html=html.replace(/<div class="package-options"[^>]*>[\s\S]*?<\/div>/,
+    '<div class="package-options" role="group" aria-label="14 BAT-Q9-configuraties">'+cards+'</div>');
+   html=html.replace('id="module-count" type="range" min="1" max="2"','id="module-count" type="range" min="1" max="6"');
+   html=html.replace('</html>','</html>'); // no sitemap or live links touched
+   html=html.replace('</head>','<style>.ivo-inverter-picker{display:grid;gap:7px;margin:17px 0}.ivo-inverter-picker label{font-size:13px;font-weight:760}.ivo-inverter-picker select{width:100%;padding:13px 15px;border:1px solid #cfd8d0;border-radius:12px;background:white}.ivo-inverter-picker p{font-size:12px}.aura-ivo-preview .package-option{min-height:112px}.aura-ivo-preview .package-phase-heading{grid-column:1/-1;font-size:13px;margin:20px 0 2px;padding:8px 0;border-bottom:1px solid #e6e9e3}.aura-ivo-preview .staged-price-detail{grid-column:1/-1;border-top:1px solid #e7ede7;margin:12px;padding:12px 0;font-size:13px}@media(max-width:700px){.aura-ivo-preview .staged-price-detail{font-size:12px}}</style></head>');
+   const notice='<p class="source-note" data-ivo-status="hold">'+scope+'</p>';
+   html=html.replace('</div>\n        <p class="source-note">','</div>'+notice+'\n        <p class="source-note">');
+   html=html.replaceAll('<strong>5</strong> vaste pakketten','<strong>14</strong> geprijsde combinaties');
+  } else if(path==='modellen/index.html'){
+   const trs=IVO_CANDIDATES.map(p=>'<tr data-sku="'+p.sku+'"><td>'+p.phaseLabel+'</td><td>'+p.advertisedKwh+
+    ' kWh</td><td>'+p.inverterModelReference+' · '+p.inverterKw+' kW</td><td>'+p.count+' × BAT-Q9</td><td>'+euro(p.incVatCents)+
+    '</td><td>Technische HOLD</td></tr>').join('');
+   const block='<section class="section topic-anchor" id="ivo-fourteen-comparison"><h2>14 BAT-Q9-configuraties met exacte omvormer</h2><p>'+scope+
+    '</p><div class="table-wrap" role="region" aria-label="14 Ivo-producten" tabindex="0"><table class="compare-table"><caption>Voorbereid, niet leverbaarheid-gecertificeerd</caption><thead><tr><th>Fase</th><th>Opslag</th><th>Exact omvormermodel</th><th>Modules</th><th>Incl. btw + standaardinstallatie</th><th>Status</th></tr></thead><tbody>'+
+    trs+'</tbody></table></div></section>';
+   const anchor='<div class="intro-band topic-intro">';
+   if(!html.includes(anchor))throw Error('Missing model insert anchor');
+   html=html.replace(anchor,block+anchor);
+  } else if(path==='offerte/index.html'){
+   html=html.replace('<form id="quoteForm">','<form id="quoteForm" data-ivo-review="hold">');
+   html=html.replace('<p id="check-prefill-note"', '<p class="quote-scope-note">De nieuwe 14-SKU-configurator is een niet-publieke preview. Geen echte offerteaanvragen mogelijk. '+scope+'</p><p id="check-prefill-note"');
+  }
+  await writeFile(file,html);
+ }
+ console.log('Isolated Ivo 14-SKU noindex staging HTML prepared. Public 12-SKU build unchanged.');
+}
