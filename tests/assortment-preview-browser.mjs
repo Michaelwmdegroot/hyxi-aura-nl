@@ -88,6 +88,19 @@ try{
     console.log('PASS staging 12-package selector/stack/quote '+width+'px');
     await page.close();
   }
+  // All staged editorial routes must be crawl-safe and mutually consistent.
+  const editorialPage=await browser.newPage();
+  try{
+    for(const route of ['/','/modellen/','/offerte/','/kennis/uitbreiden/',
+      '/kennis/garantie/','/kennis/hoeveel-kwh-nodig/','/kennis/1-fase-of-3-fasen/']){
+      await editorialPage.goto(origin+route,{waitUntil:'domcontentloaded'});
+      assert.equal(await editorialPage.locator('meta[name="robots"]').getAttribute('content'),
+        'noindex,nofollow',route+' preview SEO gate');
+      const body=await editorialPage.locator('body').innerText();
+      assert.doesNotMatch(body,/Ons aanbod is beperkt tot vijf BAT-Q9-pakketten|Vijf pakketten in ons aanbod/,
+        route+' contains retired commercial-range statement');
+    }
+  }finally{await editorialPage.close();}
   // A genuinely static preview also exposes all twelve packages without client JS.
   const staticContext=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:900}});
   try{
