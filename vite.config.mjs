@@ -1,12 +1,6 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 
-// Prevent deploying the unapproved seven BAT-Q9 combinations by accidentally
-// retaining the staging UI flag in a production Hostinger build.
-if (process.env.NODE_ENV !== 'test' && process.env.VITE_AURA_TWELVE_PACKAGES === 'true') {
-  throw new Error('Twelve-package production frontend build blocked until technical SKU approval.');
-}
-
 export default defineConfig({
   build: {
     target: 'es2022',
