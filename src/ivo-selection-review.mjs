@@ -43,7 +43,7 @@ export function createIvoQuoteReviewSnapshot(input){
     inverterKw:p.inverterKw,inverterModelReference:p.inverterModelReference,
     advertisedKwh:p.advertisedKwh,nominalKwh:p.nominal,usableKwh:p.usable,
     retailInclVatCents:p.incVatCents,retailExVatCents:p.exVatCents,
-    installationScope:'UNCONFIRMED',
+    installationScope:'standard_included',
     technicalRelease:'pending',
     odooMapping:'NOT_MAPPED',
     priceApproval:'REVIEW',
