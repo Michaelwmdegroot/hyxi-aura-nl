@@ -1,6 +1,13 @@
 import nodemailer from 'nodemailer';
 import { findCandidate } from '../src/assortment-registry.mjs';
+import { priceForSku, euro } from '../src/assortment-prices.mjs';
 const selectedPackage = p => findCandidate(p.offerPhase || p.phase,p.moduleCount);
+const selectedPrice = p => {const pack=selectedPackage(p);return pack?priceForSku(pack.sku):null;};
+const priceLines = p => {const price=selectedPrice(p);return price?[
+  `Goedgekeurde pakketprijs incl. 21% btw en standaardinstallatie: ${euro(price.incVatCents)}`,
+  `Pakketprijs excl. btw: ${euro(price.exVatCents)}`,
+  'Afwijkende werkzaamheden: uitsluitend na installatiecheck en afzonderlijk overleg.',
+]:['Pakketprijs: niet vastgesteld (aansluiting/uitvoering onbekend).'];};
 
 const LABELS = {
   solar: { yes: 'Zonnepanelen aanwezig', planned: 'Zonnepanelen gepland', no: 'Geen zonnepanelen' },
@@ -76,6 +83,7 @@ export function buildLeadMail(config, lead, requestId, now) {
     `Batterijmodules: ${p.moduleCount} × BAT-Q9`,
     `Nominale capaciteit: ${nominal.toFixed(2)} kWh`,
     `Bruikbare capaciteit volgens voorlopige datasheet: ${usable.toFixed(1)} kWh`,
+    ...priceLines(p),
     'Dit is de keuze van de bezoeker, geen technisch installatieadvies of definitieve offerte.',
     ...(quote && lead.projectDetails ? ['', 'Aanvullende wensen (door de aanvrager aangeleverd)', lead.projectDetails] : []),
     '',
@@ -115,6 +123,7 @@ export function buildSalesNotificationMail(config, lead, requestId, now) {
     `HYXI SKU: ${details.sku}`,
     `Fase: ${details.phase}`,
     `Omvormer: ${details.inverter}`,
+    ...priceLines(p),
     'Back-up: geïntegreerd; groepen en definitieve uitvoering volgens installatiecheck',
     `Aanvraagtype: ${quote ? 'offerte' : 'advies'}`,
     '',
