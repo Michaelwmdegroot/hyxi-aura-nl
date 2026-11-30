@@ -223,8 +223,8 @@ async function setModules(page, phase, count) {
 }
 
 async function configurations(page,label) {
-  for(const [phase,counts] of [['single',[1,2]],['three',[1,2,3]]]) {
-    for(const count of counts) {
+  for(const phase of ['single','three']){
+    for(let count=1;count<=6;count++){
       await setModules(page,phase,count);
       const nominal=Math.round(9.04*count*100)/100;
       const usable=Math.round(8.6*count*10)/10;
@@ -234,19 +234,25 @@ async function configurations(page,label) {
       await expect(page.locator('#stack-modules .stack-module')).toHaveCount(count);
       await expect(page.locator('#offer-inverter')).toContainText(phase==='single'?'5 kW':'10 kW');
       await expect(page.locator('#module-count-label')).toContainText((count*9)+' kWh');
+      await expect(page.locator('#selected-system-price')).toContainText('Inclusief standaardinstallatie');
       await assertNoOverflow(page,label+'/'+phase+'/'+count);
     }
   }
-  for (const [phase, count, capacity] of [['single', 1, 9], ['single', 2, 18], ['three', 1, 9], ['three', 2, 18], ['three', 3, 27]]) {
-    await page.locator(`.package-option[data-phase="${phase}"][data-count="${count}"]`).click();
-    await expect(page.locator(`.package-option[data-phase="${phase}"][data-count="${count}"]`)).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#form-configuration')).toHaveText((phase === 'single' ? '1 fase' : '3 fasen') + ' · ' + capacity + ' kWh');
-    await assertNoOverflow(page, label + '/package-option/' + phase + '/' + count);
+  for(const phase of ['single','three']){
+    for(let count=1;count<=6;count++){
+      const option=page.locator(`.package-option[data-phase="${phase}"][data-count="${count}"]`);
+      await option.click();
+      await expect(option).toHaveAttribute('aria-pressed','true');
+      await expect(page.locator('#form-configuration')).toContainText(
+        (phase==='single'?'1 fase':'3 fasen')+' · '+count*9+' kWh');
+      await expect(page.locator('#form-configuration')).toContainText('HYX-AUR-');
+      await assertNoOverflow(page,label+'/package-option/'+phase+'/'+count);
+    }
   }
-  await setModules(page,'three',3);
+  await setModules(page,'three',6);
   await page.locator('.module-option:has(input[value="single"])').click();
-  await expect(page.locator('#module-count')).toHaveValue('2'); // clamp 27 -> 18 kWh
-  record(label+': five valid Q9 packages, direct package selection and phase clamping');
+  await expect(page.locator('#module-count')).toHaveValue('6');
+  record(label+': twelve owner-approved Q9 interest configurations; six packs per phase');
 }
 
 async function contactJourney(page, fixture, label, phase, count) {
