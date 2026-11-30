@@ -96,6 +96,8 @@ try{
     assert.equal(await staticPage.locator('.package-option').count(),12,'no-JS static homepage has all 12 packages');
     assert.equal(await staticPage.locator('.package-list-price').count(),12,'no-JS static prices match all 12');
     assert.equal(await staticPage.locator('meta[name="robots"]').getAttribute('content'),'noindex,nofollow');
+    await staticPage.goto(origin+'/modellen/',{waitUntil:'domcontentloaded'});
+    assert.equal(await staticPage.locator('#staging-twaalf-pakketten tbody tr').count(),12,'no-JS static model overview contains twelve SKUs');
     await staticPage.goto(origin+'/offerte/',{waitUntil:'domcontentloaded'});
     assert.equal(await staticPage.locator('#moduleCount option').count(),6,'quote offers all capacities in static HTML');
   }finally{await staticContext.close();}
