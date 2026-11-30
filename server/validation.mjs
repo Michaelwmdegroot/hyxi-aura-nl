@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { isSelectable } from '../src/assortment-registry.mjs';
 // Staging/test opt-in only. Production cannot accept unapproved SKUs via a flag.
-const expansionEnabled = () => process.env.NODE_ENV !== 'production' && process.env.AURA_TWELVE_PACKAGES_ENABLED === 'true';
+const expansionEnabled = () => process.env.NODE_ENV === 'test' && process.env.AURA_TWELVE_PACKAGES_ENABLED === 'true';
 
 const clean = z.string().trim();
 const line = max => clean.max(max).refine(value => !/[\r\n\u0000-\u0008\u000b-\u001f]/.test(value), 'Gebruik één regel tekst.');
