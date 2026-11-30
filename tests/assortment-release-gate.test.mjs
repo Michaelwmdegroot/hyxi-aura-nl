@@ -15,10 +15,13 @@ test('unreleased combinations fail closed in production regardless of client cho
     assert.equal(validateLead(candidate('three',3)).success,true);
     assert.equal(validateLead(candidate('single',3)).success,false);
     assert.equal(validateLead(candidate('three',4)).success,false);
-  }finally{if(before===undefined)delete process.env.AURA_TWELVE_PACKAGES_ENABLED;else process.env.AURA_TWELVE_PACKAGES_ENABLED=before;}
+  }finally{if(before===undefined)delete process.env.AURA_TWELVE_PACKAGES_ENABLED;else process.env.AURA_TWELVE_PACKAGES_ENABLED=before;
+    if(previousNode===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=previousNode;}
 });
 test('isolated staging accepts only 12 intended module/phase combinations',()=>{
   const before=process.env.AURA_TWELVE_PACKAGES_ENABLED;
+  const previousNode=process.env.NODE_ENV;
+  process.env.NODE_ENV='test';
   process.env.AURA_TWELVE_PACKAGES_ENABLED='true';
   try{
     for(const phase of ['single','three'])for(let count=1;count<=6;count++)
