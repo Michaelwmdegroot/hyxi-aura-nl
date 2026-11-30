@@ -108,3 +108,29 @@
  .aura-twelve-preview .package-phase-heading{font-size:12px}
  .aura-twelve-preview .package-option{min-height:110px}
 }
+
+/* Preview-only pricing: a calm full-width line below the physical stack. */
+.aura-twelve-preview .config-preview>.staged-price-detail{
+  align-self:stretch;
+  margin:0 25px 18px;
+  padding:12px 0 0;
+  border-top:1px solid #dfe4d8;
+  color:#344a3a;
+  line-height:1.55;
+  font-variant-numeric:tabular-nums;
+}
+@media(max-width:700px){
+ .aura-twelve-preview .config-preview{grid-template-rows:minmax(174px,auto) auto auto}
+ .aura-twelve-preview .config-preview>.staged-price-detail{
+   grid-column:1/-1;
+   grid-row:2;
+   margin:0;
+   padding:12px 10px 10px;
+   font-size:11px;
+   line-height:1.6;
+ }
+ .aura-twelve-preview .config-preview .config-preview-foot{
+   grid-column:1/-1;
+   grid-row:3;
+ }
+}
