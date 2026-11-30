@@ -81,6 +81,7 @@ form.addEventListener('input',()=>{if(!submitting){key=null;conversionRef=null;c
 if(previewTwelve){
   const select=$('moduleCount');
   for(let count=4;count<=6;count++){
+    if(select.querySelector('option[value="'+count+'"]'))continue;
     const option=document.createElement('option');
     option.value=String(count);
     option.textContent=(count*9)+' kWh · '+count+' modules · nog niet vrijgegeven';
