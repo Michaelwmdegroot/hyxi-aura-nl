@@ -7,6 +7,10 @@ test('private review HTML contains 14 exact SKU/price combinations, no supplier 
  const html=ivoReviewHtml();
  assert.match(html,/<meta name="robots" content="noindex,nofollow,noarchive">/);
  assert.equal((html.match(/<tr data-sku=/g)||[]).length,14);
+ assert.equal((html.match(/<tr data-candidate=/g)||[]).length,126);
+ assert.equal((html.match(/data-priced="yes"/g)||[]).length,14);
+ assert.equal((html.match(/data-priced="no"/g)||[]).length,112);
+ assert.match(html,/Prijs ontbreekt/);
  assert.doesNotMatch(html,/<form\b|\/api\/leads|googletagmanager|gtag\(|data-open-lead/);
  assert.doesNotMatch(html,/inkoopprijs:|inkoopkosten:|brutomarge:|supplierCost|purchasePrice/i);
  assert.match(html,/standaardinstallatie inbegrepen/i);
