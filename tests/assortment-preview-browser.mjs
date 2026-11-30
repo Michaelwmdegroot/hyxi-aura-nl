@@ -43,7 +43,13 @@ try{
       }
     }
     const metrics=await page.evaluate(()=>({document:document.documentElement.scrollWidth,body:document.body.scrollWidth,viewport:innerWidth}));
-    assert.ok(metrics.document<=metrics.viewport+1&&metrics.body<=metrics.viewport+1,width+' overflow: '+JSON.stringify(metrics));
+    if(metrics.document>metrics.viewport+1||metrics.body>metrics.viewport+1){
+      const offenders=await page.evaluate(()=>[...document.querySelectorAll('body *')].map(el=>{
+        const r=el.getBoundingClientRect();return {tag:el.tagName,cls:typeof el.className==='string'?el.className.slice(0,80):'',
+        text:el.textContent?.slice(0,45),left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width)};
+      }).filter(x=>x.width>0&&(x.right>innerWidth+1||x.left< -1)).sort((a,b)=>b.right-a.right).slice(0,12));
+      throw new Error(width+' overflow: '+JSON.stringify({metrics,offenders}));
+    }
     await page.goto(origin+'/offerte/',{waitUntil:'networkidle'});
     for(const phase of ['single','three']){
       await page.locator('#phase').selectOption(phase);
