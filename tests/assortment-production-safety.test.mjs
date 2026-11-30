@@ -15,10 +15,12 @@ const lead=(phase,count)=>({
 test('live startup rejects accidentally enabled unapproved twelve-package flag',()=>{
  assert.throws(()=>loadConfig({NODE_ENV:'production',AURA_TWELVE_PACKAGES_ENABLED:'true'}),/technical sign-off pending/);
  assert.throws(()=>loadConfig({NODE_ENV:'production',AURA_TWELVE_PACKAGES_ENABLED:'1'}),/technical sign-off pending/);
+ assert.throws(()=>loadConfig({AURA_TWELVE_PACKAGES_ENABLED:'true'}),/technical sign-off pending/);
+ assert.throws(()=>loadConfig({NODE_ENV:'development',AURA_TWELVE_PACKAGES_ENABLED:'true'}),/technical sign-off pending/);
  assert.equal(loadConfig({NODE_ENV:'production'}).production,true);
  assert.equal(loadConfig({NODE_ENV:'test',AURA_TWELVE_PACKAGES_ENABLED:'true'}).production,false);
 });
-test('production remains exactly five selectable BAT-Q9 SKUs even when expansion is forced in process',()=>{
+test('non-test runtimes remain exactly five selectable BAT-Q9 SKUs even when expansion is forced',()=>{
  const oldNode=process.env.NODE_ENV,oldFlag=process.env.AURA_TWELVE_PACKAGES_ENABLED;
  try {
    process.env.NODE_ENV='production';
