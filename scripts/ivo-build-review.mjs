@@ -7,6 +7,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {IVO_CANDIDATES} from '../src/ivo-assortment-review.mjs';
+import {IVO_ALL_POTENTIAL_COMBINATIONS} from '../src/ivo-price-gap-matrix.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 export const REVIEW_FILE=resolve(root,'test-results/ivo-assortment-review/index.html');
@@ -17,6 +18,13 @@ export function ivoReviewHtml(){
    '</td><td>'+v.advertisedKwh+' kWh</td><td>'+esc(v.inverterModelReference)+' · '+v.inverterKw+
    ' kW</td><td>'+v.count+' × BAT-Q9</td><td><code>'+v.sku+
    '</code></td><td><strong>'+eur(v.incVatCents)+'</strong></td><td>HOLD</td></tr>').join('\n');
+ const allCandidateRows=IVO_ALL_POTENTIAL_COMBINATIONS.map(v=>
+   '<tr data-candidate="'+esc(v.suggestedKey)+'" data-priced="'+(v.priced?'yes':'no')+'">'+
+   '<td>'+(v.phase==='single'?'1 fase':'3 fasen')+'</td>'+
+   '<td>'+v.advertisedKwh+' kWh</td><td>'+esc(v.inverterModelReference)+'</td>'+
+   '<td>'+v.count+' × BAT-Q9</td><td>'+(v.priced?'<strong>'+eur(v.incVatCents)+'</strong>':'<span class="missing">Prijs ontbreekt</span>')+'</td>'+
+   '<td>'+ (v.priced?'Prijs bekend; techniek HOLD':'Niet geprijsd; techniek HOLD') +'</td></tr>'
+ ).join('\n');
  const data=IVO_CANDIDATES.map(v=>({
    sku:v.sku,phase:v.phase,count:v.count,power:v.inverterKw,
    model:v.inverterModelReference,incVatCents:v.incVatCents,
@@ -54,6 +62,11 @@ export function ivoReviewHtml(){
  '<table><thead><tr><th>Fase</th><th>Opslag</th><th>Exact omvormermodel</th><th>Modules</th><th>SKU-voorstel</th><th>Consumentenprijs incl. btw</th><th>Techniek</th></tr></thead>'+
  '<tbody>'+rows+'</tbody></table></div>'+
  '<p>Geen inkoopprijzen, winstmarges of vertrouwelijke leverancierskosten in deze review.</p></section>'+
+ '<section class="card"><h2>Volledige combinatiematrix · 126 kandidaten</h2>'+
+ '<p>14 combinaties met Ivo-prijs inclusief btw en standaardinstallatie. 112 combinaties zonder bekende prijs; geen enkele combinatie is hiermee technisch goedgekeurd.</p>'+
+ '<div class="table-wrap" role="region" aria-label="Alle mogelijke combinaties en bekende bedragen" tabindex="0">'+
+ '<table><thead><tr><th>Fase</th><th>Opslag</th><th>Omvormer</th><th>Modules</th><th>Bruto consumentenprijs</th><th>Status</th></tr></thead>'+
+ '<tbody>'+allCandidateRows+'</tbody></table></div></section>'+
  '</main><script>'+
  '(function(){const rows='+JSON.stringify(data).replaceAll('<','\\u003c')+';'+
  'const phase=document.getElementById("phase"),capacity=document.getElementById("capacity"),power=document.getElementById("power");'+
