@@ -40,6 +40,7 @@ try{
         const option=page.locator('.package-option[data-phase="'+phase+'"][data-count="'+count+'"]');
         assert.equal(await option.getAttribute('aria-pressed'),'true');
         assert.match(await page.locator('#form-configuration').innerText(),new RegExp('HYX-AUR-'));
+        assert.match(await page.locator('#selected-system-price').innerText(),/incl. 21% btw/);
       }
     }
     const metrics=await page.evaluate(()=>({document:document.documentElement.scrollWidth,body:document.body.scrollWidth,viewport:innerWidth}));
@@ -52,12 +53,14 @@ try{
     }
     await page.goto(origin+'/modellen/',{waitUntil:'networkidle'});
     assert.equal(await page.locator('#staging-twaalf-pakketten tbody tr').count(),12,'model overview rows '+width);
+    assert.match(await page.locator('#staging-twaalf-pakketten tbody tr').last().innerText(),/15.849,79/);
     await page.goto(origin+'/offerte/',{waitUntil:'networkidle'});
     for(const phase of ['single','three']){
       await page.locator('#phase').selectOption(phase);
       for(let count=1;count<=6;count++){
         await page.locator('#moduleCount').selectOption(String(count));
         assert.match(await page.locator('#selectionLabel').innerText(),new RegExp('HYX-AUR-'+String(count*9).padStart(2,'0')+'-'));
+        assert.match(await page.locator('#selectionLabel').innerText(),/prijsmaster.*incl. 21% btw/);
       }
     }
     console.log('PASS staging 12-package selector/stack/quote '+width+'px');
