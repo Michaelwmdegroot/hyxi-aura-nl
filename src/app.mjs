@@ -137,7 +137,7 @@ if (previewTwelve) {
     if(!button)continue;
     const price=document.createElement('small');
     price.className='package-list-price';
-    price.textContent=euro(priceForSku(p.sku).incVatCents)+' incl. btw';
+    price.textContent=euro(priceForSku(p.sku).incVatCents)+' incl. btw en standaardinstallatie';
     button.append(price);
   }
   for (const p of STAGED_PACKAGES.filter(p => p.assortmentStatus === 'new_candidate')) {
@@ -151,7 +151,7 @@ if (previewTwelve) {
     const capacity = document.createElement('strong'); capacity.textContent=p.advertisedKwh+' kWh';
     const details = document.createElement('small'); details.textContent=p.inverterKw+' kW · '+p.count+'× BAT-Q9';
     const price=document.createElement('small');price.className='package-list-price';
-    price.textContent=euro(priceForSku(p.sku).incVatCents)+' incl. btw';
+    price.textContent=euro(priceForSku(p.sku).incVatCents)+' incl. btw en standaardinstallatie';
     item.append(phase,capacity,details,price); overview?.append(item);
   }
   const heading = $('#package-overview-title');
@@ -162,7 +162,7 @@ if (previewTwelve) {
   if (helper) helper.textContent='1 of 3 fasen: 9, 18, 27, 36, 45 of 54 kWh. Nieuwe pakketten uitsluitend als technische preview.';
   const note=document.createElement('p');
   note.className='source-note';
-  note.textContent='Stagingpreview. De twaalf SKU-prijzen zijn door de eigenaar goedgekeurd. De zeven nieuwe systeemopstellingen wachten nog op technische vrijgave. Installatie-inclusie en eventuele meerkosten zijn niet bevestigd; bovenstaande bedragen zijn geen bindende geïnstalleerde totaalofferte.';
+  note.textContent='Stagingpreview. De twaalf SKU-prijzen zijn door de eigenaar goedgekeurd. De zeven nieuwe systeemopstellingen wachten nog op technische vrijgave. Alle bedragen zijn inclusief 21% btw en standaardinstallatie. Afwijkend of extra installatiewerk wordt na de schouw afzonderlijk besproken; definitieve geschiktheid en beschikbaarheid worden gecontroleerd.';
   overview?.after(note);
 }
 function updateConfiguration() {
@@ -202,7 +202,7 @@ function updateConfiguration() {
   if(previewTwelve){
     const price=priceForSku(chosen.sku);
     const label=$('#selected-system-price');
-    label.textContent='Goedgekeurde prijsmaster: '+euro(price.incVatCents)+' incl. 21% btw · '+euro(price.exVatCents)+' excl. btw. Installatie-inclusie nog te bevestigen; geen definitieve totaalofferte.';
+    label.textContent='Goedgekeurde prijsmaster: '+euro(price.incVatCents)+' incl. 21% btw · '+euro(price.exVatCents)+' excl. btw. Inclusief standaardinstallatie. Eventueel maatwerk na installatiecheck afzonderlijk in overleg.';
   }
   $('#form-configuration').textContent = chosen.phaseLabel + ' · ' + chosen.advertisedKwh + ' kWh' + (previewTwelve ? ' · ' + chosen.sku : '');
 }
