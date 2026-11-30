@@ -79,3 +79,32 @@
 .aura-twelve-preview .staged-price-detail{font-size:12px;line-height:1.65;margin-block:8px 12px;color:#374a40;max-width:38rem}
 .aura-twelve-preview .package-option>small.package-list-price{white-space:normal;font-weight:750;color:#344b3c;font-size:11px;line-height:1.45;margin-top:4px}
 @media(max-width:700px){.aura-twelve-preview .staged-price-detail{font-size:11px}.aura-twelve-preview .package-option>small.package-list-price{font-size:10px}}
+
+/* Twelve-offer release candidate: calm phase hierarchy with six equal-width choices. */
+.aura-twelve-preview .package-phase-heading{
+  grid-column:1/-1;
+  padding:12px 2px 3px;
+  margin:2px 0 0;
+  color:#334437;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:-.02em;
+}
+.aura-twelve-preview .package-phase-heading:not(:first-child){
+  border-top:1px solid #dfe4d8;
+  margin-top:11px;
+}
+.aura-twelve-preview .package-option{
+  justify-content:flex-start;
+  align-items:flex-start;
+  min-height:107px;
+}
+.aura-twelve-preview .package-option>small.package-list-price{
+  margin-top:auto;
+  padding-top:7px;
+  font-variant-numeric:tabular-nums;
+}
+@media(max-width:700px){
+ .aura-twelve-preview .package-phase-heading{font-size:12px}
+ .aura-twelve-preview .package-option{min-height:110px}
+}
