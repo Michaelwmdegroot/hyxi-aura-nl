@@ -3,11 +3,11 @@
 **Datum:** 30 november 2026  
 **Bron:** veertien regels uit de door de eigenaar gedeelde tabel van Ivo (in chat)  
 **Opdrachtgever heeft bevestigd:** de veertien regels **vervangen** het huidige websiteassortiment van twaalf  
-**Besluit:** **wel** de doelstructuur/SKU's uitschrijven en testen; **niet** de onzekere verkoopcondities als definitief live overnemen
+**Besluit:** **wel** de doelstructuur/SKU's uitschrijven en testen; **niet** de nog niet technisch vrijgegeven configuraties als definitief live overnemen
 
 ## Verwijzing naar bron
 
-Dit bestand bevat **alleen consumentenverkoopprijzen**. Inkoop-/leverancierskosten, marges en brutowinst uit Ivo's tabel zijn commercieel gevoelig en worden niet in de publieke repository gekopieerd. In de bron staan alle rijen als **HOLD** en de externe SKU/Odoo-koppeling als **Nog te koppelen**. De kolom na de vetgedrukte consumentenprijzen komt overeen met brutoprijs / 1,21 (afgerond op cent). Of de nieuwe prijs ook **standaardinstallatie** bevat, staat niet expliciet in Ivo's tabel. De oude contractuele afspraak over standaardinstallatie van de vorige prijslijst wordt daarom niet automatisch toegekend aan deze nieuwe bedragen.
+Dit bestand bevat **alleen consumentenverkoopprijzen**. Inkoop-/leverancierskosten, marges en brutowinst uit Ivo's tabel zijn commercieel gevoelig en worden niet in de publieke repository gekopieerd. In de bron staan alle rijen als **HOLD** en de externe SKU/Odoo-koppeling als **Nog te koppelen**. De kolom na de vetgedrukte consumentenprijzen komt overeen met brutoprijs / 1,21 (afgerond op cent). **Na ontvangst van Ivo's tabel bevestigde de opdrachtgever uitdrukkelijk dat alle 14 nieuwe consumentenprijzen ook standaardinstallatie omvatten.** Afwijkend meerwerk blijft afzonderlijk na installatiecheck.
 
 ## Doelassortiment, nog niet gepubliceerd
 
@@ -63,7 +63,7 @@ Dit bestand bevat **alleen consumentenverkoopprijzen**. Inkoop-/leverancierskost
 - [x] Eigenaar: Ivo's 14 regels vervangen het huidige doelassortiment van 12.
 - [x] Doel-SKU's en bedragen voorbereid in `src/ivo-assortment-review.mjs`, expliciet status HOLD.
 - [x] Automatische audit van de 14 rijen en unieke productidentiteit.
-- [ ] **Ivo bevestigt:** alle 14 prijzen zijn definitieve consumentenverkoopprijzen incl. btw, inclusief/exclusief **standaardinstallatie**.
+- [x] **Opdrachtgever heeft bevestigd:** alle 14 consumentenprijzen zijn inclusief 21% btw én standaardinstallatie.
 - [ ] **Sales/Odoo:** alle 14 voorgestelde website-SKU's koppelen aan de juiste interne product-ID's of bevestigen dat e-mailimport vrije SKU-velden mag gebruiken.
 - [ ] **Installateur/importeur:** alle 14 omvormer-/capaciteitscombinaties, vereiste onderdelen, back-upgroepen, installatiegrenzen en garantie met actuele technische documentatie toetsen; 20/30-kW-beschikbaarheid bevestigen.
 - [ ] **Development:** bouw afzonderlijke niet-publieke 14-varianten-configurator met vermogen als derde keuze en test op 320/390/768/1440 px, zonder de werkende live 12-SKU intake te breken.
