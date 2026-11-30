@@ -88,8 +88,8 @@ try{
       for(let count=1;count<=6;count++){
         await page.locator('#moduleCount').selectOption(String(count));
         assert.match(await page.locator('#selectionLabel').innerText(),new RegExp('HYX-AUR-'+String(count*9).padStart(2,'0')+'-'));
-        assert.match(await page.locator('#selectionLabel').innerText(),/prijsmaster.*incl. 21% btw/);
-        assert.match(await page.locator('#selectionLabel').innerText(),/standaardinstallatie inbegrepen/);
+        assert.match(await page.locator('#selectionPrice').innerText(),/Prijs inclusief 21% btw en standaardinstallatie/);
+        assert.match(await page.locator('#selectionPrice').innerText(),/meerwerk na schouw in overleg/);
       }
     }
     if(width===390){
