@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { faqs } from '../src/product-data.mjs';
 // The production build still renders the currently released five offers.
  // The isolated twelve-package build receives its own consistent FAQ/SEO copy.
-const stagedTwelve = process.env.VITE_AURA_TWELVE_PACKAGES === 'true' && process.env.NODE_ENV !== 'production';
+const stagedTwelve = process.env.VITE_AURA_TWELVE_PACKAGES === 'true' && process.env.NODE_ENV === 'test';
 const renderFaqs = stagedTwelve ? faqs.map(faq => {
   if (faq.question === 'Is de AURA geschikt voor 1 fase én 3 fasen?') return {
     ...faq, answer: 'De uitgebreide HYXI AURA-keuze bestaat uit twaalf BAT-Q9-configuraties: 1 fase met een 5 kW omvormer of 3 fasen met een 10 kW omvormer, elk met 9, 18, 27, 36, 45 of 54 kWh geadverteerde nominale opslag. De zeven nieuwe configuraties wachten nog op technische installatievrijgave. Aansluiting, back-upgroepen en montage worden per woning gecontroleerd.'
