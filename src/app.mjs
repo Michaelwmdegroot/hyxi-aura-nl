@@ -1,5 +1,6 @@
 import './ads-consent.mjs';
-import { configuration, decimal } from './configurator-model.mjs';
+import { configuration, decimal, STAGED_PACKAGES } from './configurator-model.mjs';
+const previewTwelve = import.meta.env.VITE_AURA_TWELVE_PACKAGES === 'true';
 import { energyScenario } from './energy-model.mjs';
 import { mountFallbackScene } from './fallback-scene.mjs';
 import { getCampaignAttribution } from './campaign-attribution.mjs';
@@ -106,12 +107,40 @@ if ('IntersectionObserver' in window) {
 } else startScene();
 
 
+// Explicit staging-only build opt-in; default public build retains exactly five packages.
+if (previewTwelve) {
+  document.documentElement.classList.add('aura-twelve-preview');
+  const container = $('#offer-capacity-ticks')?.closest('.config-controls');
+  const overview = document.querySelector('.package-options');
+  for (const p of STAGED_PACKAGES.filter(p => p.assortmentStatus === 'new_candidate')) {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'package-option';
+    item.dataset.phase = p.phase;
+    item.dataset.count = String(p.count);
+    item.setAttribute('aria-pressed','false');
+    const phase = document.createElement('span'); phase.textContent=p.phaseLabel;
+    const capacity = document.createElement('strong'); capacity.textContent=p.advertisedKwh+' kWh';
+    const details = document.createElement('small'); details.textContent=p.inverterKw+' kW · '+p.count+'× BAT-Q9 · technische vrijgave vereist';
+    item.append(phase,capacity,details); overview?.append(item);
+  }
+  const heading = $('#package-overview-title');
+  if (heading) heading.textContent = 'Twaalf configuraties. Vrijgave per pakket.';
+  const group=overview?.closest('[role="group"]') ?? overview;
+  group?.setAttribute('aria-label','Twaalf BAT-Q9-configuraties, inclusief zeven nog niet vrijgegeven kandidaten');
+  const helper=$('#module-help');
+  if (helper) helper.textContent='1 of 3 fasen: 9, 18, 27, 36, 45 of 54 kWh. Nieuwe pakketten uitsluitend als technische preview.';
+  const note=document.createElement('p');
+  note.className='source-note';
+  note.textContent='Stagingpreview: extra configuraties zijn nog niet technisch of commercieel vrijgegeven. Er worden geen nieuwe pakketprijzen gepubliceerd.';
+  overview?.after(note);
+}
 function updateConfiguration() {
   const phase = $('input[name="offer-phase"]:checked').value;
   const slider = $('#module-count');
-  slider.max = phase === 'single' ? '2' : '3';
+  slider.max = previewTwelve ? '6' : phase === 'single' ? '2' : '3';
   if (Number(slider.value) > Number(slider.max)) slider.value = slider.max;
-  chosen = configuration(phase, Number(slider.value));
+  chosen = configuration(phase, Number(slider.value), {includePending:previewTwelve});
   const moduleText = chosen.count + (chosen.count === 1 ? ' module' : ' modules');
   $('#module-count-label').textContent = chosen.advertisedKwh + ' kWh · ' + moduleText;
   slider.setAttribute('aria-valuetext', chosen.advertisedKwh + ' kWh · ' + moduleText);
@@ -140,7 +169,7 @@ function updateConfiguration() {
     module.className = 'stack-module';
     stack.append(module);
   }
-  $('#form-configuration').textContent = chosen.phaseLabel + ' · ' + chosen.advertisedKwh + ' kWh';
+  $('#form-configuration').textContent = chosen.phaseLabel + ' · ' + chosen.advertisedKwh + ' kWh · ' + chosen.sku;
 }
 $$('input[name="offer-phase"]').forEach(input => input.addEventListener('change', updateConfiguration));
 $('#module-count').addEventListener('input', updateConfiguration);
