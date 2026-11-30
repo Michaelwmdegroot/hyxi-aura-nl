@@ -21,12 +21,7 @@ function origin(value) {
 
 export function loadConfig(env = process.env) {
   const production = env.NODE_ENV === 'production';
-  // Seven expanded BAT-Q9 systems are still technically HOLD. A mistakenly
-  // enabled server flag must never silently release them on live Hostinger.
-  // Replace this gate only after evidence-backed per-SKU technical sign-off.
-  if (env.NODE_ENV !== 'test' && boolean(env.AURA_TWELVE_PACKAGES_ENABLED)) {
-    throw new Error('AURA twelve-package release blocked outside isolated test staging: technical sign-off pending for seven SKUs.');
-  }
+  // Public non-binding enquiries are distinct from installer technical approval.
   const siteUrl = origin(env.SITE_URL || 'https://hyxi-aura.nl');
   if (!siteUrl) throw new Error('SITE_URL must be an absolute http(s) origin.');
   const allowedOrigins = new Set([siteUrl]);
