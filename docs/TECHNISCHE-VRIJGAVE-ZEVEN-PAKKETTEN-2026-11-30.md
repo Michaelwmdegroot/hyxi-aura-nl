@@ -1,8 +1,13 @@
 # HYXI AURA — technische productvrijgave 7 nieuwe SKU's (reviewformulier)
 Datum: 30 november 2026  
-Status: **REVIEW REQUIRED — niet ondertekend**  
+Status: **Portfolio-capaciteit eigenaar bevestigd — installatietechnische REVIEW REQUIRED (niet ondertekend)**  
 Eigenaar commerciële voorwaarden: akkoord op alle 12 SKU's en bedragen **incl. 21% btw en standaardinstallatie**.  
 Deze lijst is een technische vrijgavecontrole, **geen** installatietekening of goedkeuring.
+
+## Definitief besluit assortimentsgrens
+De eigenaar bevestigt voor beide omvormerfamilies: **maximaal zes BAT-Q9-modules per systeem, commercieel circa 54 kWh**. Dit blijft de vaste bovengrens voor de configurator, pakket-SKU's, offerteflow en marketing. Bij zes modules is de rekensom **54,24 kWh nominaal en 51,6 kWh bruikbaar** volgens de V2.1-werkbasis. Het systeem heeft niet automatisch 54 kWh bruikbare opslag en zes modules zijn geen toestemming om modules binnen één installatie willekeurig te stapelen.
+
+Dit is een **product-/assortimentsbesluit**, niet de individuele schriftelijke technische vrijgave van de zeven nieuw aangeboden opstellingen; deze blijven HOLD totdat de checklist is ondertekend.
 
 ## Wat onafhankelijk bevestigd is
 - De officiële HYXI AURA-productpagina noemt maximaal **zes batterijpacks onder één omvormer** en een geadverteerde opslagcapaciteit **tot 54 kWh**, afgerond ten opzichte van de nominale optelsom 54,24 kWh.
