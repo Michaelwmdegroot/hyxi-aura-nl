@@ -9,7 +9,7 @@ test('private review HTML contains 14 exact SKU/price combinations, no supplier 
  assert.equal((html.match(/<tr data-sku=/g)||[]).length,14);
  assert.doesNotMatch(html,/<form\b|\/api\/leads|googletagmanager|gtag\(|data-open-lead/);
  assert.doesNotMatch(html,/inkoopprijs:|inkoopkosten:|brutomarge:|supplierCost|purchasePrice/i);
- assert.match(html,/standaardinstallatie.*onbevestigd/i);
+ assert.match(html,/standaardinstallatie inbegrepen/i);
  assert.match(html,/technische HOLD/i);
  for(const p of IVO_CANDIDATES){
    assert.match(html,new RegExp('data-sku="'+p.sku+'"'));
