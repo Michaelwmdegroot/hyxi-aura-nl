@@ -24,7 +24,18 @@ function selection(){
   const packageChoice=configuration(offeredPhase,count,{includePending:previewTwelve});
   const nominal=packageChoice.nominal.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2});
   const phaseUnknown=$('phase').value==='unknown';
-  $('selectionLabel').textContent=(phaseUnknown?'Voorlopige keuze, aansluiting nog controleren · ':'')+phaseName+' · '+inverter+' omvormer · '+nominal+' kWh · '+count+' × BAT-Q9 · '+packageChoice.sku+' · back-up inbegrepen'+(packageChoice.assortmentStatus==='new_candidate'?' · technische vrijgave vereist':'')+(previewTwelve?' · prijsmaster '+euro(priceForSku(packageChoice.sku).incVatCents)+' incl. 21% btw; standaardinstallatie inbegrepen; meerwerk na schouw in overleg':'');
+  $('selectionLabel').textContent=(phaseUnknown?'Voorlopige keuze, aansluiting nog controleren · ':'')+phaseName+' · '+inverter+' omvormer · '+nominal+' kWh · '+count+' × BAT-Q9 · '+packageChoice.sku+' · back-up inbegrepen'+(packageChoice.assortmentStatus==='new_candidate'?' · technische vrijgave vereist':'');
+  if(previewTwelve){
+    let priceDetail=$('selectionPrice');
+    if(!priceDetail){
+      priceDetail=document.createElement('p');
+      priceDetail.id='selectionPrice';
+      priceDetail.className='selection-price';
+      priceDetail.setAttribute('aria-live','polite');
+      $('selectionLabel').after(priceDetail);
+    }
+    priceDetail.textContent='Prijs inclusief 21% btw en standaardinstallatie: '+euro(priceForSku(packageChoice.sku).incVatCents)+'. Eventueel meerwerk na schouw in overleg.';
+  }
 }
 function error(message,withFallback=false){
   $('quoteError').textContent=message;$('quoteError').hidden=false;
