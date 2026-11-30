@@ -12,6 +12,9 @@ try{
   const errors=[];page.on('pageerror',err=>errors.push(String(err)));
   await page.goto(pathToFileURL(REVIEW_FILE).href);
   assert.equal(await page.locator('tbody tr[data-sku]').count(),14,'14 static review records');
+  assert.equal(await page.locator('tbody tr[data-candidate]').count(),126,'all capacity × inverter candidates');
+  assert.equal(await page.locator('tr[data-candidate][data-priced="yes"]').count(),14);
+  assert.equal(await page.locator('tr[data-candidate][data-priced="no"]').count(),112);
   assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex,nofollow,noarchive');
   assert.equal(await page.locator('form,button[type=submit]').count(),0,'no production lead or purchase actions');
   await page.locator('#phase').selectOption('three');
