@@ -30,7 +30,19 @@ try{
     const page=await browser.newPage({viewport:{width,height:900}});
     page.on('pageerror',e=>errors.push(String(e)));
     await page.goto(origin+'/',{waitUntil:'networkidle'});
+    assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'),'noindex,nofollow','staging must not be indexable');
     assert.equal(await page.locator('.package-option').count(),12,'12 cards at '+width);
+    assert.equal(await page.locator('.package-phase-heading').count(),2,'separate phase headings '+width);
+    assert.equal(await page.locator('.package-list-price').count(),12,'exactly one price per SKU '+width);
+    const order=await page.locator('.package-option').evaluateAll(nodes=>nodes.map(el=>el.dataset.phase+'-'+el.dataset.count));
+    assert.deepEqual(order,['single-1','single-2','single-3','single-4','single-5','single-6',
+      'three-1','three-2','three-3','three-4','three-5','three-6']);
+    const structuredFaq=await page.locator('script[type="application/ld+json"]').evaluateAll(nodes=>nodes.flatMap(node=>{
+      try{return (JSON.parse(node.textContent)['@graph']||[]).filter(v=>v['@type']==='FAQPage');}catch{return[];}
+    }));
+    assert.equal(structuredFaq.length,1,'one stage FAQPage');
+    assert.match(JSON.stringify(structuredFaq),/twaalf BAT-Q9-configuraties/);
+
     for(const phase of ['single','three']){
       await page.locator('input[name="offer-phase"][value="'+phase+'"]').check();
       for(let count=1;count<=6;count++){
@@ -68,6 +80,17 @@ try{
     console.log('PASS staging 12-package selector/stack/quote '+width+'px');
     await page.close();
   }
+  // A genuinely static preview also exposes all twelve packages without client JS.
+  const staticContext=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:900}});
+  try{
+    const staticPage=await staticContext.newPage();
+    await staticPage.goto(origin+'/',{waitUntil:'domcontentloaded'});
+    assert.equal(await staticPage.locator('.package-option').count(),12,'no-JS static homepage has all 12 packages');
+    assert.equal(await staticPage.locator('.package-list-price').count(),12,'no-JS static prices match all 12');
+    assert.equal(await staticPage.locator('meta[name="robots"]').getAttribute('content'),'noindex,nofollow');
+    await staticPage.goto(origin+'/offerte/',{waitUntil:'domcontentloaded'});
+    assert.equal(await staticPage.locator('#moduleCount option').count(),6,'quote offers all capacities in static HTML');
+  }finally{await staticContext.close();}
   assert.equal(calls.length,0,'No real or stub mail delivery');
   assert.deepEqual(errors,[],'No browser JS errors');
 }finally{
