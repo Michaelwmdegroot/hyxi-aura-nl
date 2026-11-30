@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer';
 import { findCandidate } from '../src/assortment-registry.mjs';
-const selectedPackage = p => findCandidate(p.offerPhase || (p.phase==='unknown'?'single':p.phase),p.moduleCount);
+const selectedPackage = p => findCandidate(p.offerPhase || p.phase,p.moduleCount);
 
 const LABELS = {
   solar: { yes: 'Zonnepanelen aanwezig', planned: 'Zonnepanelen gepland', no: 'Geen zonnepanelen' },
