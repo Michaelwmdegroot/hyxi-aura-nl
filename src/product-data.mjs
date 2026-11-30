@@ -25,7 +25,7 @@ export const sourceUrls = Object.freeze({
 export const faqs = Object.freeze([
   {
     question: 'Wat kost een HYXI AURA inclusief installatie?',
-    answer: 'Alle twaalf pakketprijzen in de prijsmaster zijn door de eigenaar goedgekeurd inclusief 21% btw en standaardinstallatie. Afwijkende werkzaamheden worden na installatiecheck afzonderlijk besproken. De zeven nieuwe configuraties staan nog onder technische beoordeling; de getoonde prijs is inclusief standaardinstallatie, onder voorbehoud van technische geschiktheid en eventuele afwijkende werkzaamheden.',
+    answer: 'De getoonde HYXI AURA-pakketprijzen zijn inclusief 21% btw en standaardinstallatie. Bij zeven nieuwe combinaties beoordelen we eerst of de opstelling technisch geschikt en leverbaar is. Eventuele extra werkzaamheden bespreken we na de installatiecheck. Een vrijblijvende aanvraag is nog geen definitieve offerte.',
   },
   {
     question: 'Kan de AURA bij mijn bestaande zonnepanelen?',
