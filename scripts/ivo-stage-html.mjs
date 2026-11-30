@@ -54,6 +54,8 @@ export async function renderIvoStageHtml(){
           return prefix+JSON.stringify(obj).replaceAll('<','\\u003c')+suffix;
         }catch{return full;}
       });
+    html=html.replace('<em>10 kW omvormer</em>','<em>5–30 kW · HTA2</em>');
+    html=html.replace('<em>5 kW omvormer</em>','<em>5 kW · HSA2</em>');
     html=html.replace(/<p class="hero-description">[\s\S]*?<\/p>/,
       '<p class="hero-description">HYXI AURA biedt veertien geprijsde BAT-Q9-opstellingen. Kies eerst fase en opslag en vergelijk daarna het exacte omvormervermogen. Alle prijzen omvatten 21% btw en standaardinstallatie; technische geschiktheid wordt gecontroleerd.</p>');
     html=html.replace(/<div class="hero-snapshot"[^>]*>[\s\S]*?<\/div>/,
