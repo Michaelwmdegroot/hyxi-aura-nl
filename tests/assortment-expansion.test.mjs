@@ -1,15 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MASTER_ID,PACKAGE_CANDIDATES,RELEASED_PACKAGES,findCandidate,isSelectable } from '../src/assortment-registry.mjs';
+import { MASTER_ID,MAX_BAT_Q9_MODULES,MAX_ADVERTISED_KWH,MAX_NOMINAL_KWH,MAX_USABLE_KWH,PACKAGE_CANDIDATES,RELEASED_PACKAGES,findCandidate,isSelectable } from '../src/assortment-registry.mjs';
 import {OFFERED_PACKAGES,STAGED_PACKAGES,configuration} from '../src/configurator-model.mjs';
 test('one canonical register holds 12 staged products, 5 currently selectable',()=>{
   assert.equal(MASTER_ID,'TBT-HYXI-AURA-PRICE-2026-11-30-v1.0');
+  assert.equal(MAX_BAT_Q9_MODULES,6);
+  assert.equal(MAX_ADVERTISED_KWH,54);
+  assert.equal(MAX_NOMINAL_KWH,54.24);
+  assert.equal(MAX_USABLE_KWH,51.6);
   assert.equal(PACKAGE_CANDIDATES.length,12);
   assert.equal(STAGED_PACKAGES,PACKAGE_CANDIDATES);
   assert.equal(RELEASED_PACKAGES.length,5);
   assert.equal(OFFERED_PACKAGES,RELEASED_PACKAGES);
   assert.equal(new Set(PACKAGE_CANDIDATES.map(p=>p.id)).size,12);
   assert.equal(new Set(PACKAGE_CANDIDATES.map(p=>p.sku)).size,12);
+  assert.ok(PACKAGE_CANDIDATES.every(p=>p.count<=MAX_BAT_Q9_MODULES));
 });
 test('all phase, inverter, module, capacities, weight and SKU values reconcile with the handover',()=>{
   for (const phase of ['single','three'])for(let n=1;n<=6;n++){
