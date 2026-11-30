@@ -169,7 +169,7 @@ function updateConfiguration() {
     module.className = 'stack-module';
     stack.append(module);
   }
-  $('#form-configuration').textContent = chosen.phaseLabel + ' · ' + chosen.advertisedKwh + ' kWh · ' + chosen.sku;
+  $('#form-configuration').textContent = chosen.phaseLabel + ' · ' + chosen.advertisedKwh + ' kWh' + (previewTwelve ? ' · ' + chosen.sku : '');
 }
 $$('input[name="offer-phase"]').forEach(input => input.addEventListener('change', updateConfiguration));
 $('#module-count').addEventListener('input', updateConfiguration);
