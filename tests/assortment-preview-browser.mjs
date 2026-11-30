@@ -1,0 +1,63 @@
+/** Dedicated isolated preview browser QA. Never posts leads or sends emails. */
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {once} from 'node:events';
+import {resolve} from 'node:path';
+import {chromium} from '@playwright/test';
+import {createApp} from '../server/app.mjs';
+import {loadConfig} from '../server/config.mjs';
+import {assertSafeBrowserOrigin,installLeadFailClosedGuard} from './test-harness-safety.mjs';
+
+if(process.env.NODE_ENV!=='test'||process.env.VITE_AURA_TWELVE_PACKAGES!=='true'||
+   process.env.AURA_TWELVE_PACKAGES_ENABLED!=='true') throw new Error('Explicit isolated staging flags required.');
+const server=createServer();
+server.listen(0,'127.0.0.1');
+await once(server,'listening');
+const origin='http://127.0.0.1:'+server.address().port;
+assertSafeBrowserOrigin(origin);
+const config=loadConfig({NODE_ENV:'test',SITE_URL:origin,ALLOWED_ORIGINS:origin,
+  LEAD_ENABLED:'false',SMTP_HOST:'smtp.example.test',SMTP_USER:'sender@example.test',
+  SMTP_PASS:'not-a-real-secret',SMTP_FROM:'sender@example.test',LEAD_TO:'recipient@example.test',
+  CSRF_SECRET:'isolated-staging-only-csrf-secret-over-32-characters',TRUST_PROXY:'false'});
+const calls=[];
+server.on('request',createApp({config,transport:{async sendMail(mail){calls.push(mail); throw Error('No mail allowed in preview browser');}},
+ distDir:resolve(import.meta.dirname,'../dist')}));
+const executable=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+const browser=await chromium.launch({headless:true,...(executable?{executablePath:executable}:{})});
+const errors=[];
+try{
+  for(const width of [1440,768,390,320]){
+    const page=await browser.newPage({viewport:{width,height:900}});
+    page.on('pageerror',e=>errors.push(String(e)));
+    await page.goto(origin+'/',{waitUntil:'networkidle'});
+    assert.equal(await page.locator('.package-option').count(),12,'12 cards at '+width);
+    for(const phase of ['single','three']){
+      await page.locator('input[name="offer-phase"][value="'+phase+'"]').check();
+      for(let count=1;count<=6;count++){
+        await page.locator('#module-count').evaluate((el,value)=>{el.value=String(value);el.dispatchEvent(new Event('input',{bubbles:true}));},count);
+        assert.match(await page.locator('#module-count-label').innerText(),new RegExp('^'+count*9+' kWh'));
+        assert.equal(await page.locator('#stack-modules .stack-module').count(),count);
+        const option=page.locator('.package-option[data-phase="'+phase+'"][data-count="'+count+'"]');
+        assert.equal(await option.getAttribute('aria-pressed'),'true');
+        assert.match(await page.locator('#form-configuration').innerText(),new RegExp('HYX-AUR-'));
+      }
+    }
+    const metrics=await page.evaluate(()=>({document:document.documentElement.scrollWidth,body:document.body.scrollWidth,viewport:innerWidth}));
+    assert.ok(metrics.document<=metrics.viewport+1&&metrics.body<=metrics.viewport+1,width+' overflow: '+JSON.stringify(metrics));
+    await page.goto(origin+'/offerte/',{waitUntil:'networkidle'});
+    for(const phase of ['single','three']){
+      await page.locator('#phase').selectOption(phase);
+      for(let count=1;count<=6;count++){
+        await page.locator('#moduleCount').selectOption(String(count));
+        assert.match(await page.locator('#selectionLabel').innerText(),new RegExp('HYX-AUR-'+String(count*9).padStart(2,'0')+'-'));
+      }
+    }
+    console.log('PASS staging 12-package selector/stack/quote '+width+'px');
+    await page.close();
+  }
+  assert.equal(calls.length,0,'No real or stub mail delivery');
+  assert.deepEqual(errors,[],'No browser JS errors');
+}finally{
+  await browser.close();
+  await new Promise(done=>server.close(done));
+}
