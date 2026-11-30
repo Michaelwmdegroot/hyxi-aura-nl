@@ -32,7 +32,7 @@ test('production remains exactly five selectable BAT-Q9 SKUs even when expansion
  }
 });
 test('attempted production build with staging frontend flag fails before bundling',()=>{
- const child=spawnSync(process.execPath,['-e',\"import('./vite.config.mjs')\"],{
+ const child=spawnSync(process.execPath,['-e','import('./vite.config.mjs')'],{
   cwd:new URL('..',import.meta.url),
   env:{...process.env,NODE_ENV:'production',VITE_AURA_TWELVE_PACKAGES:'true'},
   encoding:'utf8',timeout:10000,
