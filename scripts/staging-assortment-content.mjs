@@ -4,6 +4,8 @@
  * surface without publishing seven technically unapproved installation systems.
  */
 import {readFile,writeFile} from 'node:fs/promises';
+import {PACKAGE_CANDIDATES} from '../src/assortment-registry.mjs';
+import {priceForSku,euro} from '../src/assortment-prices.mjs';
 
 const filePaths=[
   'index.html',
@@ -43,6 +45,26 @@ function patchHome(s){
   ['de fabrikant beschrijft ook andere modules, maar die maken geen deel uit van ons standaardaanbod','andere configuraties buiten zes BAT-Q9-modules maken geen deel uit van dit assortiment']
  ];
  for(const [a,b] of transforms)s=safeTextReplace(s,a,b);
+ // Static fallback: all twelve visible in the HTML itself, even before JS starts.
+ // The client enhances this markup rather than duplicating products.
+ const groups=['single','three'].map(phase=>{
+   const title=phase==='single'?'1 fase · 5 kW omvormer':'3 fasen · 10 kW omvormer';
+   const cards=PACKAGE_CANDIDATES.filter(p=>p.phase===phase).map(p=>{
+     const status=p.assortmentStatus==='new_candidate'?' · technische vrijgave vereist':'';
+     return '<button class="package-option" type="button" data-phase="'+p.phase+'" data-count="'+p.count+'" aria-pressed="false">'+
+       '<span>'+p.phaseLabel+'</span><strong>'+p.advertisedKwh+' kWh</strong>'+
+       '<small>'+p.inverterKw+' kW · '+p.count+'× BAT-Q9'+status+'</small>'+
+       '<small class="package-list-price">'+euro(priceForSku(p.sku).incVatCents)+' incl. btw en standaardinstallatie</small></button>';
+   }).join('\n');
+   return '<h4 class="package-phase-heading">'+title+'</h4>'+cards;
+ }).join('\n');
+ const cardsOpen=/<div class="package-options"[^>]*>[\s\S]*?<\/div>/;
+ if(!cardsOpen.test(s))throw new Error('Homepage package grid template not found');
+ s=s.replace(cardsOpen,'<div class="package-options" role="group" aria-label="Twaalf BAT-Q9-configuraties, zeven in technische beoordeling">'+groups+'</div>');
+ s=s.replace('<html lang="nl">','<html lang="nl" class="aura-twelve-preview">');
+ s=s.replace('id="module-count" type="range" min="1" max="2"','id="module-count" type="range" min="1" max="6"');
+ s=s.replace('<span>9 kWh</span><span>18 kWh</span></div>\n              <p id="module-help">','<span>9 kWh</span><span>18 kWh</span><span>27 kWh</span><span>36 kWh</span><span>45 kWh</span><span>54 kWh</span></div>\n              <p id="module-help">');
+ s=s.replace('id="module-help">1 fase: 9 of 18 kWh. 3 fasen: 9, 18 of 27 kWh. Altijd BAT-Q9-modules.','id="module-help">Zes capaciteiten per fase: 9, 18, 27, 36, 45 of 54 kWh. Zeven nieuwe configuraties wachten op technische vrijgave.');
  // Keep review score and all five-star reviews intact; they are not assortment counts.
  return s;
 }
