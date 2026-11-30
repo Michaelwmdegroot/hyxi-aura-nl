@@ -191,3 +191,34 @@ jobs:
         run: |
           npm run build
           npm run test:db
+
+  twelve-package-staging-preview:
+    name: Twelve-package isolated staging preview (no lead submission)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      NODE_ENV: test
+      CI: 'true'
+      VITE_AURA_TWELVE_PACKAGES: 'true'
+      AURA_TWELVE_PACKAGES_ENABLED: 'true'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Build isolated twelve-package frontend
+        run: npm run build
+      - name: Prepare Chromium
+        run: |
+          if [ -x /usr/bin/google-chrome ]; then
+            echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/google-chrome" >> "$GITHUB_ENV"
+          else
+            npx --no-install playwright install --with-deps chromium
+          fi
+      - name: Verify all twelve candidates in responsive preview without sending mail
+        run: node tests/assortment-preview-browser.mjs
