@@ -130,6 +130,7 @@ export function buildSalesNotificationMail(config, lead, requestId, now) {
     `Fase: ${details.phase}`,
     `Omvormer: ${details.inverter}`,
     ...priceLines(p),
+    ...technicalReviewLines(p),
     'Back-up: geïntegreerd; groepen en definitieve uitvoering volgens installatiecheck',
     `Aanvraagtype: ${quote ? 'offerte' : 'advies'}`,
     '',
