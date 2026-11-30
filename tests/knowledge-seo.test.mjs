@@ -36,12 +36,12 @@ test('each knowledge article is independently useful, canonical, sourced and ind
   }
 });
 
-test('retired Q7/Q9 guide is excluded from commercial links and the five-package model overview is available', async () => {
+test('retired Q7/Q9 guide is excluded while twelve-package comparison is discoverable', async () => {
   const [home, models, sitemap] = await Promise.all([file('index.html'), file('modellen/index.html'), file('public/sitemap.xml')]);
   assert.doesNotMatch(home, /href="\/kennis\/bat-q7-vs-bat-q9\/"/);
   assert.doesNotMatch(sitemap, /<loc>https:\/\/hyxi-aura\.nl\/kennis\/bat-q7-vs-bat-q9\/<\/loc>/);
   assert.match(models, /BAT-Q9/);
-  assert.match(models, /vijf BAT-Q9/i);
+  assert.match(models, /twaalf BAT-Q9/i);
 });
 
 test('public discovery includes both guides and links back to conversion flows', async () => {
