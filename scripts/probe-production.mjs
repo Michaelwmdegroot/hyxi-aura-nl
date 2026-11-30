@@ -73,7 +73,8 @@ export async function probeProduction(fetcher = fetch) {
         observed[path].content.includes('footer-presenter') &&
         observed[path].content.includes('src="/vendor/gsap.min.js"') &&
         observed[path].content.includes('href="/favicon.png"') &&
-        observed[path].content.includes('id="ervaringen"'));
+        observed[path].content.includes('id="ervaringen"') &&
+        (observed[path].content.match(/class="package-option"/g)||[]).length === 12);
       const assetReady = brandAsset && observed[path].status === 200 &&
         (path.endsWith('.png') ? observed[path].content.length > 64 :
           path.endsWith('.svg') ? observed[path].content.includes('<svg') &&
@@ -81,11 +82,30 @@ export async function probeProduction(fetcher = fetch) {
       const retiredReady = retiredGuide && observed[path].status === 301 && observed[path].redirectLocation === '/modellen/';
       if ((!guide && !brandAsset && !retiredGuide) || retiredReady || assetReady || (guide && observed[path].status === 200 &&
         observed[path].content.includes(`<link rel="canonical" href="${BASE}${path}">`) &&
-        observed[path].content.includes(guide.title) && rootV6)) break;
+        observed[path].content.includes(guide.title) && rootV6 &&
+        (path !== '/modellen/' || observed[path].content.includes('HYX-AUR-54-100-3')) &&
+        (path !== '/offerte/' || observed[path].content.includes('<option value="6">')))) break;
       if (attempt + 1 < attempts) await new Promise(resolve => setTimeout(resolve, 10000));
     }
   }
   const checks = {
+    // Release #71: these three public HTML checks confirm that Hostinger has
+    // actually served the new 12-SKU content (not merely the old healthy site).
+    twelvePackageHomeLive: observed['/'].status === 200 &&
+      (observed['/'].content.match(/class="package-option"/g)||[]).length === 12 &&
+      observed['/'].content.includes('data-phase="single" data-count="6"') &&
+      observed['/'].content.includes('data-phase="three" data-count="6"') &&
+      observed['/'].content.includes('standaardinstallatie'),
+    twelvePackageModelPricesLive: observed['/modellen/'].status === 200 &&
+      observed['/modellen/'].content.includes('id="staging-twaalf-pakketten"') &&
+      observed['/modellen/'].content.includes('HYX-AUR-54-050-1') &&
+      observed['/modellen/'].content.includes('HYX-AUR-54-100-3') &&
+      observed['/modellen/'].content.includes('technische') &&
+      observed['/modellen/'].content.includes('15.849,79'),
+    sixModuleQuoteChoiceLive: observed['/offerte/'].status === 200 &&
+      observed['/offerte/'].content.includes('<option value="6">') &&
+      observed['/offerte/'].content.includes('standaardinstallatie') &&
+      observed['/offerte/'].content.includes('technische'),
     // Dedicated read-only release gate for the editorial clean-up and
     // authentic TBT-first footer/backup presentation.
     editorialBrandAndBackupDeployed: observed['/'].status === 200 &&
