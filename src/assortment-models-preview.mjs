@@ -10,14 +10,14 @@ if(import.meta.env.VITE_AURA_TWELVE_PACKAGES === 'true' && document.body.classLi
     const title=document.createElement('h2');
     title.textContent='Stagingoverzicht: twaalf BAT-Q9-configuraties';
     const note=document.createElement('p');
-    note.textContent='Dit is een interne technische preview. De SKU’s en de twaalf bedragen zijn commercieel goedgekeurd. Zeven extra configuraties wachten nog op technische vrijgave; installatie-inclusie en definitieve leverbaarheid blijven onbevestigd.';
+    note.textContent='Dit is een interne technische preview. De SKU’s en de twaalf bedragen zijn commercieel goedgekeurd. Zeven extra configuraties wachten nog op technische vrijgave; standaardinstallatie is inbegrepen in de goedgekeurde prijzen. Extra werkzaamheden zijn afhankelijk van de installatiecheck; definitieve leverbaarheid blijft onbevestigd.';
     const frame=document.createElement('div');frame.className='table-wrap';frame.setAttribute('role','region');
     frame.setAttribute('aria-label','Twaalf configuraties, technische vrijgavestatus');frame.tabIndex=0;
     const table=document.createElement('table');table.className='compare-table';
     const caption=document.createElement('caption');caption.textContent='BAT-Q9 systeemconfiguraties; voorlopig fabrikantdocument V2.1';
     table.append(caption);
     const thead=document.createElement('thead'),header=document.createElement('tr');
-    for(const label of ['SKU','Fase','Omvormer','Modules','Nominaal','Bruikbaar','Batterijgewicht','Goedgekeurde prijs incl. btw','Status']){
+    for(const label of ['SKU','Fase','Omvormer','Modules','Nominaal','Bruikbaar','Batterijgewicht','Prijs incl. btw + standaardinstallatie','Status']){
       const cell=document.createElement('th');cell.scope='col';cell.textContent=label;header.append(cell);
     }
     thead.append(header);table.append(thead);
