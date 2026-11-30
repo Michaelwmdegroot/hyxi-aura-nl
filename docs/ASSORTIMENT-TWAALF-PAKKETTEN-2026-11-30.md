@@ -44,3 +44,27 @@ No new public SKU pages or price-rich structured data until gated. After technic
 ## Current review state
 
 Implementation includes a guarded SKU registry, staged quote/home controls, server-side validation and SKU mail fields. Full price UI, true module-specific manufacturer photo assets, 12 new SEO pages and admin inspection proof are **not certified**; do not mark release GO on the basis of this branch alone. The attached master remains the private price authority.
+
+## Commercial owner decision — 30 November 2026 (follow-up)
+
+The owner explicitly approved **the twelve SKU identifiers and the twelve sale prices** as represented in `HYXI_AURA_Prijsmaster_v1.0.json`. This supersedes the earlier commercial price-figure HOLD, but **does not assert installation inclusion, guaranteed availability, manufacturing certification or completion of seven independent technical installation approvals**.
+
+- **Approved as sale-price data:** all twelve exact EUR amounts ex-VAT and incl. 21% VAT.
+- Source-of-truth for price presentation: `src/assortment-prices.mjs` in integer eurocents, one-to-one keyed by SKU. `tests/assortment-prices.test.mjs` pins all amounts without arithmetic extrapolation.
+- Staging-only price presentation (user-facing Dutch EUR, both VAT components in configurator, incl. VAT on cards/models/quote) is gated behind `VITE_AURA_TWELVE_PACKAGES=true`. Every display explicitly says **installation inclusion is unconfirmed**. A price in the staged interface is **not a binding installed-system total**.
+- Public production remains five choices until installer/supplier signs off the seven new systems and owner confirms exact customer-facing price scope. Do not imply installation is excluded either: the master does not establish excluded **or** included.
+- No discount, purchase price, installation cost, margin or Odoo catalog change was made.
+
+### Manufacturer and supplier discovery (not an installation certificate)
+
+The [official HYXI AURA family page](https://www.hyxipower.com/en/ProductsDetail/hyxi-aura) describes one inverter with six packs and up to 54 kWh (marketing rounded). A current [Dutch HYXI supplier catalog](https://bmenergy.nl/nl/merken/hyxi-power) lists the HYX-H5K-HSA2 one-phase 5 kW inverter, HYX-H10K-HTA2 three-phase 10 kW inverter, BAT-Q9 module and floorbase as distinct SKUs. Neither source independently confirms a delivered, installed and commissioned stack for **each** of the seven new configurations at Thuisbatterij Team. Suppliers’ stock labels may change and are not our inventory.
+
+The publicly indexed earlier manufacturer V1.4 sheet and some supplier descriptions still mention 76 kg / 8.77 kWh for BAT-Q9. The owner-provided **later V2.1 (26 October 2026, Preliminary)** instead provides 79 kg / 8.6 kWh usable. **Do not silently replace source-master measurements with older internet values.** Request the final current datasheet and physical assembly details during installer sign-off, especially 4–6 packs. No unsupported render photos or certified dimensions have been fabricated.
+
+### Current GO/HOLD split
+
+**GO**: commercial data accuracy of the 12 SKU codes/prices; implementing and previewing the selection/CRM payload and price labels in isolated staging.
+
+**HOLD**: announcing seven larger combinations as definitively installable, publicly enabling 12-package purchase intent, unconditional full-house back-up, inclusion/exclusion of installation costs as a fact, putting VAT-inclusive price schema on live SEO pages, and merging/publishing this branch without full green CI and explicit installation review.
+
+The independent owner decision has been recorded in [PR #70](https://github.com/Michaelwmdegroot/hyxi-aura-nl/pull/70) and tracked in [issue #69](https://github.com/Michaelwmdegroot/hyxi-aura-nl/issues/69).
