@@ -124,6 +124,10 @@ function patchGuides(s,path){
   ['de vijf aangeboden HYXI AURA-pakketten','de twaalf voorbereide HYXI AURA-configuraties'],
  ];
  for(const [a,b] of replacements)s=safeTextReplace(s,a,b);
+ if(path==='kennis/hoeveel-kwh-nodig/index.html'){
+   s=s.replace(/<div class="topic-notice"><strong>Twaalf configuraties in voorbereiding.<\/strong><p>[\s\S]*?<\/p><\/div>/,
+    '<div class="topic-notice"><strong>Twaalf BAT-Q9-configuraties in voorbereiding.</strong><p>'+threePhase+'. De vijf bestaande pakketten zijn beschikbaar onder de huidige voorwaarden. Zeven nieuwe pakketten vereisen nog technische vrijgave en een installatiecheck; BAT-Q7 is geen afzonderlijke verkoopoptie.</p></div>');
+ }
  if(path==='kennis/uitbreiden/index.html'){
    const old='De fabrikantdocumentatie hieronder beschrijft ook BAT-Q7 en maximaal zes modules als technische mogelijkheden; die zijn geen standaardverkoopopties van Thuisbatterij Team.';
    s=safeTextReplace(s,old,'De BAT-Q9-keuze wordt voorbereid voor één tot zes modules per fase. De zeven nieuwe combinaties moeten nog technisch worden vrijgegeven; BAT-Q7 is geen verkoopoptie.');
