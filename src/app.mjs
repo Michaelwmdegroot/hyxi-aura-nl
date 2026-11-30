@@ -1,5 +1,6 @@
 import './ads-consent.mjs';
 import { configuration, decimal, STAGED_PACKAGES } from './configurator-model.mjs';
+import {priceForSku,euro} from './assortment-prices.mjs';
 const previewTwelve = import.meta.env.VITE_AURA_TWELVE_PACKAGES === 'true';
 import { energyScenario } from './energy-model.mjs';
 import { mountFallbackScene } from './fallback-scene.mjs';
@@ -110,7 +111,11 @@ if ('IntersectionObserver' in window) {
 // Explicit staging-only build opt-in; default public build retains exactly five packages.
 if (previewTwelve) {
   document.documentElement.classList.add('aura-twelve-preview');
-  const container = $('#offer-capacity-ticks')?.closest('.config-controls');
+  const selectedPrice=document.createElement('p');
+  selectedPrice.id='selected-system-price';
+  selectedPrice.className='staged-price-detail';
+  selectedPrice.setAttribute('aria-live','polite');
+  $('#offer-inverter')?.after(selectedPrice);
   const overview = document.querySelector('.package-options');
   for (const p of STAGED_PACKAGES.filter(p => p.assortmentStatus === 'new_candidate')) {
     const item = document.createElement('button');
@@ -121,8 +126,10 @@ if (previewTwelve) {
     item.setAttribute('aria-pressed','false');
     const phase = document.createElement('span'); phase.textContent=p.phaseLabel;
     const capacity = document.createElement('strong'); capacity.textContent=p.advertisedKwh+' kWh';
-    const details = document.createElement('small'); details.textContent=p.inverterKw+' kW · '+p.count+'× BAT-Q9 · technische vrijgave vereist';
-    item.append(phase,capacity,details); overview?.append(item);
+    const details = document.createElement('small'); details.textContent=p.inverterKw+' kW · '+p.count+'× BAT-Q9';
+    const price=document.createElement('small');price.className='package-list-price';
+    price.textContent=euro(priceForSku(p.sku).incVatCents)+' incl. btw';
+    item.append(phase,capacity,details,price); overview?.append(item);
   }
   const heading = $('#package-overview-title');
   if (heading) heading.textContent = 'Twaalf configuraties. Vrijgave per pakket.';
@@ -132,7 +139,7 @@ if (previewTwelve) {
   if (helper) helper.textContent='1 of 3 fasen: 9, 18, 27, 36, 45 of 54 kWh. Nieuwe pakketten uitsluitend als technische preview.';
   const note=document.createElement('p');
   note.className='source-note';
-  note.textContent='Stagingpreview: extra configuraties zijn nog niet technisch of commercieel vrijgegeven. Er worden geen nieuwe pakketprijzen gepubliceerd.';
+  note.textContent='Stagingpreview. De twaalf SKU-prijzen zijn door de eigenaar goedgekeurd. De zeven nieuwe systeemopstellingen wachten nog op technische vrijgave. Installatie-inclusie en eventuele meerkosten zijn niet bevestigd; bovenstaande bedragen zijn geen bindende geïnstalleerde totaalofferte.';
   overview?.after(note);
 }
 function updateConfiguration() {
@@ -168,6 +175,11 @@ function updateConfiguration() {
     const module = document.createElement('div');
     module.className = 'stack-module';
     stack.append(module);
+  }
+  if(previewTwelve){
+    const price=priceForSku(chosen.sku);
+    const label=$('#selected-system-price');
+    label.textContent='Goedgekeurde prijsmaster: '+euro(price.incVatCents)+' incl. 21% btw · '+euro(price.exVatCents)+' excl. btw. Installatie-inclusie nog te bevestigen; geen definitieve totaalofferte.';
   }
   $('#form-configuration').textContent = chosen.phaseLabel + ' · ' + chosen.advertisedKwh + ' kWh' + (previewTwelve ? ' · ' + chosen.sku : '');
 }
