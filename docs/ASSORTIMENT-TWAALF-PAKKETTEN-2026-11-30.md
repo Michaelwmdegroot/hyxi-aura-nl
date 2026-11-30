@@ -79,3 +79,15 @@ Canonical code: `src/assortment-prices.mjs` defines `installationScope:'standard
 **Careful sales language:** "Prijs inclusief 21% btw en standaardinstallatie." Following an installation survey, any **non-standard work** may be discussed and quoted separately; do not invent a fixed surcharge or suggest that any installation is always straightforward. This statement does not imply free extra work, final delivery confirmation, or blanket suitability for a home's wiring and backup needs.
 
 **Remaining release gate is exclusively technical/operational** for the seven new configurations (stack/controller, installation safety, layout, model variants, feasibility and supplier confirmation), plus final staging/QA and authorized deployment. Commercial approval and included standard installation do **not** lift the seven-package technical HOLD. `main` remains unchanged until that gate is satisfied.
+
+## Runtime release hardening — 2026-11-30 (latest)
+
+**Fail-closed guards added to prevent accidental production exposure before technical signoff:**
+- `server/config.mjs`: in `NODE_ENV=production`, `AURA_TWELVE_PACKAGES_ENABLED` must not be truthy. Hostinger startup fails explicitly instead of silently allowing seven unverified candidates. Remove this safety gate only in an evidence-backed separately reviewed technical-release change.
+- `server/validation.mjs`: even when a process environment variable is mistakenly set to `true`, candidate intake remains disabled under production. Default historical five combinations remain allowed.
+- `vite.config.mjs`: a production frontend build refuses `VITE_AURA_TWELVE_PACKAGES=true`, avoiding a mismatch in which customers could select an unpublished SKU but the lead backend rejects it.
+- `tests/assortment-production-safety.test.mjs`: confirms all three barriers. The isolated staging CI still runs its purpose-built twelve-SKU matrix with `NODE_ENV=test` and fake recipients.
+
+**Owner approval of 12 prices including 21% VAT and standard installation does not constitute product hardware signoff.** The seven expanded SKUs remain on HOLD pending installer/importer verification in [the per-SKU technical acceptance sheet](TECHNISCHE-VRIJGAVE-ZEVEN-PAKKETTEN-2026-11-30.md). No unreviewed `main` merge or production activation permitted.
+
+Note for later release agent: do not simply flip both environment variables after obtaining approval. First review/record evidence for all seven specific combinations; update the production release guard and product-indexable copy in a separate PR, run the entire CI and staging suite, and only then publish with rollback readiness.
