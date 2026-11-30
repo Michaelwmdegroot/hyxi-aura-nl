@@ -74,3 +74,8 @@
 
 .aura-twelve-preview .package-option>small{white-space:normal;overflow-wrap:anywhere;max-width:100%}
 @media(max-width:700px){.aura-twelve-preview .package-option:last-child{grid-column:auto}}
+
+/* Commercial-approved numbers remain visible only within opted-in isolated staging builds. */
+.aura-twelve-preview .staged-price-detail{font-size:12px;line-height:1.65;margin-block:8px 12px;color:#374a40;max-width:38rem}
+.aura-twelve-preview .package-option>small.package-list-price{white-space:normal;font-weight:750;color:#344b3c;font-size:11px;line-height:1.45;margin-top:4px}
+@media(max-width:700px){.aura-twelve-preview .staged-price-detail{font-size:11px}.aura-twelve-preview .package-option>small.package-list-price{font-size:10px}}
