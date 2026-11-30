@@ -155,8 +155,8 @@ export async function renderTwelvePackagePreviewContent(){
     if(/<meta name="robots"[^>]*>/.test(s))s=s.replace(/<meta name="robots"[^>]*>/,'<meta name="robots" content="noindex,nofollow">');
     else s=s.replace('</head>','<meta name="robots" content="noindex,nofollow">\n</head>');
   }else{
-    if(/<meta name="robots"[^>]*>/.test(s))s=s.replace(/<meta name="robots"[^>]*>/,'<meta name="robots" content="index,follow,max-image-preview:large">');
-    else s=s.replace('</head>','<meta name="robots" content="index,follow,max-image-preview:large">\n</head>');
+    if(/<meta name="robots"[^>]*>/.test(s))s=s.replace(/<meta name="robots"[^>]*>/,'<meta name="robots" content="index, follow, max-image-preview:large">');
+    else s=s.replace('</head>','<meta name="robots" content="index, follow, max-image-preview:large">\n</head>');
   }
   await writeFile(url,s);
  }
