@@ -223,6 +223,22 @@ jobs:
       - name: Verify all twelve candidates in responsive preview without sending mail
         run: node tests/assortment-preview-browser.mjs
 
+      - name: Build private Ivo 14-SKU price review (never deployed)
+        run: node scripts/ivo-build-review.mjs
+
+      - name: Check exact 3-dimensional Ivo SKU/price selection on desktop and mobile
+        run: node tests/ivo-review-browser.mjs
+
+      - name: Upload private Ivo catalog review and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ivo-14-price-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ivo-assortment-review/
+          if-no-files-found: ignore
+          retention-days: 14
+          include-hidden-files: false
+
       - name: Upload twelve-package desktop/mobile visual approval evidence
         if: always()
         uses: actions/upload-artifact@v7
