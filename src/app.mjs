@@ -25,6 +25,8 @@ document.querySelectorAll('.config-quote-link, [data-quote-link]').forEach(link 
 });
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="/icons.svg#${name}"></use></svg>`;
 let chosen = configuration();
+// Shared with the request dialog: assign from the active catalog branch below.
+let updateConfiguration=()=>{};
 let mode = 'solar';
 let batteryEnabled = true;
 let scene = null;
@@ -182,7 +184,7 @@ if (previewTwelve) {
   note.textContent='De twaalf getoonde systeemprijzen zijn door Thuisbatterij Team vastgesteld. Voor zeven nieuwe opstellingen geldt een technische beoordeling vóór bevestiging van de installatie. Alle bedragen zijn inclusief 21% btw en standaardinstallatie. Afwijkend of extra installatiewerk wordt na de schouw afzonderlijk besproken; definitieve geschiktheid en beschikbaarheid worden gecontroleerd.';
   overview?.after(note);
 }
-function updateConfiguration() {
+updateConfiguration = function updateConfigurationForPublicCatalog() {
   const phase = $('input[name="offer-phase"]:checked').value;
   const slider = $('#module-count');
   slider.max = previewTwelve ? '6' : phase === 'single' ? '2' : '3';
