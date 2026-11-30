@@ -15,8 +15,7 @@ test('unreleased combinations fail closed in production regardless of client cho
     assert.equal(validateLead(candidate('three',3)).success,true);
     assert.equal(validateLead(candidate('single',3)).success,false);
     assert.equal(validateLead(candidate('three',4)).success,false);
-  }finally{if(before===undefined)delete process.env.AURA_TWELVE_PACKAGES_ENABLED;else process.env.AURA_TWELVE_PACKAGES_ENABLED=before;
-    if(previousNode===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=previousNode;}
+  }finally{if(before===undefined)delete process.env.AURA_TWELVE_PACKAGES_ENABLED;else process.env.AURA_TWELVE_PACKAGES_ENABLED=before;}
 });
 test('isolated staging accepts only 12 intended module/phase combinations',()=>{
   const before=process.env.AURA_TWELVE_PACKAGES_ENABLED;
@@ -30,5 +29,6 @@ test('isolated staging accepts only 12 intended module/phase combinations',()=>{
       assert.equal(validateLead(candidate('three',n)).success,false,'invalid module count '+n);
     assert.equal(validateLead(candidate('single',1,{moduleType:7})).success,false,'Q7 cannot be sold');
     assert.equal(validateLead(candidate('three',1,{offerPhase:'unknown'})).success,false,'invalid desired phase');
-  }finally{if(before===undefined)delete process.env.AURA_TWELVE_PACKAGES_ENABLED;else process.env.AURA_TWELVE_PACKAGES_ENABLED=before;}
+  }finally{if(before===undefined)delete process.env.AURA_TWELVE_PACKAGES_ENABLED;else process.env.AURA_TWELVE_PACKAGES_ENABLED=before;
+    if(previousNode===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=previousNode;}
 });
