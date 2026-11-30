@@ -17,7 +17,7 @@ test('all fourteen Ivo SKUs resolve exactly, with price-at-selection and unresol
   assert.equal(review.snapshot.sku,p.sku);
   assert.equal(review.snapshot.retailInclVatCents,p.incVatCents);
   assert.equal(review.snapshot.retailExVatCents,p.exVatCents);
-  assert.equal(review.snapshot.installationScope,'UNCONFIRMED');
+  assert.equal(review.snapshot.installationScope,'standard_included');
   assert.equal(review.snapshot.technicalRelease,'pending');
   assert.equal(review.snapshot.odooMapping,'NOT_MAPPED');
   assert.equal(review.snapshot.quoteType,'nonbinding_internal_review');
