@@ -48,6 +48,16 @@ const good = {
   '/robots.txt': [200, 'Sitemap: https://hyxi-aura.nl/sitemap.xml'],
   '/api/beheer/leads': [401, '{}'],
 };
+// Release #71: the passing fixture must include the actual public twelve-SKU
+// discovery surface. Requests remain read-only and use entirely synthetic HTML.
+good['/'][1] += Array.from({length:12},(_,i)=>
+  '<button class="package-option" data-phase="'+(i<6?'single':'three')+'" data-count="'+((i%6)+1)+'">'+
+  'BAT-Q9</button>').join('')+' standaardinstallatie';
+good['/modellen/'][1] += '<section id="staging-twaalf-pakketten">'+
+  'HYX-AUR-54-050-1 HYX-AUR-54-100-3 technische prijs € 15.849,79</section>';
+good['/offerte/'][1] += '<select><option value="6">54 kWh</option></select>'+
+  ' standaardinstallatie technische toetsing';
+
 const mock = (data) => async url => {
   const path = new URL(url).pathname;
   const [status,body] = data[path] ?? [404,''];
@@ -56,9 +66,9 @@ const mock = (data) => async url => {
 
 test('productieprobe leest uitsluitend publieke metadata en rapporteert alle P0-beveiligingschecks',async()=>{
   const result=await probeProduction(mock(good));
-  assert.deepEqual(Object.entries(result.checks).filter(([,ok])=>!ok).map(([key])=>key),[], 'all 27 public readiness gates need a passing fixture');
+  assert.deepEqual(Object.entries(result.checks).filter(([,ok])=>!ok).map(([key])=>key),[], 'all 44 public readiness gates need a passing fixture');
   assert.equal(result.ok,true);
-  assert.equal(Object.keys(result.checks).length,41);
+  assert.equal(Object.keys(result.checks).length,44);
   assert.doesNotMatch(JSON.stringify(result),/DO-NOT-LOG/);
 });
 
