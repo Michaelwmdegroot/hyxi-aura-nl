@@ -71,3 +71,6 @@
 .aura-twelve-preview .battery-stage{min-height:325px}
 @media(max-width:950px){.aura-twelve-preview .package-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.aura-twelve-preview .package-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.aura-twelve-preview .package-option>small{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+@media(max-width:700px){.aura-twelve-preview .package-option:last-child{grid-column:auto}}
