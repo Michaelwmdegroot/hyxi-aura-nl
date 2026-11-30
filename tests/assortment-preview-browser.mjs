@@ -33,6 +33,10 @@ try{
     const page=await browser.newPage({viewport:{width,height:900}});
     page.on('pageerror',e=>errors.push(String(e)));
     await page.goto(origin+'/',{waitUntil:'networkidle'});
+    // Screenshot proof must show the product interface rather than a fixed consent panel.
+    // A real user can refuse optional tags without any tracking or lead submission.
+    const decline=page.getByRole('button',{name:'Weigeren',exact:true});
+    if(await decline.isVisible())await decline.click();
     assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'),'noindex,nofollow','staging must not be indexable');
     assert.equal(await page.locator('.package-option').count(),12,'12 cards at '+width);
     assert.equal(await page.locator('.package-phase-heading').count(),2,'separate phase headings '+width);
@@ -68,12 +72,16 @@ try{
       throw new Error(width+' overflow: '+JSON.stringify({metrics,offenders}));
     }
     if(width===1440||width===390) {
+      await page.evaluate(()=>{document.activeElement?.blur?.();window.scrollTo({top:0,behavior:'instant'});});
       await page.screenshot({path:resolve(screenshots,'home-'+width+'.png'),fullPage:true,animations:'disabled'});
     }
     await page.goto(origin+'/modellen/',{waitUntil:'networkidle'});
     assert.equal(await page.locator('#staging-twaalf-pakketten tbody tr').count(),12,'model overview rows '+width);
     assert.match(await page.locator('#staging-twaalf-pakketten tbody tr').last().innerText(),/15.849,79/);
-    if(width===390)await page.screenshot({path:resolve(screenshots,'models-390.png'),fullPage:true,animations:'disabled'});
+    if(width===390){
+      await page.evaluate(()=>{document.activeElement?.blur?.();window.scrollTo({top:0,behavior:'instant'});});
+      await page.screenshot({path:resolve(screenshots,'models-390.png'),fullPage:true,animations:'disabled'});
+    }
     await page.goto(origin+'/offerte/',{waitUntil:'networkidle'});
     for(const phase of ['single','three']){
       await page.locator('#phase').selectOption(phase);
@@ -84,7 +92,10 @@ try{
         assert.match(await page.locator('#selectionLabel').innerText(),/standaardinstallatie inbegrepen/);
       }
     }
-    if(width===390)await page.screenshot({path:resolve(screenshots,'quote-390.png'),fullPage:true,animations:'disabled'});
+    if(width===390){
+      await page.evaluate(()=>{document.activeElement?.blur?.();window.scrollTo({top:0,behavior:'instant'});});
+      await page.screenshot({path:resolve(screenshots,'quote-390.png'),fullPage:true,animations:'disabled'});
+    }
     console.log('PASS staging 12-package selector/stack/quote '+width+'px');
     await page.close();
   }
