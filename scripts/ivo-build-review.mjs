@@ -41,14 +41,14 @@ export function ivoReviewHtml(){
  '<h1>14 configuraties.<br>De juiste prijs bij de juiste omvormer.</h1>'+
  '<p>Privé-voorbeeld op basis van Ivo’s consumentenprijslijst. Het publieke assortiment blijft op de oude master tot vrijgave. '+ 
  'Bij gelijke batterijcapaciteit kan het omvormervermogen en de prijs verschillen.</p>'+
- '<p class="warn">Alle 14: technische HOLD · standaardinstallatie in nieuwe prijs nog onbevestigd · Odoo-SKU nog niet gekoppeld · geen checkout of aanvraag</p>'+
+ '<p class="warn">Alle 14: technische HOLD · standaardinstallatie inbegrepen in alle 14 prijzen · Odoo-SKU nog niet gekoppeld · geen checkout of aanvraag</p>'+
  '<section class="card"><h2>Controleer één exacte variant</h2><div class="form">'+
  '<label class="field">1. Fase<select id="phase"><option value="">Selecteer fase</option><option value="single">1 fase</option><option value="three">3 fasen</option></select></label>'+
  '<label class="field">2. BAT-Q9-capaciteit<select id="capacity" disabled><option value="">Selecteer eerst fase</option></select></label>'+
  '<label class="field">3. Omvormer<select id="power" disabled><option value="">Selecteer eerst capaciteit</option></select></label>'+
  '</div><div class="total" id="amount" aria-live="polite">—</div>'+
  '<p id="selection" aria-live="polite">Selecteer alle drie de kenmerken voor een exacte prijs.</p>'+
- '<p class="warn">Getoond bedrag incl. 21% btw. Inclusie standaardinstallatie en technische leverbaarheid worden nog bevestigd.</p></section>'+
+ '<p class="warn">Getoond bedrag incl. 21% btw. Standaardinstallatie inbegrepen. Technische leverbaarheid moet nog worden bevestigd.</p></section>'+
  '<section class="card"><h2>Alle veertien omvormer- en batterijcombinaties</h2>'+
  '<div class="table-wrap" role="region" aria-label="Ivo SKU-prijsmatrix" tabindex="0">'+
  '<table><thead><tr><th>Fase</th><th>Opslag</th><th>Exact omvormermodel</th><th>Modules</th><th>SKU-voorstel</th><th>Consumentenprijs incl. btw</th><th>Techniek</th></tr></thead>'+
