@@ -27,6 +27,7 @@ export const leadSchema = z.object({
     moduleType: z.literal(9),
     moduleCount: z.number().int().min(1).max(6),
     offerPhase: z.enum(['single','three']).optional(),
+    adviceUnconfigured: z.literal(true).optional(),
     // These are required as one validated group only for Ivo's 14-SKU intake.
     catalogVersion: z.literal(IVO_MASTER_ID).optional(),
     selectedSku: z.string().max(48).optional(),
@@ -40,11 +41,17 @@ export const leadSchema = z.object({
       // A visitor who does not know the connection or inverter may still request
       // human advice. This path deliberately has no priced SKU or snapshot.
       // Any attempted product claim must pass the exact current catalog contract.
-      const generalAdvice=p.phase==='unknown' && p.offerPhase===undefined &&
-        p.goal==='unsure' && p.catalogVersion===undefined &&
-        p.selectedSku===undefined && p.inverterKw===undefined &&
-        p.inverterModelReference===undefined;
+      const noProductFields=p.offerPhase===undefined && p.catalogVersion===undefined &&
+        p.selectedSku===undefined && p.inverterKw===undefined && p.inverterModelReference===undefined;
+      const generalAdvice=noProductFields && (
+        (p.adviceUnconfigured===true && p.moduleCount===1) ||
+        (p.adviceUnconfigured===undefined && p.phase==='unknown' && p.goal==='unsure')
+      );
       if(generalAdvice)return;
+      if(p.adviceUnconfigured===true){
+        ctx.addIssue({code:'custom',path:['adviceUnconfigured'],message:'Een algemene adviesaanvraag mag geen pakket of omvormer claimen.'});
+        return;
+      }
       if(IVO_PUBLIC_CATALOG && p.catalogVersion!==IVO_MASTER_ID)ctx.addIssue({code:'custom',path:['catalogVersion'],message:'Vernieuw de pagina voor de actuele pakketprijzen.'});
       const checked=validateIvoSelection({
         phase:chosenPhase,count:p.moduleCount,
@@ -55,7 +62,7 @@ export const leadSchema = z.object({
         message:'Selecteer een geldige combinatie van fase, opslag en exact omvormermodel.'});
       return;
     }
-    if(p.catalogVersion!==undefined||p.selectedSku!==undefined||p.inverterKw!==undefined||p.inverterModelReference!==undefined){
+    if(p.adviceUnconfigured===true||p.catalogVersion!==undefined||p.selectedSku!==undefined||p.inverterKw!==undefined||p.inverterModelReference!==undefined){
       ctx.addIssue({code:'custom',path:['selectedSku'],message:'Deze nieuwe productconfiguratie is nog niet gepubliceerd.'});
       return;
     }
