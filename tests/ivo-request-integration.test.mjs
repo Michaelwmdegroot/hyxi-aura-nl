@@ -46,7 +46,13 @@ test('all 14 Ivo package requests resolve exact inverter-specific price & techni
  const cookie=tokenResponse.headers.get('set-cookie').split(';')[0];
  for(const p of IVO_CANDIDATES){
   const payload=userData(p);
-  assert.equal(validateLead(payload).success,true,p.sku);
+  const parsed=validateLead(payload);
+  assert.equal(parsed.success,true,p.sku);
+  assert.equal(parsed.data.profile.selectionSnapshot.sku,p.sku);
+  assert.equal(parsed.data.profile.selectionSnapshot.incVatCents,p.incVatCents);
+  assert.equal(parsed.data.profile.selectionSnapshot.masterId,IVO_MASTER_ID);
+  assert.equal(parsed.data.profile.selectionSnapshot.technicalRelease,'pending');
+  assert.equal(validateLead({...payload,profile:{...payload.profile,selectionSnapshot:{incVatCents:1}}}).success,false,'client cannot set snapshot');
   const headers={'Content-Type':'application/json',Origin:'https://hyxi-aura.nl',
     Cookie:cookie,'X-CSRF-Token':csrf,'Idempotency-Key':randomUUID()};
   const response=await fetch(base+'/api/leads',{method:'POST',headers,body:JSON.stringify(payload)});

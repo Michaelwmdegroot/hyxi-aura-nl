@@ -9,11 +9,11 @@ const technicalReviewLines = p => pendingTechnicalReview(p) ? [
   'TECHNISCHE HOLD: nieuwe BAT-Q9-configuratie; installateur/importeur moet uitvoering eerst bevestigen.',
   'Niet als definitief leverbaar of installatiegeschikt offreren voordat technische controle is afgerond.',
 ] : [];
-const selectedPrice = p => {const pack=selectedPackage(p);return pack?(p.selectedSku?pack:priceForSku(pack.sku)):null;};
+const selectedPrice = p => {const pack=selectedPackage(p);return p.selectionSnapshot?.sku===p.selectedSku && p.selectionSnapshot ? p.selectionSnapshot : pack?(p.selectedSku?pack:priceForSku(pack.sku)):null;};
 const priceLines = p => {const price=selectedPrice(p);return price?[
   `Goedgekeurde pakketprijs incl. 21% btw en standaardinstallatie: ${euro(price.incVatCents)}`,
   `Pakketprijs excl. btw: ${euro(price.exVatCents)}`,
-  ...(p.selectedSku?[`Prijsbron/SKU-versie: ${IVO_MASTER_ID}`,`Exact omvormermodel: ${price.inverterModelReference}`]:[]),
+  ...(p.selectedSku?[`Prijsbron/SKU-versie: ${price.masterId||IVO_MASTER_ID}`,`Exact omvormermodel: ${price.inverterModelReference}`]:[]),
   'Afwijkende werkzaamheden: uitsluitend na installatiecheck en afzonderlijk overleg.',
 ]:['Pakketprijs: niet vastgesteld (aansluiting/uitvoering onbekend).'];};
 
