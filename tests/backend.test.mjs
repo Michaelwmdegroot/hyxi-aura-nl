@@ -8,10 +8,13 @@ import { randomUUID } from 'node:crypto';
 import http from 'node:http';
 import { createApp } from '../server/app.mjs';
 import { loadConfig } from '../server/config.mjs';
+import { IVO_PUBLIC_CATALOG } from '../src/catalog-release.mjs';
+import { IVO_MASTER_ID } from '../src/ivo-assortment-review.mjs';
 
 const sample = () => ({
   fullName: 'Test Bewoner', email: 'bewoner@example.test', phone: '0612345678', city: 'Leiden', postcode: '1234 AB', consent: true,
-  profile: { solar: 'yes', annualUsage: 4200, goal: 'solar', phase: 'three', moduleType: 9, moduleCount: 2 },
+  profile: { solar: 'yes', annualUsage: 4200, goal: 'solar', phase: 'three', moduleType: 9, moduleCount: 2,
+    ...(IVO_PUBLIC_CATALOG?{offerPhase:'three',catalogVersion:IVO_MASTER_ID,selectedSku:'HYX-AUR-18-100-3',inverterKw:10,inverterModelReference:'HYX-H10K-HTA2'}:{}) },
   attribution: { utm_source: 'test', utm_medium: 'qa', utm_campaign: 'aura' }, website: '',
 });
 const settings = extra => loadConfig({
