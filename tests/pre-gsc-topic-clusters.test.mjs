@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { PUBLIC_CANONICAL_PATHS } from '../server/app.mjs';
+import { IVO_PUBLIC_CATALOG } from '../src/catalog-release.mjs';
 
 const origin = 'https://hyxi-aura.nl';
 const root = resolve(import.meta.dirname, '..');
@@ -115,7 +116,7 @@ test('model overview keeps kW and kWh separate and does not fabricate exact vari
 test('pricing and existing-PV guides describe evidence boundaries and support useful quote preparation',async()=>{
   const price=await readRoute('/kennis/prijs-en-installatie/');
   const solar=await readRoute('/kennis/bestaande-zonnepanelen/');
-  assert.match(price,/geen onbevestigde vanafprijs/i);
+  assert.match(price,IVO_PUBLIC_CATALOG?/14 gepubliceerde pakketprijzen inclusief standaardinstallatie/i:/geen onbevestigde vanafprijs/i);
   assert.match(price,/inclusief installatie/i);
   assert.match(price,/meterkast/i);
   assert.match(price,/offerte/i);
