@@ -33,7 +33,7 @@ test('all 14 Ivo package requests resolve exact inverter-specific price & techni
  const distDir=join(dir,'dist');await mkdir(distDir);
  await writeFile(join(distDir,'index.html'),'<!doctype html>');
  const config=loadConfig({NODE_ENV:'test',SITE_URL:'https://hyxi-aura.nl',LEAD_ENABLED:'true',
-  LEAD_RATE_LIMIT:'100',SMTP_DAILY_LIMIT:'120',SMTP_HOST:'smtp.example.test',
+  LEAD_RATE_LIMIT:'60',SMTP_DAILY_LIMIT:'120',SMTP_HOST:'smtp.example.test',
   SMTP_USER:'sender@example.test',SMTP_PASS:'never-a-real-password',
   SMTP_FROM:'sender@example.test',LEAD_TO:'odoo@example.test',SALES_NOTIFICATION_TO:'sales@example.test',
   CSRF_SECRET:'local-fixture-ivo-14-secret-for-ci-only',TRUST_PROXY:'false'});

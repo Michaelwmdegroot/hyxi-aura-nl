@@ -5,6 +5,7 @@
  */
 import {readFile,writeFile} from 'node:fs/promises';
 import {IVO_CANDIDATES} from '../src/ivo-assortment-review.mjs';
+import {ivoFaqs} from '../src/ivo-faqs.mjs';
 import {euro} from '../src/assortment-prices.mjs';
 
 const paths=['index.html','modellen/index.html','offerte/index.html',
@@ -34,11 +35,7 @@ export async function renderIvoStageHtml({publicMode=false}={}){
   html=html.replaceAll('9–27 kWh','9–54 kWh');
   // A single catalog-based message replaces the obsolete 5/12-pack claims.
   // Never publish stale marketing claims from legacy HTML/JSON-LD.
-  const faq=[
-    {question:'Welke HYXI AURA-pakketten biedt Thuisbatterij Team aan?',answer:'Veertien geprijsde BAT-Q9-/omvormerconfiguraties: twee voor 1 fase met 5 kW en twaalf voor 3 fasen met 5 tot 30 kW. De capaciteit loopt per beschikbare combinatie van 9 tot circa 54 kWh. Alle nieuwe installatievarianten vereisen technische bevestiging.'},
-    {question:'Zijn de HYXI AURA-prijzen inclusief installatie?',answer:'Ja. De veertien door Ivo aangeleverde consumentenprijzen zijn inclusief 21% btw en standaardinstallatie. Afwijkend meerwerk wordt na de installatiecheck afzonderlijk besproken. Prijzen zijn geen automatisch bindende offerte.'},
-    {question:'Kan ik elke omvormer met zes BAT-Q9-modules combineren?',answer:'Nee, dat is niet bevestigd. Alleen de veertien geselecteerde combinatiekandidaten hebben een prijs; technische compatibiliteit, voorraad en de back-upgroepen moeten per exacte modelcode worden getoetst.'}
-  ];
+  const faq=ivoFaqs;
   if(path==='index.html'){
     const markup=faq.map(item=>'<details><summary>'+item.question+'</summary><p>'+item.answer+'</p></details>').join('\n');
     html=html.replace(/<!-- FAQ_START -->[\s\S]*?<!-- FAQ_END -->/,'<!-- FAQ_START -->\n'+markup+'\n<!-- FAQ_END -->');
@@ -130,5 +127,5 @@ export async function renderIvoStageHtml({publicMode=false}={}){
   }
   await writeFile(file,html);
  }
- console.log('Isolated Ivo 14-SKU noindex staging HTML prepared. Public 12-SKU build unchanged.');
+ console.log(publicMode?'Conditional public 14-SKU HTML prepared.':'Isolated Ivo 14-SKU noindex staging HTML prepared.');
 }
