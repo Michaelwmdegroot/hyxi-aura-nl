@@ -38,12 +38,12 @@ try{
         'mobile step order must remain title → phase → battery preview → capacity → inverter: '+JSON.stringify(sequence));
     }
   }
-  assert.equal(await page.locator('#selected-system-price').innerText(),'Kies het omvormermodel om de juiste, door Ivo opgegeven prijs te zien.');
+  assert.equal(await page.locator('#selected-system-price').innerText(),'Kies het exacte omvormermodel om de bijbehorende pakketprijs te bekijken.');
   await page.locator('input[name=offer-phase][value=three]').check();
   await page.locator('#module-count').evaluate(el=>{el.value='6';el.dispatchEvent(new Event('input',{bubbles:true}));});
   assert.equal(await page.locator('#module-count').getAttribute('max'),'6');
   assert.equal(await page.locator('#ivo-inverter-select option').count(),3,'blank, 20 kW and 30 kW');
-  assert.equal(await page.locator('#selected-system-price').innerText(),'Kies het omvormermodel om de juiste, door Ivo opgegeven prijs te zien.');
+  assert.equal(await page.locator('#selected-system-price').innerText(),'Kies het exacte omvormermodel om de bijbehorende pakketprijs te bekijken.');
   await page.locator('#ivo-inverter-select').selectOption('HYX-AUR-54-200-3');
   assert.match(await page.locator('#selected-system-price').innerText(),/18.995,00/);
   assert.match(await page.locator('#form-configuration').innerText(),/HYX-AUR-54-200-3/);
