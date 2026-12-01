@@ -359,11 +359,11 @@ function openRequest(event) {
   event.preventDefault();
   opener = event.currentTarget;
   if (dialog.open) return;
-  if(IVO_PUBLIC_CATALOG&&!chosen){$('#samenstellen')?.scrollIntoView();$('#ivo-inverter-select')?.focus();return;}
   fitRequestDialog();
   dialog.showModal();
   updateConfiguration();
-  const matchingPhase = form.querySelector('input[name="phase"][value="' + chosen.phase + '"]');
+  if(IVO_PUBLIC_CATALOG&&!chosen)$('#form-configuration').textContent='Persoonlijk advies zonder pakketkeuze. We bepalen samen de juiste capaciteit en omvormer.';
+  const matchingPhase = form.querySelector('input[name="phase"][value="' + (chosen?.phase || 'unknown') + '"]');
   if (matchingPhase) matchingPhase.checked = true;
   if (!completed) {
     setStep(formStep);
@@ -401,8 +401,10 @@ function payload() {
     city: String(data.get('city') || '').trim(),
     consent: data.get('consent') === 'on', website: String(data.get('website') || ''),
     profile: { solar: data.get('solar'), annualUsage: data.get('annualUsage') ? Number(data.get('annualUsage')) : null,
-      goal: data.get('goal'), phase: data.get('phase'), moduleType: 9, moduleCount: chosen.count, offerPhase: chosen.phase,
-      ...(IVO_PUBLIC_CATALOG?{catalogVersion:IVO_MASTER_ID,selectedSku:chosen.sku,inverterKw:chosen.inverterKw,inverterModelReference:chosen.inverterModelReference}:{}) }, attribution,
+      goal: data.get('goal'), phase: data.get('phase'), moduleType: 9, moduleCount: chosen?.count || 1,
+      ...(chosen ? { offerPhase: chosen.phase,
+        ...(IVO_PUBLIC_CATALOG?{catalogVersion:IVO_MASTER_ID,selectedSku:chosen.sku,inverterKw:chosen.inverterKw,inverterModelReference:chosen.inverterModelReference}:{})
+      } : IVO_PUBLIC_CATALOG ? { adviceUnconfigured: true } : {}) }, attribution,
   };
 }
 
@@ -434,7 +436,6 @@ form.addEventListener('submit', async event => {
   if (formStep < 2) { $('#form-next').click(); return; }
   clearError();
   if (!validateContact()) return;
-  if(IVO_PUBLIC_CATALOG&&!chosen){showError('Kies eerst een exacte configuratie.');return;}
   const body = JSON.stringify(payload());
   if (body !== lastBody || !idempotencyKey) {
     lastBody = body; idempotencyKey = crypto.randomUUID(); conversionRef = createConversionReference(window);
