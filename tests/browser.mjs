@@ -611,7 +611,7 @@ try {
   quotePage.on('pageerror',error=>report.browserErrors.push({viewport:'quote',message:error.message}));
   await quotePage.goto(live.origin+'/offerte/?moduleType=7&moduleCount=6');
   await expect(quotePage.locator('#moduleType')).toHaveValue('9');
-  await expect(quotePage.locator('#moduleCount')).toHaveValue('1');
+  await expect(quotePage.locator('#moduleCount')).toHaveValue(IVO_PUBLIC_CATALOG?'':'1');
   await quotePage.goto(live.origin+'/offerte/?phase=three&moduleType=9&moduleCount=3');
   await quotePage.route('https://www.googletagmanager.com/**', route => route.abort());
   await acceptAdsConsent(quotePage);
