@@ -12,6 +12,43 @@ const paths=['index.html','modellen/index.html','offerte/index.html',
  'kennis/hoeveel-kwh-nodig/index.html','kennis/uitbreiden/index.html',
  'kennis/garantie/index.html','kennis/1-fase-of-3-fasen/index.html'];
 const scope='Veertien geprijsde BAT-Q9-/omvormercombinaties, 9 tot circa 54 kWh. Alle consumentenprijzen inclusief 21% btw en standaardinstallatie. Technische uitvoering, beschikbaarheid en Odoo-SKU-koppeling staan op HOLD.';
+
+const publicCopy = (input) => input
+ .replaceAll('vijf aangeboden BAT-Q9-pakketten van 9, 18 en 27 kWh','14 aangeboden BAT-Q9-configuraties van circa 9 tot 54 kWh')
+ .replaceAll('onze vijf BAT-Q9-pakketten','onze 14 BAT-Q9-configuraties')
+ .replaceAll('onze vijf aangeboden BAT-Q9-pakketten','onze 14 aangeboden BAT-Q9-configuraties')
+ .replaceAll('vijf BAT-Q9-pakketten','14 BAT-Q9-configuraties')
+ .replaceAll('vijf aangeboden pakketten','14 aangeboden configuraties')
+ .replaceAll('Vijf pakketten in ons aanbod.','14 configuraties in ons aanbod.')
+ .replaceAll('Ons aanbod is beperkt tot vijf BAT-Q9-pakketten.','Ons aanbod bestaat uit 14 geprijsde BAT-Q9-configuraties.')
+ .replaceAll('de vijf aangeboden HYXI AURA-pakketten met BAT-Q9 en 5 kW/10 kW omvormer','de 14 aangeboden HYXI AURA-configuraties met BAT-Q9 en exact geselecteerde HSA2-/HTA2-omvormers')
+ .replaceAll('Onze vijf pakketten','Onze 14 configuraties')
+ .replaceAll('Vijf pakketten','14 configuraties')
+ .replaceAll('Twaalf BAT-Q9-configuraties','14 BAT-Q9-configuraties')
+ .replaceAll('twaalf BAT-Q9-configuraties','14 BAT-Q9-configuraties')
+ .replaceAll('Twaalf HYXI AURA-configuraties','14 HYXI AURA-configuraties')
+ .replaceAll('twaalf prijsgoedgekeurde configuraties','14 geprijsde configuraties')
+ .replaceAll('1–6 modules in twaalf configuraties, waarvan zeven na technische toetsing','1–6 modules in 14 geprijsde configuraties; technische controle vooraf')
+ .replaceAll('1 fase met 5 kW of 3 fasen met 10 kW; beide met 9, 18, 27, 36, 45 of 54 kWh','1 fase met 5 kW en 9/18 kWh, of 3 fasen met 5–30 kW en 9–54 kWh')
+ .replaceAll('1 fase met 5 kW of 3 fasen met 10 kW, beide met 9, 18, 27, 36, 45 of 54 kWh','1 fase met 5 kW en 9/18 kWh, of 3 fasen met 5–30 kW en 9–54 kWh')
+ .replaceAll('9, 18, 27, 36, 45 of 54 kWh bij 1 fase met een 5 kW omvormer of 3 fasen met een 10 kW omvormer','9/18 kWh bij 1 fase met 5 kW, of 9–54 kWh bij 3 fasen met exact geselecteerde 5–30 kW-omvormer')
+ .replaceAll('1 fase met 5 kW omvormer: 9 of 18 kWh. 3 fasen met 10 kW omvormer: 9, 18 of 27 kWh.','1 fase met 5 kW omvormer: 9 of 18 kWh. 3 fasen met een exact geselecteerde 5–30 kW omvormer: 9 tot 54 kWh.')
+ .replaceAll('Ons assortiment heeft 1, 2 of 3 BAT-Q9-modules, afhankelijk van de gekozen 1- of 3-fasenuitvoering.','Ons assortiment biedt 1–2 BAT-Q9-modules bij 1 fase en 1–6 modules bij 3 fasen.')
+ .replaceAll('Staan de afgesproken 5 kW of 10 kW omvormer en het BAT-Q9-moduleaantal op de offerte?','Staan het exacte omvormermodel en het BAT-Q9-moduleaantal op de offerte?')
+ .replaceAll('Twaalf BAT-Q9-configuraties: 1 fase 5 kW of 3 fasen 10 kW','14 BAT-Q9-configuraties: 1 fase 5 kW of 3 fasen 5–30 kW')
+ .replaceAll('Voor zeven nieuwe opstellingen is een technische controle verplicht voordat de installatie wordt bevestigd.','De technische geschiktheid van iedere gekozen opstelling wordt voor installatie gecontroleerd.')
+ .replaceAll('Zeven nieuwe combinaties vereisen technische controle vooraf;','Technische geschiktheid en beschikbaarheid worden vooraf gecontroleerd;')
+ .replaceAll('zeven nieuwe combinaties vereisen technische controle vooraf;','technische geschiktheid en beschikbaarheid worden vooraf gecontroleerd;')
+ .replaceAll('Voor zeven nieuwe opstellingen','Voor iedere gekozen opstelling')
+ .replaceAll('we publiceren geen onbevestigde webprijs','de exacte pakketprijs staat op de modellenpagina')
+ .replaceAll('We publiceren geen onbevestigde vanafprijs.','De 14 pakketprijzen zijn gepubliceerd en omvatten 21% btw en standaardinstallatie.')
+ .replaceAll('geen onbevestigde vanafprijs','14 gepubliceerde pakketprijzen inclusief standaardinstallatie')
+ .replaceAll('Geen fictieve verkoopprijs:','Gepubliceerde pakketprijzen:')
+ .replaceAll('Geen automatische dimensionering of financieel advies.','Geen automatische technische dimensionering of besparingsgarantie.')
+ .replaceAll('De actuele totaalprijs inclusief toepasselijke btw en werkzaamheden volgt uit een schriftelijk aanbod van Thuisbatterij Team.','De actuele pakketprijzen inclusief 21% btw en standaardinstallatie staan op de modellenpagina. Eventueel afwijkend installatiewerk volgt uit een schouw.')
+ .replaceAll('Een consumentenverkoopprijs inclusief toepasselijke btw en montage moet schriftelijk worden bevestigd; daarom tonen we geen onbevestigde webprijs.','De gepubliceerde pakketprijs omvat 21% btw en standaardinstallatie; eventuele afwijkende werkzaamheden bespreken we na een schouw.')
+ .replaceAll('Een online vanafbedrag zegt zonder exacte pakketinhoud weinig over een aangesloten systeem.','Kies daarom de exacte combinatie van fase, BAT-Q9-modules en omvormermodel voordat je prijzen vergelijkt.');
+
 export async function renderIvoStageHtml({publicMode=false}={}){
  if(!publicMode&&(process.env.NODE_ENV!=='test'||process.env.VITE_AURA_IVO_FOURTEEN!=='true'))
   throw new Error('Ivo staging HTML may run only in isolated Node test mode');
@@ -125,7 +162,15 @@ export async function renderIvoStageHtml({publicMode=false}={}){
       html=html.replace(/<p class="field-hint">[\s\S]*?<\/p>/,'<p class="field-hint">Kies 1 fase (9 of 18 kWh) of 3 fasen (9–54 kWh) en het exacte omvormermodel. Weet je je aansluiting niet? Neem contact op voor advies. Technische geschiktheid en leverbaarheid worden vooraf gecontroleerd.</p>');
     }
   }
-  await writeFile(file,html);
+  await writeFile(file,publicMode?publicCopy(html):html);
+ }
+ if(publicMode){
+  for(const path of ["kennis/prijs-en-installatie/index.html","vergelijken/index.html","vergelijken/hyxi-aura-vs-sigenergy/index.html","vergelijken/hyxi-aura-vs-alphaess/index.html","vergelijken/hyxi-aura-vs-tesla-powerwall/index.html","vergelijken/hyxi-aura-vs-enphase/index.html","vergelijken/hyxi-aura-vs-huawei/index.html","vergelijken/hyxi-aura-vs-byd/index.html","vergelijken/hyxi-aura-vs-solaredge/index.html","vergelijken/hyxi-aura-vs-ecoflow/index.html","vergelijken/hyxi-aura-vs-sessy/index.html","hyxi-power/index.html","kennis/noodstroom/index.html","kennis/installatiecheck/index.html","kennis/bestaande-zonnepanelen/index.html","kennis/salderingsregeling-2027/index.html","kennis/btw-subsidie/index.html","kennis/dynamisch-energiecontract/index.html","kennis/buiten-plaatsen/index.html","kennis/app-monitoring/index.html"]){
+    const file=new URL('../'+path,import.meta.url);
+    const source=await readFile(file,'utf8');
+    const updated=publicCopy(source);
+    if(updated!==source)await writeFile(file,updated);
+  }
  }
  console.log(publicMode?'Conditional public 14-SKU HTML prepared.':'Isolated Ivo 14-SKU noindex staging HTML prepared.');
 }
