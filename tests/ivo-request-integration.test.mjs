@@ -10,6 +10,7 @@ import {loadConfig} from '../server/config.mjs';
 import {IVO_CANDIDATES,IVO_MASTER_ID} from '../src/ivo-assortment-review.mjs';
 import {validateLead} from '../server/validation.mjs';
 import {euro} from '../src/assortment-prices.mjs';
+import { IVO_PUBLIC_CATALOG } from '../src/catalog-release.mjs';
 
 const userData=(p,intent='quote')=>({
  ...(intent==='quote'?{intent:'quote'}:{}),fullName:'Fictieve klant QA '+p.sku.slice(8)+' '+intent,email:'qa@example.test',
@@ -85,7 +86,12 @@ test('old 12-SKU intake cannot be misrouted into Ivo catalog without explicit is
  delete process.env.AURA_IVO_FOURTEEN_ENABLED;
  try{
   const result=validateLead(userData(IVO_CANDIDATES[2]));
-  assert.equal(result.success,false,'new product fields are gated, not silently priced as old 3-phase 10kW');
+  assert.equal(result.success,IVO_PUBLIC_CATALOG,'Current release accepts an exact and versioned product; isolated legacy must reject it');
+  if(IVO_PUBLIC_CATALOG){
+    const stale=userData(IVO_CANDIDATES[2]);
+    delete stale.profile.selectedSku;
+    assert.equal(validateLead(stale).success,false,'Missing exact current SKU must not silently default');
+  }
  }finally{
   if(old===undefined)delete process.env.AURA_IVO_FOURTEEN_ENABLED;
   else process.env.AURA_IVO_FOURTEEN_ENABLED=old;
