@@ -22,6 +22,7 @@ const publicCopy = (input) => input
  .replaceAll('Vijf pakketten in ons aanbod.','14 configuraties in ons aanbod.')
  .replaceAll('Ons aanbod is beperkt tot vijf BAT-Q9-pakketten.','Ons aanbod bestaat uit 14 geprijsde BAT-Q9-configuraties.')
  .replaceAll('de vijf aangeboden HYXI AURA-pakketten met BAT-Q9 en 5 kW/10 kW omvormer','de 14 aangeboden HYXI AURA-configuraties met BAT-Q9 en exact geselecteerde HSA2-/HTA2-omvormers')
+ .replaceAll('Alle vijf met BAT-Q9','Alle 14 configuraties met BAT-Q9')
  .replaceAll('Onze vijf pakketten','Onze 14 configuraties')
  .replaceAll('Vijf pakketten','14 configuraties')
  .replaceAll('Twaalf BAT-Q9-configuraties','14 BAT-Q9-configuraties')
