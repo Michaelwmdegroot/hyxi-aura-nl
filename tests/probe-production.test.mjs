@@ -52,6 +52,9 @@ const good = {
 };
 // Release #71: the passing fixture must include the actual public twelve-SKU
 // discovery surface. Requests remain read-only and use entirely synthetic HTML.
+good['/kennis/prijs-en-installatie/'][1] += ' 14 BAT-Q9-configuraties 14 gepubliceerde pakketprijzen inclusief standaardinstallatie';
+good['/kennis/hoeveel-kwh-nodig/'][1] += ' 14 aangeboden BAT-Q9-configuraties';
+good['/vergelijken/'][1] += ' 14 HYXI AURA-configuraties';
 good['/'][1] += IVO_CANDIDATES.map(p =>
   '<button class="package-option" data-phase="'+p.phase+'" data-count="'+p.count+
   '" data-sku="'+p.sku+'">'+p.inverterModelReference+' '+euro(p.incVatCents)+
@@ -71,9 +74,9 @@ const mock = (data) => async url => {
 
 test('productieprobe leest uitsluitend publieke metadata en rapporteert alle P0-beveiligingschecks',async()=>{
   const result=await probeProduction(mock(good));
-  assert.deepEqual(Object.entries(result.checks).filter(([,ok])=>!ok).map(([key])=>key),[], 'all 44 public readiness gates need a passing fixture');
+  assert.deepEqual(Object.entries(result.checks).filter(([,ok])=>!ok).map(([key])=>key),[], 'all 45 public readiness gates need a passing fixture');
   assert.equal(result.ok,true);
-  assert.equal(Object.keys(result.checks).length,44);
+  assert.equal(Object.keys(result.checks).length,45);
   assert.doesNotMatch(JSON.stringify(result),/DO-NOT-LOG/);
 });
 
