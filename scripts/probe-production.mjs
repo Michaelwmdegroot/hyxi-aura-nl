@@ -1,5 +1,7 @@
 // Public, read-only probe. Never submit a lead, sign in, log cookies or handle PII.
 import { fileURLToPath } from 'node:url';
+import { IVO_CANDIDATES, IVO_RETIRED_SKUS } from '../src/ivo-assortment-review.mjs';
+import { euro } from '../src/assortment-prices.mjs';
 
 const BASE = 'https://hyxi-aura.nl';
 const KNOWLEDGE = [
@@ -74,7 +76,7 @@ export async function probeProduction(fetcher = fetch) {
         observed[path].content.includes('src="/vendor/gsap.min.js"') &&
         observed[path].content.includes('href="/favicon.png"') &&
         observed[path].content.includes('id="ervaringen"') &&
-        (observed[path].content.match(/class="package-option"/g)||[]).length === 12);
+        (observed[path].content.match(/class="package-option"/g)||[]).length === 14);
       const assetReady = brandAsset && observed[path].status === 200 &&
         (path.endsWith('.png') ? observed[path].content.length > 64 :
           path.endsWith('.svg') ? observed[path].content.includes('<svg') &&
@@ -83,29 +85,32 @@ export async function probeProduction(fetcher = fetch) {
       if ((!guide && !brandAsset && !retiredGuide) || retiredReady || assetReady || (guide && observed[path].status === 200 &&
         observed[path].content.includes(`<link rel="canonical" href="${BASE}${path}">`) &&
         observed[path].content.includes(guide.title) && rootV6 &&
-        (path !== '/modellen/' || observed[path].content.includes('HYX-AUR-54-100-3')) &&
+        (path !== '/modellen/' || observed[path].content.includes('HYX-AUR-54-300-3')) &&
         (path !== '/offerte/' || observed[path].content.includes('<option value="6">')))) break;
       if (attempt + 1 < attempts) await new Promise(resolve => setTimeout(resolve, 10000));
     }
   }
   const checks = {
-    // Release #71: these three public HTML checks confirm that Hostinger has
-    // actually served the new 12-SKU content (not merely the old healthy site).
-    twelvePackageHomeLive: observed['/'].status === 200 &&
-      (observed['/'].content.match(/class="package-option"/g)||[]).length === 12 &&
-      observed['/'].content.includes('data-phase="single" data-count="6"') &&
-      observed['/'].content.includes('data-phase="three" data-count="6"') &&
-      observed['/'].content.includes('standaardinstallatie'),
-    twelvePackageModelPricesLive: observed['/modellen/'].status === 200 &&
-      observed['/modellen/'].content.includes('id="staging-twaalf-pakketten"') &&
-      observed['/modellen/'].content.includes('HYX-AUR-54-050-1') &&
-      observed['/modellen/'].content.includes('HYX-AUR-54-100-3') &&
-      observed['/modellen/'].content.includes('technische') &&
-      observed['/modellen/'].content.includes('15.849,79'),
-    sixModuleQuoteChoiceLive: observed['/offerte/'].status === 200 &&
+    // Route B is read-only verified against the exact currently approved 14-SKU master.
+    fourteenPackageHomeLive: observed['/'].status === 200 &&
+      (observed['/'].content.match(/class="package-option"/g)||[]).length === 14 &&
+      IVO_CANDIDATES.every(p => observed['/'].content.includes('data-sku="'+p.sku+'"') &&
+        observed['/'].content.includes(euro(p.incVatCents))) &&
+      !IVO_RETIRED_SKUS.some(sku => observed['/'].content.includes('data-sku="'+sku+'"')) &&
+      observed['/'].content.includes('standaardinstallatie') &&
+      observed['/'].content.includes('Technische controle vereist'),
+    fourteenPackageModelPricesLive: observed['/modellen/'].status === 200 &&
+      IVO_CANDIDATES.every(p => observed['/modellen/'].content.includes('data-sku="'+p.sku+'"') &&
+        observed['/modellen/'].content.includes(p.inverterModelReference) &&
+        observed['/modellen/'].content.includes(euro(p.incVatCents))) &&
+      !IVO_RETIRED_SKUS.some(sku => observed['/modellen/'].content.includes('data-sku="'+sku+'"')) &&
+      observed['/modellen/'].content.includes('standaardinstallatie') &&
+      observed['/modellen/'].content.includes('Technische controle vereist'),
+    fourteenPackageQuoteChoiceLive: observed['/offerte/'].status === 200 &&
+      observed['/offerte/'].content.includes('id="quoteForm"') &&
       observed['/offerte/'].content.includes('<option value="6">') &&
       observed['/offerte/'].content.includes('standaardinstallatie') &&
-      observed['/offerte/'].content.includes('technische'),
+      observed['/offerte/'].content.includes('Technische geschiktheid'),
     // Dedicated read-only release gate for the editorial clean-up and
     // authentic TBT-first footer/backup presentation.
     editorialBrandAndBackupDeployed: observed['/'].status === 200 &&
