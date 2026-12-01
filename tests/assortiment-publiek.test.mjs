@@ -59,7 +59,7 @@ test('all generated public descriptions stay within the twelve-SKU scope without
      paths[i]+' must not claim the old five-SKU catalog');
  }
  const sizing=pages[3];
- assert.match(sizing,IVO_PUBLIC_CATALOG?/14 BAT-Q9-configuraties/:/Twaalf BAT-Q9-configuraties/);
+ assert.match(sizing,IVO_PUBLIC_CATALOG?/14 (?:aangeboden )?BAT-Q9-configuraties/:/Twaalf BAT-Q9-configuraties/);
  assert.match(sizing,IVO_PUBLIC_CATALOG?/9 tot 54 kWh/:/9, 18, 27, 36, 45 en 54 kWh/);
  assert.doesNotMatch(sizing,/1 fase met 5 kW omvormer: 9 of 18 kWh\. 3 fasen met 10 kW omvormer: 9, 18 of 27 kWh\./);
  assert.match(pages[0],/technische (?:controle|beoordeling|vrijgave)/i);
