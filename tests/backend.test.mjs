@@ -87,7 +87,7 @@ test('configured sales notification sends once for advice and quote without dupl
   assert.equal(f.calls[1].to, 'sales@example.test');
   assert.equal(f.calls[1].subject, 'Nieuwe HYXI AURA lead | Test Bewoner | Leiden');
   assert.match(f.calls[1].text, /Telefoonnummer: 0612345678/);
-  assert.match(f.calls[1].text, /Gekozen HYXI AURA-pakket: 18 kWh · 3 fasen · 10 kW omvormer · 2 × BAT-Q9/);
+  assert.match(f.calls[1].text, IVO_PUBLIC_CATALOG?/Gekozen HYXI AURA-pakket: 18 kWh · 3 fasen · HYX-H10K-HTA2 · 10 kW · 2 × BAT-Q9/:/Gekozen HYXI AURA-pakket: 18 kWh · 3 fasen · 10 kW omvormer · 2 × BAT-Q9/);
   assert.match(f.calls[1].text, /Volg de aanvraag op via de bestaande Odoo-leadroute/);
   const quote = await f.post({ ...sample(), intent: 'quote', city: 'Haarlem' });
   assert.equal(quote.status, 201);
