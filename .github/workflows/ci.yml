@@ -290,3 +290,25 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
           include-hidden-files: false
+
+  ivo-conditional-candidate:
+    name: Conditional public catalog build and 28 isolated requests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Enable release switch in disposable CI checkout only
+        run: sed -i 's/IVO_PUBLIC_CATALOG = false/IVO_PUBLIC_CATALOG = true/' src/catalog-release.mjs
+      - name: Build conditional indexable public catalog
+        run: npm run build
+      - name: Check public static pages
+        run: npm run check
+      - name: Verify 14 advice and 14 quote requests with fake SMTP
+        run: node --test tests/ivo-conditional-release.test.mjs

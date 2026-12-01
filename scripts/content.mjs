@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { IVO_PUBLIC_CATALOG } from '../src/catalog-release.mjs';
 import { faqs } from '../src/product-data.mjs';
 // Public FAQs come from the single verified product-data source.
 const renderFaqs = faqs;
@@ -18,9 +19,9 @@ html = html.replace(/<!-- STRUCTURED_DATA_START -->[\s\S]*?<!-- STRUCTURED_DATA_
 await writeFile(new URL('../index.html', import.meta.url), html);
 console.log('Rendered twelve-configuration FAQ and matching structured data into static HTML.');
 
-if(process.env.VITE_AURA_IVO_FOURTEEN === 'true'){
+if(IVO_PUBLIC_CATALOG || process.env.VITE_AURA_IVO_FOURTEEN === 'true'){
   const {renderIvoStageHtml}=await import('./ivo-stage-html.mjs');
-  await renderIvoStageHtml();
+  await renderIvoStageHtml({publicMode:IVO_PUBLIC_CATALOG});
 }else{
   const {renderTwelvePackagePreviewContent}=await import('./staging-assortment-content.mjs');
   await renderTwelvePackagePreviewContent();

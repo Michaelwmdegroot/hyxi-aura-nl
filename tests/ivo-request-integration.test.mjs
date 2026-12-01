@@ -11,13 +11,13 @@ import {IVO_CANDIDATES,IVO_MASTER_ID} from '../src/ivo-assortment-review.mjs';
 import {validateLead} from '../server/validation.mjs';
 import {euro} from '../src/assortment-prices.mjs';
 
-const userData=p=>({
- intent:'quote',fullName:'Fictieve klant QA '+p.sku.slice(8),email:'qa@example.test',
+const userData=(p,intent='quote')=>({
+ ...(intent==='quote'?{intent:'quote'}:{}),fullName:'Fictieve klant QA '+p.sku.slice(8)+' '+intent,email:'qa@example.test',
  phone:'0612345678',postcode:'1234AB',city:'Teststad',
  consent:true,website:'',
  profile:{solar:'planned',annualUsage:4000,goal:'backup',phase:p.phase,
   offerPhase:p.phase,moduleType:9,moduleCount:p.count,
-  selectedSku:p.sku,inverterKw:p.inverterKw,inverterModelReference:p.inverterModelReference},
+  catalogVersion:IVO_MASTER_ID,selectedSku:p.sku,inverterKw:p.inverterKw,inverterModelReference:p.inverterModelReference},
 });
 test('all 14 Ivo package requests resolve exact inverter-specific price & technical HOLD in isolated CRM and sales email',async t=>{
  const oldNode=process.env.NODE_ENV,oldGate=process.env.AURA_IVO_FOURTEEN_ENABLED;
@@ -31,7 +31,7 @@ test('all 14 Ivo package requests resolve exact inverter-specific price & techni
  const distDir=join(dir,'dist');await mkdir(distDir);
  await writeFile(join(distDir,'index.html'),'<!doctype html>');
  const config=loadConfig({NODE_ENV:'test',SITE_URL:'https://hyxi-aura.nl',LEAD_ENABLED:'true',
-  LEAD_RATE_LIMIT:'60',SMTP_DAILY_LIMIT:'80',SMTP_HOST:'smtp.example.test',
+  LEAD_RATE_LIMIT:'100',SMTP_DAILY_LIMIT:'120',SMTP_HOST:'smtp.example.test',
   SMTP_USER:'sender@example.test',SMTP_PASS:'never-a-real-password',
   SMTP_FROM:'sender@example.test',LEAD_TO:'odoo@example.test',SALES_NOTIFICATION_TO:'sales@example.test',
   CSRF_SECRET:'local-fixture-ivo-14-secret-for-ci-only',TRUST_PROXY:'false'});
@@ -44,8 +44,8 @@ test('all 14 Ivo package requests resolve exact inverter-specific price & techni
  assert.equal(tokenResponse.status,200);
  const csrf=(await tokenResponse.json()).csrfToken;
  const cookie=tokenResponse.headers.get('set-cookie').split(';')[0];
- for(const p of IVO_CANDIDATES){
-  const payload=userData(p);
+ for(const p of IVO_CANDIDATES)for(const intent of ['quote','advice']){
+  const payload=userData(p,intent);
   const parsed=validateLead(payload);
   assert.equal(parsed.success,true,p.sku);
   assert.equal(parsed.data.profile.selectionSnapshot.sku,p.sku);
