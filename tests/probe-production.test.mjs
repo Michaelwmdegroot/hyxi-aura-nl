@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { probeProduction } from '../scripts/probe-production.mjs';
+import { IVO_CANDIDATES } from '../src/ivo-assortment-review.mjs';
+import { euro } from '../src/assortment-prices.mjs';
 
 const good = {
   '/index.html': [308, ''],
@@ -50,13 +52,16 @@ const good = {
 };
 // Release #71: the passing fixture must include the actual public twelve-SKU
 // discovery surface. Requests remain read-only and use entirely synthetic HTML.
-good['/'][1] += Array.from({length:12},(_,i)=>
-  '<button class="package-option" data-phase="'+(i<6?'single':'three')+'" data-count="'+((i%6)+1)+'">'+
-  'BAT-Q9</button>').join('')+' standaardinstallatie';
-good['/modellen/'][1] += '<section id="staging-twaalf-pakketten">'+
-  'HYX-AUR-54-050-1 HYX-AUR-54-100-3 technische prijs € 15.849,79</section>';
+good['/'][1] += IVO_CANDIDATES.map(p =>
+  '<button class="package-option" data-phase="'+p.phase+'" data-count="'+p.count+
+  '" data-sku="'+p.sku+'">'+p.inverterModelReference+' '+euro(p.incVatCents)+
+  ' Technische controle vereist</button>').join('')+' standaardinstallatie';
+good['/modellen/'][1] += '<section id="ivo-fourteen-comparison">'+
+  IVO_CANDIDATES.map(p => '<tr data-sku="'+p.sku+'"><td>'+p.inverterModelReference+
+    '</td><td>'+euro(p.incVatCents)+'</td></tr>').join('')+
+  ' standaardinstallatie Technische controle vereist</section>';
 good['/offerte/'][1] += '<select><option value="6">54 kWh</option></select>'+
-  ' standaardinstallatie technische toetsing';
+  ' standaardinstallatie Technische geschiktheid wordt vooraf beoordeeld';
 
 const mock = (data) => async url => {
   const path = new URL(url).pathname;
