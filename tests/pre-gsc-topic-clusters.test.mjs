@@ -116,7 +116,7 @@ test('model overview keeps kW and kWh separate and does not fabricate exact vari
 test('pricing and existing-PV guides describe evidence boundaries and support useful quote preparation',async()=>{
   const price=await readRoute('/kennis/prijs-en-installatie/');
   const solar=await readRoute('/kennis/bestaande-zonnepanelen/');
-  assert.match(price,IVO_PUBLIC_CATALOG?/14 gepubliceerde pakketprijzen inclusief standaardinstallatie/i:/geen onbevestigde vanafprijs/i);
+  assert.match(price,IVO_PUBLIC_CATALOG?/De 14 pakketprijzen zijn gepubliceerd/i:/geen onbevestigde vanafprijs/i);
   assert.match(price,/inclusief installatie/i);
   assert.match(price,/meterkast/i);
   assert.match(price,/offerte/i);
