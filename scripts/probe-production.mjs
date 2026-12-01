@@ -111,6 +111,12 @@ export async function probeProduction(fetcher = fetch) {
       observed['/offerte/'].content.includes('<option value="6">') &&
       observed['/offerte/'].content.includes('standaardinstallatie') &&
       observed['/offerte/'].content.includes('Technische geschiktheid'),
+    fourteenCatalogSeoCopyDeployed: observed['/kennis/prijs-en-installatie/'].status === 200 &&
+      observed['/kennis/prijs-en-installatie/'].content.includes('14 BAT-Q9-configuraties') &&
+      observed['/kennis/hoeveel-kwh-nodig/'].content.includes('14 aangeboden BAT-Q9-configuraties') &&
+      observed['/vergelijken/'].content.includes('14 HYXI AURA-configuraties') &&
+      !['/kennis/prijs-en-installatie/','/kennis/hoeveel-kwh-nodig/','/vergelijken/'].some(path =>
+        /(?:vijf BAT-Q9-pakketten|twaalf (?:HYXI|BAT-Q9|prijsgoedgekeurde)\b)/i.test(observed[path].content)),
     // Dedicated read-only release gate for the editorial clean-up and
     // authentic TBT-first footer/backup presentation.
     editorialBrandAndBackupDeployed: observed['/'].status === 200 &&
@@ -217,7 +223,7 @@ export async function probeProduction(fetcher = fetch) {
     priceGuideDeployed: observed['/kennis/prijs-en-installatie/'].status === 200 &&
       observed['/kennis/prijs-en-installatie/'].content.includes('<link rel="canonical" href="https://hyxi-aura.nl/kennis/prijs-en-installatie/">') &&
       observed['/kennis/prijs-en-installatie/'].content.includes('HYXI AURA prijs') &&
-      observed['/kennis/prijs-en-installatie/'].content.includes('geen onbevestigde vanafprijs') &&
+      observed['/kennis/prijs-en-installatie/'].content.includes('14 gepubliceerde pakketprijzen inclusief standaardinstallatie') &&
       observed['/kennis/prijs-en-installatie/'].content.includes('href="/offerte/"'),
     solarGuideDeployed: observed['/kennis/bestaande-zonnepanelen/'].status === 200 &&
       observed['/kennis/bestaande-zonnepanelen/'].content.includes('<link rel="canonical" href="https://hyxi-aura.nl/kennis/bestaande-zonnepanelen/">') &&
