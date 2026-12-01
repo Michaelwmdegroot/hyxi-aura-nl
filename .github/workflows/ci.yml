@@ -15,6 +15,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  release-focused-unit:
+    name: Release 14-SKU public HTML, catalog and read-only probe units
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      NODE_ENV: production
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Test release catalog, HTML and probe deterministically
+        run: node --test tests/assortiment-publiek.test.mjs tests/offer-catalog-integrity.test.mjs tests/seo-longtail-phase2.test.mjs tests/probe-production.test.mjs
+      - run: npm run check
+
   verify:
     name: Production build, API and browser journey
     runs-on: ubuntu-24.04
