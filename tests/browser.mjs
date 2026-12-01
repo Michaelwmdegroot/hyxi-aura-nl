@@ -582,6 +582,7 @@ try {
     }
     if (viewport.width <= 700) await assertReadableBenefitCards(page, viewport.label);
     await setModules(page, 'three', 3);
+    if(IVO_PUBLIC_CATALOG)await page.locator('.package-option[data-sku="HYX-AUR-27-100-3"]').click();
     await expect(page.locator('#nominal-capacity')).toHaveText('27,12');
     await assertNoOverflow(page, `${viewport.label}/maximum-stack`);
     if (viewport.width <= 700) {
