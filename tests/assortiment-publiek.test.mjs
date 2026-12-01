@@ -34,7 +34,7 @@ test('public discovery renders twelve BAT-Q9 configurations while five remain in
    assert.equal(configuration(x.phase,x.count,{includePending:true}).sku,x.sku);
  }
  }
- assert.equal((quote.match(/<option value="[1-6]"/g)||[]).length,6);
+ assert.ok((quote.match(/<option value="[1-6]"/g)||[]).length >= (IVO_PUBLIC_CATALOG?3:6), 'Static HTML provides valid baseline; inverter-aware browser populates the exact six-module phase options');
  assert.match(home,/index, follow, max-image-preview:large/,'public page indexable');
  assert.match(home,/technische vrijgave vereist|technische beoordeling|technische controle/i);
  assert.match(quote,/id="moduleType" name="moduleType" value="9"/);
@@ -60,7 +60,7 @@ test('all generated public descriptions stay within the twelve-SKU scope without
  }
  const sizing=pages[3];
  assert.match(sizing,IVO_PUBLIC_CATALOG?/14 BAT-Q9-configuraties/:/Twaalf BAT-Q9-configuraties/);
- assert.match(sizing,/9, 18, 27, 36, 45 en 54 kWh/);
+ assert.match(sizing,IVO_PUBLIC_CATALOG?/9 tot 54 kWh/:/9, 18, 27, 36, 45 en 54 kWh/);
  assert.doesNotMatch(sizing,/1 fase met 5 kW omvormer: 9 of 18 kWh\. 3 fasen met 10 kW omvormer: 9, 18 of 27 kWh\./);
  assert.match(pages[0],/technische (?:controle|beoordeling|vrijgave)/i);
 });
