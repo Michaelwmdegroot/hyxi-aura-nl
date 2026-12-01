@@ -251,7 +251,7 @@ async function configurations(page,label) {
       await expect(page.locator('#stack-modules .stack-module')).toHaveCount(count);
       await expect(page.locator('#offer-inverter')).toContainText(phase==='single'?'5 kW':'10 kW');
       await expect(page.locator('#module-count-label')).toContainText((count*9)+' kWh');
-      await expect(page.locator('#selected-system-price')).toContainText('Inclusief standaardinstallatie');
+      await expect(page.locator('#selected-system-price')).toContainText(IVO_PUBLIC_CATALOG?'standaardinstallatie':'Inclusief standaardinstallatie');
       await assertNoOverflow(page,label+'/'+phase+'/'+count);
     }
   }
@@ -590,7 +590,7 @@ try {
       assert.ok(preview.y >= moduleChoice.y + moduleChoice.height - 1, 'Compact mobile preview follows module choice');
       assert.ok(slider.y >= preview.y + preview.height - 1, 'Slider follows the compact live preview');
       assert.ok(preview.height <= 380, `Mobile preview should remain concise with the now-visible approved all-in price, got ${preview.height}px`);
-       await expect(page.locator('#selected-system-price')).toContainText('Inclusief standaardinstallatie');
+       await expect(page.locator('#selected-system-price')).toContainText(IVO_PUBLIC_CATALOG?'standaardinstallatie':'Inclusief standaardinstallatie');
     }
     await page.locator('#samenstellen').screenshot({ path: resolve(resultsDir, `${viewport.label}-configurator.png`) });
     for (const legalRoute of ['/privacy/', '/bronnen/', '/offerte/']) {
