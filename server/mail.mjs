@@ -3,7 +3,7 @@ import { findCandidate } from '../src/assortment-registry.mjs';
 import { priceForSku, euro } from '../src/assortment-prices.mjs';
 import {findIvoSku,IVO_MASTER_ID} from '../src/ivo-assortment-review.mjs';
 // Preserve legacy lead interpretation; a new Ivo submission carries its exact SKU.
-const selectedPackage = p => p.selectedSku?findIvoSku(p.selectedSku):findCandidate(p.offerPhase || p.phase,p.moduleCount);
+const selectedPackage = p => p.adviceUnconfigured ? null : p.selectedSku?findIvoSku(p.selectedSku):findCandidate(p.offerPhase || p.phase,p.moduleCount);
 const pendingTechnicalReview = p => p.selectedSku ? selectedPackage(p)?.technicalRelease==='pending' : selectedPackage(p)?.assortmentStatus === 'new_candidate';
 const technicalReviewLines = p => pendingTechnicalReview(p) ? [
   'TECHNISCHE HOLD: nieuwe BAT-Q9-configuratie; installateur/importeur moet uitvoering eerst bevestigen.',
@@ -31,8 +31,8 @@ function packageDetails(lead) {
   return {
     sku: selectedPackage(p)?.sku || 'Niet vastgesteld',
     phase: knownPhase ? (three ? '3 fasen' : '1 fase') : 'Aansluiting te bevestigen',
-    inverter: p.selectedSku ? (selectedPackage(p)?.inverterModelReference || 'Niet vastgesteld')+' · '+(selectedPackage(p)?.inverterKw || '?')+' kW' : knownPhase ? (three ? '10 kW' : '5 kW') : 'Omvormer te bevestigen',
-    packageLabel: p.selectedSku ? `${p.moduleCount * 9} kWh · ${three?'3 fasen':'1 fase'} · ${selectedPackage(p)?.inverterModelReference} · ${selectedPackage(p)?.inverterKw} kW · ${p.moduleCount} × BAT-Q9` : knownPhase ? `${p.moduleCount * 9} kWh · ${three ? '3 fasen' : '1 fase'} · ${three ? '10 kW' : '5 kW'} omvormer · ${p.moduleCount} × BAT-Q9` : `${p.moduleCount * 9} kWh · aansluiting te bevestigen · ${p.moduleCount} × BAT-Q9`,
+    inverter: p.adviceUnconfigured ? 'Nog te bepalen' : p.selectedSku ? (selectedPackage(p)?.inverterModelReference || 'Niet vastgesteld')+' · '+(selectedPackage(p)?.inverterKw || '?')+' kW' : knownPhase ? (three ? '10 kW' : '5 kW') : 'Omvormer te bevestigen',
+    packageLabel: p.adviceUnconfigured ? 'Geen pakket gekozen · vrijblijvend persoonlijk advies' : p.selectedSku ? `${p.moduleCount * 9} kWh · ${three?'3 fasen':'1 fase'} · ${selectedPackage(p)?.inverterModelReference} · ${selectedPackage(p)?.inverterKw} kW · ${p.moduleCount} × BAT-Q9` : knownPhase ? `${p.moduleCount * 9} kWh · ${three ? '3 fasen' : '1 fase'} · ${three ? '10 kW' : '5 kW'} omvormer · ${p.moduleCount} × BAT-Q9` : `${p.moduleCount * 9} kWh · aansluiting te bevestigen · ${p.moduleCount} × BAT-Q9`,
   };
 }
 
@@ -64,7 +64,8 @@ export function buildLeadMail(config, lead, requestId, now) {
   const nominal = 9.04 * p.moduleCount;
   const usable = 8.6 * p.moduleCount;
   const offerPhase = p.offerPhase || p.phase;
-  const selected = p.selectedSku && selectedPackage(p) ? `${selectedPackage(p).phaseLabel} · ${selectedPackage(p).inverterModelReference} · ${selectedPackage(p).inverterKw} kW omvormer` : offerPhase === 'three' ? '3 fasen · 10 kW omvormer' : offerPhase === 'single' ? '1 fase · 5 kW omvormer' : 'Aansluiting te bevestigen';
+  const unconfigured=p.adviceUnconfigured===true;
+  const selected = unconfigured?'Geen pakket gekozen · advies gevraagd' : p.selectedSku && selectedPackage(p) ? `${selectedPackage(p).phaseLabel} · ${selectedPackage(p).inverterModelReference} · ${selectedPackage(p).inverterKw} kW omvormer` : offerPhase === 'three' ? '3 fasen · 10 kW omvormer' : offerPhase === 'single' ? '1 fase · 5 kW omvormer' : 'Aansluiting te bevestigen';
   const exactSubject = subjectNameAndPlace(lead);
   const lines = [
     quote ? 'Nieuwe HYXI AURA offerteaanvraag' : 'Nieuwe HYXI AURA adviesaanvraag',
@@ -85,15 +86,24 @@ export function buildLeadMail(config, lead, requestId, now) {
     `Jaarverbruik: ${p.annualUsage === null ? 'Nog onbekend' : `${p.annualUsage} kWh`}`,
     `Doel: ${LABELS.goal[p.goal]}`,
     `Aansluiting: ${LABELS.phase[p.phase]}`,
-    `Verkende opstelling: ${p.moduleCount} × BAT-Q9`,
-    `Gekozen pakket: ${selected}, geïntegreerde back-up (groepen na installatiecheck)`,
-    `HYXI SKU: ${selectedPackage(p)?.sku || 'Niet vastgesteld'}`,
-    `Batterijmodules: ${p.moduleCount} × BAT-Q9`,
-    `Nominale capaciteit: ${nominal.toFixed(2)} kWh`,
-    `Bruikbare capaciteit volgens voorlopige datasheet: ${usable.toFixed(1)} kWh`,
+    ...(unconfigured ? [
+      'Verkende opstelling: Nog niet vastgesteld',
+      'Gekozen pakket: Geen pakket gekozen; capaciteit en omvormer tijdens advies vaststellen',
+      'HYXI SKU: Niet vastgesteld',
+      'Batterijmodules: Nog te bepalen',
+      'Nominale capaciteit: Nog te bepalen',
+      'Bruikbare capaciteit: Nog te bepalen',
+    ] : [
+      `Verkende opstelling: ${p.moduleCount} × BAT-Q9`,
+      `Gekozen pakket: ${selected}, geïntegreerde back-up (groepen na installatiecheck)`,
+      `HYXI SKU: ${selectedPackage(p)?.sku || 'Niet vastgesteld'}`,
+      `Batterijmodules: ${p.moduleCount} × BAT-Q9`,
+      `Nominale capaciteit: ${nominal.toFixed(2)} kWh`,
+      `Bruikbare capaciteit volgens voorlopige datasheet: ${usable.toFixed(1)} kWh`,
+    ]),
     ...priceLines(p),
     ...technicalReviewLines(p),
-    'Dit is de keuze van de bezoeker, geen technisch installatieadvies of definitieve offerte.',
+    unconfigured ? 'Algemene adviesaanvraag zonder pakketkeuze; geen offerte of technische productbevestiging.' : 'Dit is de keuze van de bezoeker, geen technisch installatieadvies of definitieve offerte.',
     ...(quote && lead.projectDetails ? ['', 'Aanvullende wensen (door de aanvrager aangeleverd)', lead.projectDetails] : []),
     '',
     'De bezoeker heeft expliciet verzocht om contact over deze aanvraag.',
@@ -134,10 +144,10 @@ export function buildSalesNotificationMail(config, lead, requestId, now) {
     `Omvormer: ${details.inverter}`,
     ...priceLines(p),
     ...technicalReviewLines(p),
-    'Back-up: geïntegreerd; groepen en definitieve uitvoering volgens installatiecheck',
+    p.adviceUnconfigured ? 'Back-up: wensen en geschikte uitvoering tijdens advies bespreken' : 'Back-up: geïntegreerd; groepen en definitieve uitvoering volgens installatiecheck',
     `Aanvraagtype: ${quote ? 'offerte' : 'advies'}`,
     '',
-    'Dit pakket is de keuze van de bezoeker, geen definitieve offerte of installatieadvies.',
+    p.adviceUnconfigured ? 'Algemene adviesaanvraag zonder pakketkeuze of prijs; exacte uitvoering nog te bepalen.' : 'Dit pakket is de keuze van de bezoeker, geen definitieve offerte of installatieadvies.',
     'Volg de aanvraag op via de bestaande Odoo-leadroute.',
   ];
   return {
