@@ -182,6 +182,9 @@ for(const [field,allowed] of Object.entries({solar:['yes','planned','no'],phase:
   const value=preset.get(field);
   if(value!==null && allowed.includes(value)){$(field).value=value;prefilled=true;}
 }
+// Build the phase-specific options before applying a validated old deep-link capacity.
+// A select cannot accept a value for an option that has not been mounted yet.
+if(previewIvo)refreshIvoOptions(false);
 if(preset.get('moduleType')==='9' && (previewTwelve?/^[1-6]$/:/^[1-3]$/).test(preset.get('moduleCount')||'')){
   const count=Number(preset.get('moduleCount'));
   if(previewTwelve || count<=2 || $('phase').value==='three')$('moduleCount').value=String(count);
