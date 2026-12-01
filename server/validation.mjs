@@ -3,7 +3,7 @@ import { isSelectable } from '../src/assortment-registry.mjs';
 import { validateIvoSelection } from '../src/ivo-selection-review.mjs';
 import { IVO_PUBLIC_CATALOG } from '../src/catalog-release.mjs';
 import { IVO_MASTER_ID, findIvoSku } from '../src/ivo-assortment-review.mjs';
-// This endpoint accepts non-binding advice/quote REQUESTS for all 12 approved website SKUs.
+// Route B: exact 14-SKU non-binding requests plus unconfigured human-advice inquiries.
 // A successful lead is never certification or an installation agreement; sales must check candidates.
 
 const clean = z.string().trim();
@@ -37,6 +37,14 @@ export const leadSchema = z.object({
     const ivoMode=IVO_PUBLIC_CATALOG || (process.env.AURA_IVO_FOURTEEN_ENABLED==='true' && process.env.NODE_ENV==='test');
     // No silent default to an inverter when two physical products share a capacity.
     if(ivoMode){
+      // A visitor who does not know the connection or inverter may still request
+      // human advice. This path deliberately has no priced SKU or snapshot.
+      // Any attempted product claim must pass the exact current catalog contract.
+      const generalAdvice=p.phase==='unknown' && p.offerPhase===undefined &&
+        p.goal==='unsure' && p.catalogVersion===undefined &&
+        p.selectedSku===undefined && p.inverterKw===undefined &&
+        p.inverterModelReference===undefined;
+      if(generalAdvice)return;
       if(IVO_PUBLIC_CATALOG && p.catalogVersion!==IVO_MASTER_ID)ctx.addIssue({code:'custom',path:['catalogVersion'],message:'Vernieuw de pagina voor de actuele pakketprijzen.'});
       const checked=validateIvoSelection({
         phase:chosenPhase,count:p.moduleCount,
