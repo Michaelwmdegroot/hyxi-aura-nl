@@ -75,7 +75,7 @@ test('valid lead is confirmed only after the configured recipient accepts it', a
 });
 
 test('unconfigured advice remains a real unpriced CRM and sales inquiry, without a fabricated inverter', async t => {
-  const f=await fixture(t,{ env:{SALES_NOTIFICATION_TO:'sales@example.test'} });
+  const f=await fixture(t,{ env:{SALES_NOTIFICATION_TO:'sales@example.test'}, sendMail:async mail=>({accepted:[mail.to]}) });
   const body=sample();
   body.profile={solar:'yes',annualUsage:null,goal:'backup',phase:'single',moduleType:9,moduleCount:1,adviceUnconfigured:true};
   const response=await f.post(body);
