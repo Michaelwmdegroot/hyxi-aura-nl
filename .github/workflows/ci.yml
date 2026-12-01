@@ -211,6 +211,8 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci --no-audit --no-fund
+      - name: Run legacy twelve-package regression against its historical switch
+        run: sed -i 's/IVO_PUBLIC_CATALOG = true/IVO_PUBLIC_CATALOG = false/' src/catalog-release.mjs
       - name: Build isolated twelve-package frontend
         run: npm run build
       - name: Prepare Chromium
@@ -268,6 +270,8 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci --no-audit --no-fund
+      - name: Preserve isolated legacy-gate behavior in this review job
+        run: sed -i 's/IVO_PUBLIC_CATALOG = true/IVO_PUBLIC_CATALOG = false/' src/catalog-release.mjs
       - name: Build private noindex 14-product catalog and pages
         run: npm run build
       - name: Verify all exact SKU/price selections via isolated API
@@ -304,8 +308,8 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - name: Enable release switch in disposable CI checkout only
-        run: sed -i 's/IVO_PUBLIC_CATALOG = false/IVO_PUBLIC_CATALOG = true/' src/catalog-release.mjs
+      - name: Assert real production release switch is enabled
+        run: grep -F 'IVO_PUBLIC_CATALOG = true' src/catalog-release.mjs
       - name: Build conditional indexable public catalog
         run: npm run build
       - name: Check public static pages
