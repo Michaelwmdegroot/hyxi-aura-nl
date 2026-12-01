@@ -370,7 +370,8 @@ async function contactJourney(page, fixture, label, phase, count) {
   await expect(page.locator('#request-id')).toHaveText(receipt.requestId);
   await expect(page.locator('#success-title')).toBeFocused();
   const submitted = response.request().postDataJSON();
-  assert.deepEqual(submitted.profile, { solar: 'planned', annualUsage: 4200, goal: 'backup', phase, moduleType: 9, moduleCount: count, offerPhase: phase });
+  assert.deepEqual(submitted.profile, { solar: 'planned', annualUsage: 4200, goal: 'backup', phase, moduleType: 9, moduleCount: count, offerPhase: phase,
+     ...(chosenPack?{catalogVersion:IVO_MASTER_ID,selectedSku:chosenPack.sku,inverterKw:chosenPack.inverterKw,inverterModelReference:chosenPack.inverterModelReference}:{}) });
   assert.equal(submitted.postcode, '1234AB');
   assert.equal(submitted.city, 'Leiden');
   assert.equal(submitted.consent, true);
