@@ -15,6 +15,9 @@ import { chromium, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { createApp } from '../server/app.mjs';
 import { loadConfig } from '../server/config.mjs';
+import { IVO_PUBLIC_CATALOG } from '../src/catalog-release.mjs';
+import { IVO_MASTER_ID, IVO_CANDIDATES, findIvoVariants } from '../src/ivo-assortment-review.mjs';
+import { euro } from '../src/assortment-prices.mjs';
 import { assertSafeBrowserOrigin, installLeadFailClosedGuard } from './test-harness-safety.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -223,6 +226,20 @@ async function setModules(page, phase, count) {
 }
 
 async function configurations(page,label) {
+  if(IVO_PUBLIC_CATALOG){
+    for(const p of IVO_CANDIDATES){
+      const option=page.locator(`.package-option[data-sku="${p.sku}"]`);
+      await option.click();
+      await expect(option).toHaveAttribute('aria-pressed','true');
+      await expect(page.locator('#form-configuration')).toContainText(p.sku);
+      await expect(page.locator('#selected-system-price')).toContainText(euro(p.incVatCents));
+      await expect(page.locator('#offer-inverter')).toContainText(p.inverterModelReference);
+      await expect(page.locator('#stack-modules .stack-module')).toHaveCount(p.count);
+      await assertNoOverflow(page,label+'/exact-package/'+p.sku);
+    }
+    record(label+': all 14 exact 1-/3-phase SKU and inverter selections, prices and module stacks');
+    return;
+  }
   for(const phase of ['single','three']){
     for(let count=1;count<=6;count++){
       await setModules(page,phase,count);
@@ -268,6 +285,8 @@ async function contactJourney(page, fixture, label, phase, count) {
     window.addEventListener('hyxi:lead-accepted', event => window.__acceptedSignals.push(event.detail));
   });
   await setModules(page, phase, count);
+  const chosenPack=IVO_PUBLIC_CATALOG?findIvoVariants(phase,count)[0]:null;
+  if(chosenPack)await page.locator('.package-option[data-sku="'+chosenPack.sku+'"]').click();
   // Test the selected package's own primary CTA rather than the fixed header, whose
   // Chromium mobile hit-testing can be obscured during automatic scroll correction.
   const opener = page.locator('.config-cta[data-open-lead]');
@@ -362,7 +381,7 @@ async function contactJourney(page, fixture, label, phase, count) {
   assert.match(mail.text, /Bron: https:\/\/hyxi-aura\.nl/);
   assert.ok(mail.text.includes(receipt.requestId));
   assert.ok(mail.text.includes(`${count} × BAT-Q9`));
-  assert.ok(mail.text.includes(phase === 'single' ? '1 fase · 5 kW omvormer' : '3 fasen · 10 kW omvormer'));
+  assert.ok(mail.text.includes(chosenPack?chosenPack.inverterModelReference:(phase === 'single' ? '1 fase · 5 kW omvormer' : '3 fasen · 10 kW omvormer')));
   assert.equal(await page.locator('#fullName').inputValue(), '');
   const browserStorage = await page.evaluate(() => ({
     local: localStorage.length,
@@ -469,7 +488,7 @@ try {
       await expect(page.locator('.benefit-card > .card-icon')).toHaveCount(3);
       await expect(page.locator('.benefit-card > .card-icon').first()).toBeVisible();
     }
-    await expect(page.locator('.config-preview .preview-live')).toHaveText('1 fase · 5 kW');
+    await expect(page.locator('.config-preview .preview-live')).toHaveText(IVO_PUBLIC_CATALOG?'1 fase · omvormer kiezen':'1 fase · 5 kW');
     const footerOwner=await page.locator('.site-footer .footer-presenter .tbt-wordmark').boundingBox();
     const footerLine=await page.locator('.site-footer .footer-presenter .presenter-subline').boundingBox();
     assert.ok(footerLine.y >= footerOwner.y + footerOwner.height - 2, 'Footer HYXI credit must sit below TBT owner');
@@ -597,12 +616,14 @@ try {
   await quotePage.evaluate(() => {window.__acceptedSignals=[];window.addEventListener('hyxi:lead-accepted', e=>window.__acceptedSignals.push(e.detail));});
   await expect(quotePage.locator('#moduleType')).toHaveValue('9');
   await expect(quotePage.locator('#moduleCount')).toHaveValue('3');
-  await expect(quotePage.locator('#selectionLabel')).toContainText('27,12 kWh');
+  if(IVO_PUBLIC_CATALOG)await quotePage.locator('#ivoInverter').selectOption('HYX-AUR-27-100-3');
+   await expect(quotePage.locator('#selectionLabel')).toContainText(IVO_PUBLIC_CATALOG?'27 kWh':'27,12 kWh');
   await quotePage.locator('#solar').selectOption('yes');
   await quotePage.locator('#phase').selectOption('three');
   await quotePage.locator('#annualUsage').fill('3500');
   await expect(quotePage.locator("#offerPhase")).toHaveValue("three");
   await quotePage.locator('#moduleCount').selectOption('2');
+   if(IVO_PUBLIC_CATALOG)await quotePage.locator('#ivoInverter').selectOption('HYX-AUR-18-100-3');
   await quotePage.locator('#projectDetails').fill('Fictieve behoefte: passende installatie beoordelen.');
   await quotePage.locator('#fullName').fill('Fictieve Browserofferte');
   await quotePage.locator('#city').fill('Utrecht');
