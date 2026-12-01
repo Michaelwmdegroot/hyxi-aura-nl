@@ -58,10 +58,14 @@ export async function renderIvoStageHtml({publicMode=false}={}){
   let html=await readFile(file,'utf8');
   if(/<meta name="robots"[^>]+>/.test(html))html=html.replace(/<meta name="robots"[^>]+>/,'<meta name="robots" content="noindex,nofollow,noarchive">');
   else html=html.replace('</head>','<meta name="robots" content="noindex,nofollow,noarchive"></head>');
-  html=html.replace(/<meta name="description" content="[^"]*">/,
-   '<meta name="description" content="'+scope+'">');
-  html=html.replace(/<meta property="og:description" content="[^"]*">/,
-   '<meta property="og:description" content="'+scope+'">');
+  if(!publicMode){
+    // Isolated private preview intentionally uses one explanatory HOLD meta scope.
+    // Public pages must retain distinct, search-intent-specific SEO metadata.
+    html=html.replace(/<meta name="description" content="[^"]*">/,
+      '<meta name="description" content="'+scope+'">');
+    html=html.replace(/<meta property="og:description" content="[^"]*">/,
+      '<meta property="og:description" content="'+scope+'">');
+  }
   // Do not publish obsolete 12-offer FAQ schema from the normal product build.
   html=html.replaceAll('vijf BAT-Q9-pakketten','veertien geprijsde combinaties');
   html=html.replaceAll('Vijf pakketten. Helder naast elkaar.','14 configuraties. De exacte omvormer telt.');
