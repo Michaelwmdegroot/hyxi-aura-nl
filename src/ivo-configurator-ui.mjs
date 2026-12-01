@@ -32,7 +32,7 @@ export function initIvoConfigurator({onChange,publicMode=false}){
  const heading=$('#package-overview-title');
  if(heading)heading.textContent='14 systeemvarianten. Kies de omvormer die bij je past.';
  const overviewText=$('.package-overview-head>p');
- if(overviewText)overviewText.textContent='Veertien verschillende batterij-/omvormercombinaties, allemaal onder technische beoordeling.';
+ if(overviewText)overviewText.textContent='Veertien BAT-Q9-pakketten met een eigen omvormerkeuze en inclusief standaardinstallatie. Wij controleren de technische geschiktheid tijdens het advies.';
  const snap=$('.hero-snapshot');
  if(snap){const spans=snap.querySelectorAll('span');if(spans[0])spans[0].textContent='14 geprijsde varianten';if(spans[1])spans[1].textContent='9–54 kWh';}
  if(overview){
@@ -98,7 +98,7 @@ export function initIvoConfigurator({onChange,publicMode=false}){
   const stack=$('#stack-modules');
   while(stack.children.length>count)stack.lastElementChild.remove();
   while(stack.children.length<count){const module=document.createElement('div');module.className='stack-module';stack.append(module);}
-  price.textContent=selected?'Pakketprijs: '+euro(selected.incVatCents)+' incl. 21% btw en standaardinstallatie. '+selected.sku+(publicMode?' · Technische controle en leverbaarheid worden vooraf bevestigd.':' · TECHNISCHE HOLD.'):'Kies het omvormermodel om de juiste, door Ivo opgegeven prijs te zien.';
+  price.textContent=selected?'Pakketprijs: '+euro(selected.incVatCents)+' incl. 21% btw en standaardinstallatie. '+selected.sku+(publicMode?' · Technische controle en leverbaarheid worden vooraf bevestigd.':' · TECHNISCHE HOLD.') : 'Kies het exacte omvormermodel om de bijbehorende pakketprijs te bekijken.';
   $('#form-configuration').textContent=selected?selected.phaseLabel+' · '+selected.advertisedKwh+' kWh · '+selected.inverterKw+' kW · '+selected.sku:'Selecteer eerst je omvormermodel';
   for(const item of $$('.package-option'))item.setAttribute('aria-pressed',String(item.dataset.sku===selected?.sku));
   const buttons=$$('[data-open-lead]');
