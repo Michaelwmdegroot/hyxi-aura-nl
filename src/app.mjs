@@ -3,7 +3,9 @@ import { configuration, decimal, STAGED_PACKAGES } from './configurator-model.mj
 import {priceForSku,euro} from './assortment-prices.mjs';
 import {initIvoConfigurator} from './ivo-configurator-ui.mjs';
 // Public discovery is owner-approved; seven new installations remain technical-review only.
-const previewIvo = import.meta.env.VITE_AURA_IVO_FOURTEEN === 'true';
+import { IVO_PUBLIC_CATALOG } from './catalog-release.mjs';
+import { IVO_MASTER_ID } from './ivo-assortment-review.mjs';
+const previewIvo = IVO_PUBLIC_CATALOG || import.meta.env.VITE_AURA_IVO_FOURTEEN === 'true';
 const previewTwelve = !previewIvo;
 import { energyScenario } from './energy-model.mjs';
 import { mountFallbackScene } from './fallback-scene.mjs';
@@ -237,9 +239,9 @@ $$('.package-option').forEach(option => option.addEventListener('click', () => {
 updateConfiguration();
 }
 if(previewIvo){
-  initIvoConfigurator({onChange:(product)=>{chosen=product;}});
+  initIvoConfigurator({publicMode:IVO_PUBLIC_CATALOG,onChange:(product)=>{chosen=product;}});
   // Review only: prevent any advice or quote submission, including keyboard-activated CTAs.
-  document.addEventListener('click',event=>{
+  if(!IVO_PUBLIC_CATALOG) document.addEventListener('click',event=>{
     const opener=event.target?.closest?.('[data-open-lead]');
     if(opener){event.preventDefault();event.stopImmediatePropagation();}
   },true);
@@ -357,6 +359,7 @@ function openRequest(event) {
   event.preventDefault();
   opener = event.currentTarget;
   if (dialog.open) return;
+  if(IVO_PUBLIC_CATALOG&&!chosen){$('#samenstellen')?.scrollIntoView();$('#ivo-inverter-select')?.focus();return;}
   fitRequestDialog();
   dialog.showModal();
   updateConfiguration();
@@ -398,7 +401,8 @@ function payload() {
     city: String(data.get('city') || '').trim(),
     consent: data.get('consent') === 'on', website: String(data.get('website') || ''),
     profile: { solar: data.get('solar'), annualUsage: data.get('annualUsage') ? Number(data.get('annualUsage')) : null,
-      goal: data.get('goal'), phase: data.get('phase'), moduleType: 9, moduleCount: chosen.count, offerPhase: chosen.phase }, attribution,
+      goal: data.get('goal'), phase: data.get('phase'), moduleType: 9, moduleCount: chosen.count, offerPhase: chosen.phase,
+      ...(IVO_PUBLIC_CATALOG?{catalogVersion:IVO_MASTER_ID,selectedSku:chosen.sku,inverterKw:chosen.inverterKw,inverterModelReference:chosen.inverterModelReference}:{}) }, attribution,
   };
 }
 
@@ -430,6 +434,7 @@ form.addEventListener('submit', async event => {
   if (formStep < 2) { $('#form-next').click(); return; }
   clearError();
   if (!validateContact()) return;
+  if(IVO_PUBLIC_CATALOG&&!chosen){showError('Kies eerst een exacte configuratie.');return;}
   const body = JSON.stringify(payload());
   if (body !== lastBody || !idempotencyKey) {
     lastBody = body; idempotencyKey = crypto.randomUUID(); conversionRef = createConversionReference(window);

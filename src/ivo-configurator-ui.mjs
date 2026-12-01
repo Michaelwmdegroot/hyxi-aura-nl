@@ -5,7 +5,7 @@
 import {IVO_CANDIDATES,findIvoSku,findIvoVariants} from './ivo-assortment-review.mjs';
 import {euro} from './assortment-prices.mjs';
 
-export function initIvoConfigurator({onChange}){
+export function initIvoConfigurator({onChange,publicMode=false}){
  const $=s=>document.querySelector(s);
  const $$=s=>[...document.querySelectorAll(s)];
  document.documentElement.classList.add('aura-ivo-preview','aura-twelve-preview');
@@ -21,7 +21,7 @@ export function initIvoConfigurator({onChange}){
  const helper=$('#module-help');
  if(helper)helper.textContent='1 fase: 9 of 18 kWh bij 5 kW. 3 fasen: 9 tot 54 kWh met meerdere exacte omvormervermogens. Elk systeem vereist technische controle.';
  const cta=$('.config-cta[data-open-lead]');
- if(cta){cta.textContent='Preview · aanvragen nog uitgeschakeld';cta.classList.add('ivo-review-disabled-cta');}
+ if(cta&&!publicMode){cta.textContent='Preview · aanvragen nog uitgeschakeld';cta.classList.add('ivo-review-disabled-cta');}
  const inverterSelect=$('#ivo-inverter-select');
  const price=document.createElement('p');
  price.id='selected-system-price';price.className='staged-price-detail';
@@ -98,12 +98,13 @@ export function initIvoConfigurator({onChange}){
   const stack=$('#stack-modules');
   while(stack.children.length>count)stack.lastElementChild.remove();
   while(stack.children.length<count){const module=document.createElement('div');module.className='stack-module';stack.append(module);}
-  price.textContent=selected?'Pakketprijs: '+euro(selected.incVatCents)+' incl. 21% btw en standaardinstallatie. '+selected.sku+' · TECHNISCHE HOLD.':'Kies het omvormermodel om de juiste, door Ivo opgegeven prijs te zien.';
+  price.textContent=selected?'Pakketprijs: '+euro(selected.incVatCents)+' incl. 21% btw en standaardinstallatie. '+selected.sku+(publicMode?' · Technische controle en leverbaarheid worden vooraf bevestigd.':' · TECHNISCHE HOLD.'):'Kies het omvormermodel om de juiste, door Ivo opgegeven prijs te zien.';
   $('#form-configuration').textContent=selected?selected.phaseLabel+' · '+selected.advertisedKwh+' kWh · '+selected.inverterKw+' kW · '+selected.sku:'Selecteer eerst je omvormermodel';
   for(const item of $$('.package-option'))item.setAttribute('aria-pressed',String(item.dataset.sku===selected?.sku));
   const buttons=$$('[data-open-lead]');
   // Product review is not an allowed public lead submission.
   for(const button of buttons){
+    if(publicMode)continue;
     button.setAttribute('aria-disabled','true');
     button.setAttribute('title','14-pakkettenreview: geen aanvragen tot technische en Odoo-vrijgave');
   }

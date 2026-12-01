@@ -4,7 +4,9 @@ import {configuration} from '../src/configurator-model.mjs';
 import {priceForSku,euro} from '../src/assortment-prices.mjs';
 import {IVO_CANDIDATES,findIvoSku} from '../src/ivo-assortment-review.mjs';
 // All twelve SKUs may be requested for non-binding advice; final installation suitability is checked first.
-const previewIvo=import.meta.env.VITE_AURA_IVO_FOURTEEN === 'true';
+import { IVO_PUBLIC_CATALOG } from '../src/catalog-release.mjs';
+import { IVO_MASTER_ID } from '../src/ivo-assortment-review.mjs';
+const previewIvo=IVO_PUBLIC_CATALOG || import.meta.env.VITE_AURA_IVO_FOURTEEN === 'true';
 const previewTwelve=!previewIvo;
 import { getCampaignAttribution } from '../src/campaign-attribution.mjs';
 import { createConversionReference, publishAcceptedLeadSignal } from '../src/lead-conversion-signal.mjs';
@@ -52,7 +54,7 @@ function renderIvoSelection(){
   ivoSelected=matches.find(p=>p.sku===ivoInverterSelect?.value)||null;
   const label=$('selectionLabel');
   if(label)label.textContent=ivoSelected?
-    ivoSelected.phaseLabel+' · '+ivoSelected.advertisedKwh+' kWh · '+ivoSelected.inverterModelReference+' · '+ivoSelected.sku+' · TECHNISCHE HOLD':
+    ivoSelected.phaseLabel+' · '+ivoSelected.advertisedKwh+' kWh · '+ivoSelected.inverterModelReference+' · '+ivoSelected.sku+(IVO_PUBLIC_CATALOG?' · technische controle vereist':' · TECHNISCHE HOLD'):
     'Selecteer fase, capaciteit én exact omvormermodel voor de juiste productprijs.';
   let price=$('selectionPrice');
   if(!price){
@@ -88,11 +90,13 @@ function mountIvoQuoteReview(){
   control.append(label,ivoInverterSelect);
   $('moduleCount').closest('.field')?.after(control);
   const warning=document.createElement('p');warning.className='selection-price';
-  warning.textContent='INTERNE REVIEW: 14 producten en bedragen inclusief standaardinstallatie. Geen definitieve offertes of aanvragen mogelijk zolang technische vrijgave en SKU/Odoo-mapping HOLD zijn.';
+  warning.textContent=IVO_PUBLIC_CATALOG?'Vrijblijvende aanvraag: technische geschiktheid en leverbaarheid worden gecontroleerd. Eventueel meerwerk na schouw.':'INTERNE REVIEW: 14 producten en bedragen inclusief standaardinstallatie. Geen definitieve offertes of aanvragen mogelijk zolang technische vrijgave en SKU/Odoo-mapping HOLD zijn.';
   $('selectionLabel').before(warning);
-  $('submitQuote').disabled=true;
-  $('submitQuote').setAttribute('aria-disabled','true');
-  $('submitQuote').title='Nieuwe catalogus in review: aanvragen niet vrijgegeven';
+  if(!IVO_PUBLIC_CATALOG){
+    $('submitQuote').disabled=true;
+    $('submitQuote').setAttribute('aria-disabled','true');
+    $('submitQuote').title='Nieuwe catalogus in review: aanvragen niet vrijgegeven';
+  }
   $('phase').addEventListener('change',()=>refreshIvoOptions(true));
   $('moduleCount').addEventListener('change',()=>refreshIvoOptions(false));
   ivoInverterSelect.addEventListener('change',renderIvoSelection);
@@ -143,6 +147,7 @@ function payload(){
       moduleCount:Number(data.get('moduleCount')),
       offerPhase:$('offerPhase').value,
       ...(previewIvo && ivoSelected?{
+        ...(IVO_PUBLIC_CATALOG?{catalogVersion:IVO_MASTER_ID}:{}),
         selectedSku:ivoSelected.sku,inverterKw:ivoSelected.inverterKw,
         inverterModelReference:ivoSelected.inverterModelReference,
       }:{}),
@@ -181,6 +186,7 @@ if(preset.get('moduleType')==='9' && (previewTwelve?/^[1-6]$/:/^[1-3]$/).test(pr
   const count=Number(preset.get('moduleCount'));
   if(previewTwelve || count<=2 || $('phase').value==='three')$('moduleCount').value=String(count);
 }
+if(previewIvo)refreshIvoOptions(false);
 if(prefilled)$('check-prefill-note').hidden=false;
 $('phase').addEventListener('change',selection);
 $('moduleCount').addEventListener('change',selection);
@@ -188,7 +194,8 @@ selection();
 form.addEventListener('submit',async event=>{
   event.preventDefault();
   if(submitting||complete)return;
-  if(previewIvo){error('Dit is een afgeschermde productreview; echte aanvragen zijn nog niet vrijgegeven.');return;}
+  if(previewIvo&&!IVO_PUBLIC_CATALOG){error('Dit is een afgeschermde productreview; echte aanvragen zijn nog niet vrijgegeven.');return;}
+  if(IVO_PUBLIC_CATALOG&&!ivoSelected){error('Kies eerst fase, opslag en exact omvormermodel.');return;}
   clearError();
   if(!form.checkValidity()){form.reportValidity();return;}
   const active=await loadConfig();
@@ -229,6 +236,6 @@ form.addEventListener('submit',async event=>{
     error('We konden de ontvangst niet bevestigen. Probeer het opnieuw met dezelfde gegevens of neem contact met ons op.',true);
   }finally{setBusy(false);}
 });
-if(!previewIvo)loadConfig().then(ready=>{
+if(!previewIvo||IVO_PUBLIC_CATALOG)loadConfig().then(ready=>{
   if(ready && !ready.leadEnabled)error('Online aanvragen is tijdelijk niet beschikbaar. Gebruik de contactmogelijkheden hieronder.',true);
 });
