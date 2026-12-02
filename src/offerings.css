@@ -173,3 +173,11 @@
 
 /* On narrow screens the sticky row label must not obscure price hit targets. */
 @media(max-width:420px){.aura-price-matrix th:first-child{position:static;box-shadow:none}.aura-price-matrix{min-width:685px}}
+
+/* Match the existing compact mobile preview; the 325px desktop stack minimum
+   must not override its 174px mobile stage. Six modules still fit at full height. */
+@media(max-width:700px){
+ .aura-matrix-public .config-preview .battery-stage{min-height:174px}
+ .aura-matrix-public .config-preview{grid-template-rows:minmax(174px,auto) auto auto}
+ .aura-matrix-public #selected-system-price{gap:4px}
+}
