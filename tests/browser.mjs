@@ -603,6 +603,28 @@ try {
     record(`${viewport.label}: layout guard, maximum configuration, privacy and source-page overflow/accessibility`);
     await context.close();
   }
+  if(IVO_PUBLIC_CATALOG){
+    currentCheck='matrix-model-links';
+    const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',locale:'nl-NL'});
+    const matrixPage=await ctx.newPage();currentPage=matrixPage;
+    await matrixPage.route('https://www.googletagmanager.com/**',r=>r.abort());
+    await matrixPage.goto(live.origin+'/modellen/');
+    await expect(matrixPage.locator('.aura-price-matrix tbody tr')).toHaveCount(8);
+    await expect(matrixPage.locator('.aura-price-matrix a[data-sku]')).toHaveCount(48);
+    await assertNoOverflow(matrixPage,'mobile/matrix-models');
+    for(const sku of ['HYX-AUR-54-050-1','HYX-AUR-18-120-3']){
+      const p=IVO_CANDIDATES.find(p=>p.sku===sku);
+      const href=await matrixPage.locator('a[data-sku="'+sku+'"]').getAttribute('href');
+      await matrixPage.goto(new URL(href,live.origin).href);
+      await expect(matrixPage.locator('#phase')).toHaveValue(p.phase);
+      await expect(matrixPage.locator('#moduleCount')).toHaveValue(String(p.count));
+      await expect(matrixPage.locator('#ivoInverter')).toHaveValue(p.sku);
+      await expect(matrixPage.locator('#selectionPrice')).toContainText(euro(p.incVatCents));
+      await matrixPage.goto(live.origin+'/modellen/');
+    }
+    await ctx.close();
+    record('48-price model matrix and exact quote deep-links for newly added SKUs');
+  }
   currentCheck = 'standalone-quote-journey';
   const quoteContext=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',locale:'nl-NL'});
   const quotePage=await quoteContext.newPage();

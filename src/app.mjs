@@ -27,6 +27,7 @@ document.querySelectorAll('.config-quote-link, [data-quote-link]').forEach(link 
 });
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="/icons.svg#${name}"></use></svg>`;
 let chosen = configuration();
+let ivoConfigurator=null;
 // Shared with the request dialog: assign from the active catalog branch below.
 let updateConfiguration=()=>{};
 let mode = 'solar';
@@ -239,7 +240,7 @@ $$('.package-option').forEach(option => option.addEventListener('click', () => {
 updateConfiguration();
 }
 if(previewIvo){
-  initIvoConfigurator({publicMode:IVO_PUBLIC_CATALOG,onChange:(product)=>{chosen=product;}});
+  ivoConfigurator=initIvoConfigurator({publicMode:IVO_PUBLIC_CATALOG,onChange:(product)=>{chosen=product;}});
   // Review only: prevent any advice or quote submission, including keyboard-activated CTAs.
   if(!IVO_PUBLIC_CATALOG) document.addEventListener('click',event=>{
     const opener=event.target?.closest?.('[data-open-lead]');
@@ -362,6 +363,10 @@ function openRequest(event) {
   fitRequestDialog();
   dialog.showModal();
   updateConfiguration();
+  if(IVO_PUBLIC_CATALOG&&opener.matches('.config-cta')&&!chosen){
+    chosen=ivoConfigurator?.current()||null;
+    if(chosen)$('#form-configuration').textContent=chosen.phaseLabel+' · '+chosen.advertisedKwh+' kWh · '+chosen.inverterKw+' kW · '+chosen.sku;
+  }
   if(IVO_PUBLIC_CATALOG&&!chosen)$('#form-configuration').textContent='Persoonlijk advies zonder pakketkeuze. We bepalen samen de juiste capaciteit en omvormer.';
   const matchingPhase = form.querySelector('input[name="phase"][value="' + (chosen?.phase || 'unknown') + '"]');
   if (matchingPhase) matchingPhase.checked = true;

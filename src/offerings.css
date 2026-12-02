@@ -170,3 +170,6 @@
  .aura-matrix-public #selected-system-price{margin:0 10px 10px!important;padding:11px 0 0!important}
  .aura-matrix-public #selected-system-price strong{font-size:24px}
 }
+
+/* On narrow screens the sticky row label must not obscure price hit targets. */
+@media(max-width:420px){.aura-price-matrix th:first-child{position:static;box-shadow:none}.aura-price-matrix{min-width:685px}}

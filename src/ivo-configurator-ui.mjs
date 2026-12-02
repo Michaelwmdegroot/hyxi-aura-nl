@@ -73,10 +73,11 @@ export function initIvoConfigurator({onChange,publicMode=false}){
    for(const button of overview.querySelectorAll('button[data-sku]'))button.addEventListener('click',()=>{
      const p=findIvoSku(button.dataset.sku);if(!p)return;
      const radio=phaseButtons.find(el=>el.value===p.phase);if(radio)radio.checked=true;
-     slider.max='6';slider.value=String(p.count);updateOptions(p.sku);render();
+     interacted=true;slider.max='6';slider.value=String(p.count);updateOptions(p.sku);render();
    });
  }
  let selected=null;
+ let interacted=false;
  const phaseValue=()=>phaseButtons.find(el=>el.checked)?.value||'single';
  const selectedCount=()=>Number(slider.value);
  function updateOptions(preferredSku=''){
@@ -105,6 +106,7 @@ export function initIvoConfigurator({onChange,publicMode=false}){
   $('#nominal-capacity').textContent=(9.04*count).toLocaleString('nl-NL',{maximumFractionDigits:2});
   $('#usable-capacity').textContent=(8.6*count).toLocaleString('nl-NL',{maximumFractionDigits:1})+' kWh';
   $('#stack-count').textContent=count+'× BAT-Q9';
+  if(publicMode)$('#capacity-description').textContent=count===1?'Een compacte start met ruimte om te groeien.':'Meer BAT-Q9-modules voor later gebruik van je zonnestroom.';
   $('#offer-preview-label').textContent=(phase==='single'?'1 fase':'3 fasen')+(selected?' · '+selected.inverterKw+' kW':' · omvormer kiezen');
   $('#offer-inverter').textContent=selected?selected.inverterModelReference+' · '+selected.inverterKw+' kW · technische controle vereist':'Kies een omvormer voor de exacte pakketprijs';
   const stack=$('#stack-modules');
@@ -127,11 +129,11 @@ export function initIvoConfigurator({onChange,publicMode=false}){
     button.setAttribute('aria-disabled','true');
     button.setAttribute('title','14-pakkettenreview: geen aanvragen tot technische en Odoo-vrijgave');
   }
-  onChange(selected);
+  onChange(publicMode&&!interacted?null:selected);
  }
- phaseButtons.forEach(radio=>radio.addEventListener('change',()=>{updateOptions();render();}));
- slider.addEventListener('input',()=>{updateOptions();render();});
- inverterSelect.addEventListener('change',render);
+ phaseButtons.forEach(radio=>radio.addEventListener('change',()=>{interacted=true;updateOptions();render();}));
+ slider.addEventListener('input',()=>{interacted=true;updateOptions();render();});
+ inverterSelect.addEventListener('change',()=>{interacted=true;render();});
  updateOptions();
  render();
  return {current:()=>selected};

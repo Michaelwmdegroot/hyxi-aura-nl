@@ -223,7 +223,7 @@ export async function probeProduction(fetcher = fetch) {
     priceGuideDeployed: observed['/kennis/prijs-en-installatie/'].status === 200 &&
       observed['/kennis/prijs-en-installatie/'].content.includes('<link rel="canonical" href="https://hyxi-aura.nl/kennis/prijs-en-installatie/">') &&
       observed['/kennis/prijs-en-installatie/'].content.includes('HYXI AURA prijs') &&
-      observed['/kennis/prijs-en-installatie/'].content.includes('De 14 pakketprijzen zijn gepubliceerd') &&
+      observed['/kennis/prijs-en-installatie/'].content.includes('De 48 pakketprijzen zijn gepubliceerd') &&
       observed['/kennis/prijs-en-installatie/'].content.includes('href="/offerte/"'),
     solarGuideDeployed: observed['/kennis/bestaande-zonnepanelen/'].status === 200 &&
       observed['/kennis/bestaande-zonnepanelen/'].content.includes('<link rel="canonical" href="https://hyxi-aura.nl/kennis/bestaande-zonnepanelen/">') &&
