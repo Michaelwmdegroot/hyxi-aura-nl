@@ -3,7 +3,7 @@
  * It must NEVER be treated as a compatibility-approved product catalog.
  * Only 14 rows have an actual Ivo consumer price. Everything else is null.
  */
-import {findIvoVariant,IVO_CANDIDATES,ivoSku,IVO_MASTER_ID} from './ivo-assortment-review.mjs';
+import {findIvoVariant,IVO_CANDIDATES,ivoSku,IVO_MASTER_ID} from './ivo-assortment-2026-11-30.mjs';
 export const INVERTER_MODELS=Object.freeze([
   ...[
     ['3','3','HYX-H3K-HSA2'],['3.6','36','HYX-H3K6-HSA2'],

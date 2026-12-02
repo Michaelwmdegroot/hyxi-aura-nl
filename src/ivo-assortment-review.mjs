@@ -1,94 +1,45 @@
 /**
- * IVO HYXI AURA price review: 14 proposed BAT-Q9 hardware variants.
- *
- * Source: Ivo's 14-row commercial table supplied by the website owner on
- * 2026-11-30. These rows supersede the 12-item TARGET assortment only after
- * release gates; they DO NOT supersede production prices on their own.
- *
- * IMPORTANT:
- * - Only public-facing consumer figures are committed. Supplier costs,
- *   purchasing details, profit amounts and margins are deliberately excluded.
- * - All 14 source rows said HOLD, Odoo mapping "Nog te koppelen".
- * - Gross figures are inferred to include 21% VAT from column reconciliation.
- * - Owner confirmed these new consumer prices INCLUDE standard installation.
- * - SKU names are proposed website keys, not confirmed Odoo product IDs.
- * - No installer/supplier sign-off has been supplied for these combinations.
+ * Active HYXI AURA consumer catalog, owner-supplied 2 December 2026 matrix.
+ * All 48 gross amounts are transcribed, not estimated. Technical HOLD remains;
+ * nonbinding requests only. Historical 14-row master remains separately auditable.
  */
 import { MODULES } from './product-data.mjs';
-
-export const IVO_MASTER_ID = 'TBT-HYXI-AURA-IVO-14-2026-11-30-REVIEW';
-export const IVO_MAX_BAT_Q9_MODULES = 6;
-export const IVO_CAPACITY_STEPS_KWH = Object.freeze([9,18,27,36,45,54]);
-export const IVO_VAT_BASIS_POINTS = 2100;
-export const IVO_RELEASE_GATES = Object.freeze({
-  ownerTargetAssortment: 'approved_14_replace_12',
-  priceVAT: 'inferred_21_percent_from_source',
-  standardInstallation: 'CONFIRMED_INCLUDED_BY_OWNER_2026_11_30',
-  proposedWebsiteSku: 'REVIEW',
-  odooProductMapping: 'NOT_MAPPED',
-  installerManufacturerCompatibility: 'HOLD',
-  physicalStockAndAvailability: 'HOLD',
-  publicPriceRelease: 'HOLD',
-});
-const raw = Object.freeze([
-  // phase, count of BAT-Q9, inverter kW, exact model code, consumer EUR incl 21% VAT cents
-  ['single',1,5,'HYX-H5K-HSA2',699500],
-  ['single',2,5,'HYX-H5K-HSA2',869500],
-  ['three',1,5,'HYX-H5K-HTA2',719500],
-  ['three',1,10,'HYX-H10K-HTA2',749500],
-  ['three',2,8,'HYX-H8K-HTA2',909500],
-  ['three',2,10,'HYX-H10K-HTA2',919500],
-  ['three',3,10,'HYX-H10K-HTA2',1139500],
-  ['three',3,12,'HYX-H12K-HTA2',1159500],
-  ['three',4,12,'HYX-H12K-HTA2',1389500],
-  ['three',4,15,'HYX-H15K-HTA2',1429500],
-  ['three',5,15,'HYX-H15K-HTA2',1649500],
-  ['three',5,20,'HYX-H20K-HTA2',1679500],
-  ['three',6,20,'HYX-H20K-HTA2',1899500],
-  ['three',6,30,'HYX-H30K-HTA2',1979500],
-]);
-const OLD_WEBSITE_SKUS=Object.freeze([
- 'HYX-AUR-09-050-1','HYX-AUR-18-050-1','HYX-AUR-27-050-1',
- 'HYX-AUR-36-050-1','HYX-AUR-45-050-1','HYX-AUR-54-050-1',
- 'HYX-AUR-09-100-3','HYX-AUR-18-100-3','HYX-AUR-27-100-3',
- 'HYX-AUR-36-100-3','HYX-AUR-45-100-3','HYX-AUR-54-100-3'
-]);
-export const ivoSku=(phase,count,inverterKw)=>{
-  const suffix=phase==='single'?'1':phase==='three'?'3':null;
-  if(!suffix||!Number.isInteger(count)||count<1||count>6||!Number.isInteger(inverterKw)||inverterKw<1)
-    return null;
-  return 'HYX-AUR-'+String(count*9).padStart(2,'0')+'-'+String(inverterKw*10).padStart(3,'0')+'-'+suffix;
-};
-const freezeRow=([phase,count,inverterKw,inverterModelReference,incVatCents])=>{
-  const sku=ivoSku(phase,count,inverterKw);
-  const old=OLD_WEBSITE_SKUS.includes(sku);
-  // VAT amounts are computed from Ivo's gross consumer price, not inferred
-  // from supplier costs. This reproduces the source net-sales column to cents.
-  const exVatCents=Math.round(incVatCents/1.21);
-  return Object.freeze({
-    sku,phase,phaseLabel:phase==='single'?'1 fase':'3 fasen',
-    count,moduleType:9,inverterKw,inverterModelReference,
-    advertisedKwh:count*9,
-    nominal:Math.round(MODULES[9].nominal*count*100)/100,
-    usable:Math.round(MODULES[9].usable*count*10)/10,
-    moduleWeightKg:MODULES[9].weight*count,
-    incVatCents,exVatCents,vatRate:0.21,
-    skuOrigin:old?'retain_existing_website_sku':'proposed_new_website_sku',
-    assortmentReplacement:'ivo_14_replace_current_12',
-    sourceStatus:'HOLD',odooMapping:'NOT_MAPPED',
-    priceApproval:'REVIEW',installationScope:'standard_included',
-    technicalRelease:'pending',publicPriceRelease:'HOLD',
-  });
-};
-export const IVO_CANDIDATES=Object.freeze(raw.map(freezeRow));
-export const IVO_PRICE_BY_SKU=Object.freeze(Object.fromEntries(IVO_CANDIDATES.map(v=>[v.sku,v])));
-export const IVO_RETAINED_SKUS=Object.freeze(IVO_CANDIDATES.filter(v=>v.skuOrigin==='retain_existing_website_sku').map(v=>v.sku));
-export const IVO_NEW_SKUS=Object.freeze(IVO_CANDIDATES.filter(v=>v.skuOrigin==='proposed_new_website_sku').map(v=>v.sku));
-export const IVO_RETIRED_SKUS=Object.freeze(OLD_WEBSITE_SKUS.filter(sku=>!IVO_PRICE_BY_SKU[sku]));
+import { IVO_PUBLIC_CATALOG } from './catalog-release.mjs';
+import * as previous from './ivo-assortment-2026-11-30.mjs';
+export const MATRIX_MASTER_ID='TBT-HYXI-AURA-MATRIX-48-2026-12-02-v1.0';
+export const IVO_MASTER_ID=IVO_PUBLIC_CATALOG?MATRIX_MASTER_ID:previous.IVO_MASTER_ID;
+export const IVO_MAX_BAT_Q9_MODULES=6;
+export const IVO_CAPACITY_STEPS_KWH=previous.IVO_CAPACITY_STEPS_KWH;
+export const IVO_VAT_BASIS_POINTS=2100;
+export const IVO_RELEASE_GATES=IVO_PUBLIC_CATALOG?Object.freeze({...previous.IVO_RELEASE_GATES,ownerTargetAssortment:'approved_48_owner_matrix',priceVAT:'21_percent_existing_consumer_policy',standardInstallation:'CONFIRMED_INCLUDED_BY_OWNER_2026_12_02',publicPriceRelease:'conditional_nonbinding_requests'}):previous.IVO_RELEASE_GATES;
+export const ivoSku=previous.ivoSku;
+export const MATRIX_ROWS=Object.freeze([
+ ['single',5,'HYX-H5K-HSA2',[6995,8695,10695,12995,15295,17595]],
+ ['three',5,'HYX-H5K-HTA2',[7195,8895,10995,13195,15495,17795]],
+ ['three',8,'HYX-H8K-HTA2',[7395,9095,11195,13395,15695,17995]],
+ ['three',10,'HYX-H10K-HTA2',[7495,9195,11395,13695,15995,18195]],
+ ['three',12,'HYX-H12K-HTA2',[7795,9495,11595,13895,16195,18495]],
+ ['three',15,'HYX-H15K-HTA2',[8095,9795,11995,14295,16495,18795]],
+ ['three',20,'HYX-H20K-HTA2',[8295,9995,12195,14495,16795,18995]],
+ ['three',30,'HYX-H30K-HTA2',[8995,10695,12895,15195,17495,19795]],
+].map(([phase,kw,model,amounts])=>Object.freeze({phase,kw,model,amounts:Object.freeze(amounts)})));
+export const MATRIX_CANDIDATES=Object.freeze(MATRIX_ROWS.flatMap(row=>row.amounts.map((euros,i)=>{
+ const count=i+1,sku=ivoSku(row.phase,count,row.kw),incVatCents=euros*100;
+ return Object.freeze({
+  sku,phase:row.phase,phaseLabel:row.phase==='single'?'1 fase':'3 fasen',count,moduleType:9,
+  inverterKw:row.kw,inverterModelReference:row.model,advertisedKwh:count*9,
+  nominal:Math.round(MODULES[9].nominal*count*100)/100,usable:Math.round(MODULES[9].usable*count*10)/10,
+  moduleWeightKg:MODULES[9].weight*count,incVatCents,exVatCents:Math.round(incVatCents/1.21),vatRate:.21,
+  skuOrigin:previous.findIvoSku(sku)?'retain_existing_website_sku':'proposed_new_website_sku',
+  assortmentReplacement:'owner_matrix_48_replace_14',sourceStatus:'HOLD',odooMapping:'NOT_MAPPED',
+  priceApproval:'approved_2026-12-02',installationScope:'standard_included',technicalRelease:'pending',publicPriceRelease:'conditional_request'
+ });
+})));
+export const IVO_CANDIDATES=IVO_PUBLIC_CATALOG?MATRIX_CANDIDATES:previous.IVO_CANDIDATES;
+export const IVO_PRICE_BY_SKU=Object.freeze(Object.fromEntries(IVO_CANDIDATES.map(p=>[p.sku,p])));
+export const IVO_RETAINED_SKUS=IVO_PUBLIC_CATALOG?Object.freeze(previous.IVO_CANDIDATES.map(p=>p.sku)):previous.IVO_RETAINED_SKUS;
+export const IVO_NEW_SKUS=IVO_PUBLIC_CATALOG?Object.freeze(IVO_CANDIDATES.filter(p=>!previous.findIvoSku(p.sku)).map(p=>p.sku)):previous.IVO_NEW_SKUS;
+export const IVO_RETIRED_SKUS=IVO_PUBLIC_CATALOG?Object.freeze([]):previous.IVO_RETIRED_SKUS;
 export const findIvoSku=sku=>IVO_PRICE_BY_SKU[sku]??null;
-/** A phase+capacity pair may have multiple distinct inverters: never guess. */
 export const findIvoVariants=(phase,count)=>IVO_CANDIDATES.filter(p=>p.phase===phase&&p.count===count);
-export const findIvoVariant=(phase,count,inverterKw)=>{
-  const matches=findIvoVariants(phase,count).filter(p=>p.inverterKw===inverterKw);
-  return matches.length===1?matches[0]:null;
-};
+export const findIvoVariant=(phase,count,inverterKw)=>findIvoVariants(phase,count).find(p=>p.inverterKw===inverterKw)??null;
