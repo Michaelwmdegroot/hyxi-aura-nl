@@ -7,6 +7,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {IVO_CANDIDATES} from '../src/ivo-assortment-review.mjs';
 import {ivoFaqs} from '../src/ivo-faqs.mjs';
 import {euro} from '../src/assortment-prices.mjs';
+import {priceMatrixHtml} from '../src/aura-price-matrix.mjs';
 
 const paths=['index.html','modellen/index.html','offerte/index.html',
  'kennis/hoeveel-kwh-nodig/index.html','kennis/uitbreiden/index.html',
@@ -49,6 +50,26 @@ const publicCopy = (input) => input
  .replaceAll('De actuele totaalprijs inclusief toepasselijke btw en werkzaamheden volgt uit een schriftelijk aanbod van Thuisbatterij Team.','De actuele pakketprijzen inclusief 21% btw en standaardinstallatie staan op de modellenpagina. Eventueel afwijkend installatiewerk volgt uit een schouw.')
  .replaceAll('Een consumentenverkoopprijs inclusief toepasselijke btw en montage moet schriftelijk worden bevestigd; daarom tonen we geen onbevestigde webprijs.','De gepubliceerde pakketprijs omvat 21% btw en standaardinstallatie; eventuele afwijkende werkzaamheden bespreken we na een schouw.')
  .replaceAll('Een online vanafbedrag zegt zonder exacte pakketinhoud weinig over een aangesloten systeem.','Kies daarom de exacte combinatie van fase, BAT-Q9-modules en omvormermodel voordat je prijzen vergelijkt.');
+
+const matrixCopy=input=>input
+ .replace(/\b14 (?=(?:geprijsde|aangeboden|BAT-Q9|HYXI AURA|systeemvarianten|configuraties|pakketprijzen|prijsvarianten|consumentenprijzen|AURA-pakketten|uitvoeringen|gepubliceerde))/gi,'48 ')
+ .replace(/\b[Vv]eertien\b/g,m=>m[0]==='V'?'Achtenveertig':'achtenveertig')
+ .replaceAll('<strong>14</strong>','<strong>48</strong>')
+ .replaceAll('9/18/27 kWh','9–54 kWh')
+ .replaceAll('9/18 kWh','9–54 kWh')
+ .replaceAll('9 of 18 kWh','9 tot 54 kWh')
+ .replaceAll('1–2 BAT-Q9-modules bij 1 fase en 1–6 modules bij 3 fasen','1–6 BAT-Q9-modules bij beide fasen')
+ .replaceAll('1 of 2 modules (1 fase), 1 tot 6 modules (3 fasen)','1 tot 6 modules bij beide fasevarianten')
+ .replaceAll('Alle vijf pakketten bevatten BAT-Q9-modules','Alle 48 configuraties bevatten BAT-Q9-modules')
+ .replaceAll('de vijf door ons aangeboden BAT-Q9-pakketten','de 48 door ons aangeboden BAT-Q9-configuraties')
+ .replaceAll('5 BAT-Q9-pakketten','48 BAT-Q9-configuraties')
+ .replaceAll('vijf HYXI AURA-pakketten','48 HYXI AURA-configuraties')
+ .replaceAll('in vijf pakketten','in 48 configuraties')
+ .replaceAll('een vaste omvormer','een passende omvormer')
+ .replaceAll('3 fasen met 10 kW en 9–54 kWh','3 fasen met 5–30 kW en 9–54 kWh')
+ .replaceAll('1 fase met 5 kW (9–54 kWh); bij 3 fasen 5–30 kW (9–54 kWh).','1 fase met 5 kW of 3 fasen met 5–30 kW, beide met 9–54 kWh.')
+ .replaceAll('Vijf BAT-Q9-pakketten met back-up','48 BAT-Q9-configuraties met back-up')
+ .replaceAll('<span class="knowledge-symbol" aria-hidden="true">5</span>','<span class="knowledge-symbol" aria-hidden="true">48</span>');
 
 export async function renderIvoStageHtml({publicMode=false}={}){
  if(!publicMode&&(process.env.NODE_ENV!=='test'||process.env.VITE_AURA_IVO_FOURTEEN!=='true'))
@@ -123,7 +144,8 @@ export async function renderIvoStageHtml({publicMode=false}={}){
     return header+htmlCards;
    }).join('');
    html=html.replace(/<div class="package-options"[^>]*>[\s\S]*?<\/div>/,
-    '<div class="package-options" role="group" aria-label="14 BAT-Q9-configuraties">'+cards+'</div>');
+    publicMode?'<div class="package-options matrix-scroll" role="region" aria-label="Alle HYXI AURA pakketprijzen" tabindex="0">'+priceMatrixHtml({interactive:true})+'</div>':'<div class="package-options" role="group" aria-label="14 BAT-Q9-configuraties">'+cards+'</div>');
+   if(publicMode)html=html.replace(/<h3 id="package-overview-title">[\s\S]*?<\/h3>/,'<h3 id="package-overview-title">48 systeemvarianten. Helder naast elkaar.</h3>').replace(/(<div class="package-overview-head">[\s\S]*?<\/div>)<p>[\s\S]*?<\/p>/,'$1<p>Selecteer een prijs om je systeem samen te stellen. Op mobiel kun je de tabel opzij schuiven.</p>');
    html=html.replace('id="module-count" type="range" min="1" max="2"','id="module-count" type="range" min="1" max="6"');
    html=html.replace('</html>','</html>'); // no sitemap or live links touched
    html=html.replace('</head>','<style>.ivo-review-disabled-cta{pointer-events:none;opacity:.62;cursor:not-allowed!important}.ivo-inverter-picker{display:grid;gap:7px;margin:17px 0;min-width:0}@media(max-width:700px){.aura-ivo-preview .ivo-inverter-picker{order:5;margin-top:8px}.aura-ivo-preview .config-facts{order:6}.aura-ivo-preview .config-cta{order:7}.aura-ivo-preview .config-cta-note{order:8}}.ivo-inverter-picker label{font-size:13px;font-weight:760}.ivo-inverter-picker select{width:100%;padding:13px 15px;border:1px solid #cfd8d0;border-radius:12px;background:white}.ivo-inverter-picker p{font-size:12px}.aura-ivo-preview .package-option{min-height:112px}.aura-ivo-preview .package-phase-heading{grid-column:1/-1;font-size:13px;margin:20px 0 2px;padding:8px 0;border-bottom:1px solid #e6e9e3}.aura-ivo-preview .staged-price-detail{grid-column:1/-1;border-top:1px solid #e7ede7;margin:12px;padding:12px 0;font-size:13px}@media(max-width:700px){.aura-ivo-preview .staged-price-detail{font-size:12px}}</style></head>');
@@ -137,7 +159,12 @@ export async function renderIvoStageHtml({publicMode=false}={}){
     trs+'</tbody></table></div></section>';
    const anchor='<div class="intro-band topic-intro">';
    if(!html.includes(anchor))throw Error('Missing model insert anchor');
-   html=html.replace(anchor,block+anchor);
+   if(publicMode){
+    const matrix='<section class="section topic-anchor" id="ivo-fourteen-comparison"><h2>48 BAT-Q9-configuraties met exacte omvormer</h2><p>Vergelijk opslag en omvormervermogen. Alle prijzen inclusief 21% btw en standaardinstallatie. Technische controle vereist; aanvragen zijn vrijblijvend.</p><div class="matrix-scroll" role="region" aria-label="HYXI AURA prijsmatrix" tabindex="0">'+priceMatrixHtml()+'</div><p>Kies een prijs voor een vrijblijvende offerteaanvraag. Op mobiel kun je de tabel opzij schuiven.</p></section>';
+    html=html.replace(/<section class="section topic-anchor" id="ivo-fourteen-comparison">[\s\S]*?<\/section>/,'');
+    html=html.replace(anchor,matrix+anchor);
+    if(!html.includes('/src/offerings.css'))html=html.replace('</head>','<link rel="stylesheet" href="/src/offerings.css"></head>');
+   }else html=html.replace(anchor,block+anchor);
   } else if(path==='offerte/index.html'){
    html=html.replace('<form id="quoteForm">','<form id="quoteForm" data-ivo-review="hold">');
    html=html.replace('<p id="check-prefill-note"', '<p class="quote-scope-note">De nieuwe 14-SKU-configurator is een niet-publieke preview. Geen echte offerteaanvragen mogelijk. '+scope+'</p><p id="check-prefill-note"');
@@ -164,16 +191,17 @@ export async function renderIvoStageHtml({publicMode=false}={}){
       .replaceAll('Vergelijk 1 fase met 5 kW en 3 fasen met 10 kW.','Vergelijk 1 fase met 5 kW en 3 fasen met 5–30 kW.')
       .replaceAll('1 fase met 5 kW (9/18 kWh); bij 3 fasen 10 kW (9/18/27 kWh).','1 fase met 5 kW (9/18 kWh); bij 3 fasen 5–30 kW (9–54 kWh).');
     if(path==='offerte/index.html'){
+      html=html.replace(/(<select id="moduleCount"[^>]*>)[\s\S]*?(<\/select>)/,'$1'+Array.from({length:6},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)*9+' kWh</option>').join('')+'$2');
       html=html.replace(/<p class="field-hint">[\s\S]*?<\/p>/,'<p class="field-hint">Kies 1 fase (9 of 18 kWh) of 3 fasen (9–54 kWh) en het exacte omvormermodel. Weet je je aansluiting niet? Neem contact op voor advies. Technische geschiktheid en leverbaarheid worden vooraf gecontroleerd.</p>');
     }
   }
-  await writeFile(file,publicMode?publicCopy(html):html);
+  await writeFile(file,publicMode?matrixCopy(publicCopy(html)):html);
  }
  if(publicMode){
   for(const path of ["kennis/prijs-en-installatie/index.html","vergelijken/index.html","vergelijken/hyxi-aura-vs-sigenergy/index.html","vergelijken/hyxi-aura-vs-alphaess/index.html","vergelijken/hyxi-aura-vs-tesla-powerwall/index.html","vergelijken/hyxi-aura-vs-enphase/index.html","vergelijken/hyxi-aura-vs-huawei/index.html","vergelijken/hyxi-aura-vs-byd/index.html","vergelijken/hyxi-aura-vs-solaredge/index.html","vergelijken/hyxi-aura-vs-ecoflow/index.html","vergelijken/hyxi-aura-vs-sessy/index.html","hyxi-power/index.html","kennis/noodstroom/index.html","kennis/installatiecheck/index.html","kennis/bestaande-zonnepanelen/index.html","kennis/salderingsregeling-2027/index.html","kennis/btw-subsidie/index.html","kennis/dynamisch-energiecontract/index.html","kennis/buiten-plaatsen/index.html","kennis/app-monitoring/index.html"]){
     const file=new URL('../'+path,import.meta.url);
     const source=await readFile(file,'utf8');
-    const updated=publicCopy(source);
+    const updated=matrixCopy(publicCopy(source));
     if(updated!==source)await writeFile(file,updated);
   }
  }
