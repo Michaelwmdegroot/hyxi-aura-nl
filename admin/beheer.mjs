@@ -426,6 +426,9 @@ async function openDetail(requestId){
       ['Gekozen pakket',r.selection?.sku||'Onbekend / historische aanvraag'],
       ['Pakketstatus',!r.selection?'Onbekend':r.selection.assortmentStatus==='new_candidate'?'Technische vrijgave vereist':'Bestaande referentie'],
       ['Goedgekeurde pakketprijs',r.selection?.priceLabel||'Niet vastgesteld'],
+      ['Exact omvormermodel',r.selection?.inverterModelReference||'Niet gespecificeerd'],
+      ['Omvormervermogen',r.selection?.inverterKw?String(r.selection.inverterKw)+' kW':'Niet gespecificeerd'],
+      ['Prijsmasterversie',r.selection?.priceMasterId||'Historische prijsmaster'],
       ['Aanvraagtype',r.requestType==='quote'?'Offerteaanvraag':'Adviesaanvraag'],
       ['Aanvullende wensen',r.projectDetails||'Niet opgegeven'],
     ]);

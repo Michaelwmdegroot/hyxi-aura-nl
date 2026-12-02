@@ -8,10 +8,13 @@ import { randomUUID } from 'node:crypto';
 import http from 'node:http';
 import { createApp } from '../server/app.mjs';
 import { loadConfig } from '../server/config.mjs';
+import { IVO_PUBLIC_CATALOG } from '../src/catalog-release.mjs';
+import { IVO_MASTER_ID } from '../src/ivo-assortment-review.mjs';
 
 const sample = () => ({
   fullName: 'Test Bewoner', email: 'bewoner@example.test', phone: '0612345678', city: 'Leiden', postcode: '1234 AB', consent: true,
-  profile: { solar: 'yes', annualUsage: 4200, goal: 'solar', phase: 'three', moduleType: 9, moduleCount: 2 },
+  profile: { solar: 'yes', annualUsage: 4200, goal: 'solar', phase: 'three', moduleType: 9, moduleCount: 2,
+    ...(IVO_PUBLIC_CATALOG?{offerPhase:'three',catalogVersion:IVO_MASTER_ID,selectedSku:'HYX-AUR-18-100-3',inverterKw:10,inverterModelReference:'HYX-H10K-HTA2'}:{}) },
   attribution: { utm_source: 'test', utm_medium: 'qa', utm_campaign: 'aura' }, website: '',
 });
 const settings = extra => loadConfig({
@@ -71,6 +74,28 @@ test('valid lead is confirmed only after the configured recipient accepts it', a
   assert.doesNotMatch(JSON.stringify(receipt), /bewoner|1234AB|0612345678/);
 });
 
+test('unconfigured advice remains a real unpriced CRM and sales inquiry, without a fabricated inverter', async t => {
+  const f=await fixture(t,{ env:{SALES_NOTIFICATION_TO:'sales@example.test'}, sendMail:async mail=>({accepted:[mail.to]}) });
+  const body=sample();
+  body.profile={solar:'yes',annualUsage:null,goal:'backup',phase:'single',moduleType:9,moduleCount:1,adviceUnconfigured:true};
+  const response=await f.post(body);
+  assert.equal(response.status,IVO_PUBLIC_CATALOG?201:422);
+  if(!IVO_PUBLIC_CATALOG)return;
+  const receipt=await response.json();
+  assert.match(receipt.requestId,/^AURA-[a-f0-9-]{36}$/);
+  assert.equal(f.calls.length,2);
+  assert.equal(f.calls[0].subject,'Test Bewoner | Leiden');
+  assert.match(f.calls[0].text,/Geen pakket gekozen/);
+  assert.match(f.calls[0].text,/Pakketprijs: niet vastgesteld/);
+  assert.doesNotMatch(f.calls[0].text,/Goedgekeurde pakketprijs|HYX-H[0-9]+K-/);
+  assert.match(f.calls[1].text,/Geen pakket gekozen/);
+  assert.match(f.calls[1].text,/Omvormer: Nog te bepalen/);
+  assert.doesNotMatch(f.calls[1].text,/Goedgekeurde pakketprijs|HYX-H[0-9]+K-/);
+  const forged=sample();
+  forged.profile={...body.profile,selectedSku:'HYX-AUR-09-050-1'};
+  assert.equal((await f.post(forged)).status,422,'General advice cannot smuggle an SKU claim');
+});
+
 test('configured sales notification sends once for advice and quote without duplicating the CRM mail', async t => {
   const f = await fixture(t, {
     env: { SALES_NOTIFICATION_TO: 'sales@example.test' },
@@ -84,7 +109,7 @@ test('configured sales notification sends once for advice and quote without dupl
   assert.equal(f.calls[1].to, 'sales@example.test');
   assert.equal(f.calls[1].subject, 'Nieuwe HYXI AURA lead | Test Bewoner | Leiden');
   assert.match(f.calls[1].text, /Telefoonnummer: 0612345678/);
-  assert.match(f.calls[1].text, /Gekozen HYXI AURA-pakket: 18 kWh · 3 fasen · 10 kW omvormer · 2 × BAT-Q9/);
+  assert.match(f.calls[1].text, IVO_PUBLIC_CATALOG?/Gekozen HYXI AURA-pakket: 18 kWh · 3 fasen · HYX-H10K-HTA2 · 10 kW · 2 × BAT-Q9/:/Gekozen HYXI AURA-pakket: 18 kWh · 3 fasen · 10 kW omvormer · 2 × BAT-Q9/);
   assert.match(f.calls[1].text, /Volg de aanvraag op via de bestaande Odoo-leadroute/);
   const quote = await f.post({ ...sample(), intent: 'quote', city: 'Haarlem' });
   assert.equal(quote.status, 201);

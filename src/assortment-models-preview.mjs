@@ -1,9 +1,10 @@
 /** Public portfolio comparison, preserving explicit technical-review status of seven candidates. */
 import {PACKAGE_CANDIDATES} from './assortment-registry.mjs';
+import { IVO_PUBLIC_CATALOG } from './catalog-release.mjs';
 import {priceForSku,euro} from './assortment-prices.mjs';
 if(true && document.body.classList.contains('topic-guide')){
   const anchor=document.querySelector('.topic-notice');
-  if(anchor && location.pathname==='/modellen/' && !document.getElementById('staging-twaalf-pakketten')){
+  if(!IVO_PUBLIC_CATALOG && import.meta.env.VITE_AURA_IVO_FOURTEEN !== 'true' && anchor && location.pathname==='/modellen/' && !document.getElementById('staging-twaalf-pakketten')){
     const section=document.createElement('section');
     section.className='section topic-anchor';
     section.id='staging-twaalf-pakketten';

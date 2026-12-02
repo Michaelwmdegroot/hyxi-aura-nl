@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { resolve, relative, extname, sep } from 'node:path';
+import { IVO_PUBLIC_CATALOG } from '../src/catalog-release.mjs';
+import { ivoFaqs } from '../src/ivo-faqs.mjs';
 import { faqs, sourceUrls } from '../src/product-data.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -122,7 +124,7 @@ const entities = jsonLd.flatMap(item => item['@graph'] || [item]);
 const faq = entities.find(item => item['@type'] === 'FAQPage');
 ensure(Boolean(faq), 'Home: FAQPage structured data is present');
 if (faq) {
-  const expected = faqs.map(item => ({ question: item.question, answer: item.answer }));
+  const expected = (IVO_PUBLIC_CATALOG?ivoFaqs:faqs).map(item => ({ question: item.question, answer: item.answer }));
   const actual = faq.mainEntity?.map(item => ({ question: item.name, answer: item.acceptedAnswer?.text }));
   try { assert.deepEqual(actual, expected); ensure(true, 'FAQ source matches JSON-LD'); } catch { ensure(false, 'FAQ source and JSON-LD have diverged'); }
   const visible = [...home.matchAll(/<details\b[^>]*>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>\s*<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map(match => ({ question: text(match[1]), answer: text(match[2]) }));

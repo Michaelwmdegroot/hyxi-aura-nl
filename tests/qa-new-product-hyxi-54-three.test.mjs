@@ -14,8 +14,10 @@ import {loadConfig} from '../server/config.mjs';
 import {findCandidate} from '../src/assortment-registry.mjs';
 import {priceForSku,euro} from '../src/assortment-prices.mjs';
 import {validateLead} from '../server/validation.mjs';
+import {IVO_PUBLIC_CATALOG} from '../src/catalog-release.mjs';
+import {IVO_MASTER_ID,findIvoSku} from '../src/ivo-assortment-review.mjs';
 
-const SKU='HYX-AUR-54-100-3';
+const SKU=IVO_PUBLIC_CATALOG?'HYX-AUR-54-200-3':'HYX-AUR-54-100-3';
 const lead={
   intent:'quote',
   fullName:'QA TEST NIET OPVOLGEN',
@@ -28,27 +30,28 @@ const lead={
   projectDetails:'QA TEST HYXI 54 kWh 3 fasen; fictieve gegevens; NIET OPVOLGEN',
   profile:{
     solar:'planned',annualUsage:4000,goal:'backup',phase:'three',
-    offerPhase:'three',moduleType:9,moduleCount:6
+    offerPhase:'three',moduleType:9,moduleCount:6,
+    ...(IVO_PUBLIC_CATALOG?{catalogVersion:IVO_MASTER_ID,selectedSku:SKU,inverterKw:20,inverterModelReference:'HYX-H20K-HTA2'}:{})
   }
 };
 
 test('new six-module 3-phase product has correct immutable SKU, 10 kW inverter, capacity, price and technical HOLD',()=>{
- const pack=findCandidate('three',6);
+ const pack=IVO_PUBLIC_CATALOG?findIvoSku(SKU):findCandidate('three',6);
  assert.equal(pack.sku,SKU);
- assert.equal(pack.inverterModelReference,'HYX-H10K-HTA2');
- assert.equal(pack.inverterKw,10);
+ assert.equal(pack.inverterModelReference,IVO_PUBLIC_CATALOG?'HYX-H20K-HTA2':'HYX-H10K-HTA2');
+ assert.equal(pack.inverterKw,IVO_PUBLIC_CATALOG?20:10);
  assert.equal(pack.count,6);
  assert.equal(pack.advertisedKwh,54);
  assert.equal(pack.nominal,54.24);
  assert.equal(pack.usable,51.6);
  assert.equal(pack.moduleWeightKg,474);
- assert.equal(pack.assortmentStatus,'new_candidate');
+ assert.equal(IVO_PUBLIC_CATALOG?pack.sourceStatus:pack.assortmentStatus,IVO_PUBLIC_CATALOG?'HOLD':'new_candidate');
  assert.equal(pack.technicalRelease,'pending','commercial price approval is NOT installer technical signoff');
- const price=priceForSku(SKU);
- assert.equal(price.exVatCents,1309900);
- assert.equal(price.incVatCents,1584979);
+ const price=IVO_PUBLIC_CATALOG?pack:priceForSku(SKU);
+ assert.equal(price.exVatCents,IVO_PUBLIC_CATALOG?1569835:1309900);
+ assert.equal(price.incVatCents,IVO_PUBLIC_CATALOG?1899500:1584979);
  assert.equal(price.installationScope,'standard_included');
- assert.equal(euro(price.incVatCents),'€ 15.849,79');
+ assert.equal(euro(price.incVatCents),IVO_PUBLIC_CATALOG?'€ 18.995,00':'€ 15.849,79');
  assert.equal(validateLead(lead).success,true);
  assert.equal(validateLead({...lead,profile:{...lead.profile,moduleCount:7}}).success,false);
  assert.equal(validateLead({...lead,profile:{...lead.profile,moduleType:7}}).success,false);
@@ -94,8 +97,8 @@ test('one isolated HTTP quote is accepted and routes identical SKU/price and TEC
  for(const to of ['odoo@example.test','sales@example.test']){
    const message=deliveries.find(m=>m.to===to);
    assert.ok(message,'expected independent destination '+to);
-   assert.match(message.text,/HYX-AUR-54-100-3/);
-   assert.ok(message.text.includes('€ 15.849,79'));
+   assert.ok(message.text.includes(SKU));
+   assert.ok(message.text.includes(IVO_PUBLIC_CATALOG?'€ 18.995,00':'€ 15.849,79'));
    assert.ok(message.text.includes('standaardinstallatie'));
    assert.ok(message.text.includes('TECHNISCHE HOLD'));
    assert.doesNotMatch(message.text,/technisch goedgekeurd|direct leverbaar/i);
@@ -104,5 +107,5 @@ test('one isolated HTTP quote is accepted and routes identical SKU/price and TEC
  assert.equal(replay.status,200,'same idempotency key returns old receipt');
  assert.equal((await replay.json()).requestId,receipt.requestId);
  assert.equal(deliveries.length,2,'no duplicate CRM or sales message');
- console.log('PASS isolated QA '+SKU+': 54.24 kWh nominal / 51.6 kWh usable; EUR 15849.79 incl standard installation; technical HOLD; exactly two synthetic notifications; idempotency.');
+ console.log('PASS isolated QA '+SKU+': 54.24 kWh nominal / 51.6 kWh usable; exact SKU price and standard installation; technical HOLD; two fake notifications; idempotency.');
 });

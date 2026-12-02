@@ -4,6 +4,7 @@ import {loadConfig} from '../server/config.mjs';
 import {validateLead} from '../server/validation.mjs';
 import {PACKAGE_CANDIDATES} from '../src/assortment-registry.mjs';
 import {APPROVED_PRICES} from '../src/assortment-prices.mjs';
+import {IVO_PUBLIC_CATALOG} from '../src/catalog-release.mjs';
 
 const lead=p=>({
  fullName:'Fictieve Releasecontrole',email:'qa-release@example.test',
@@ -17,10 +18,12 @@ test('public launch cannot set a technical installation-approval status from vis
    process.env.NODE_ENV='production';
    for(const p of PACKAGE_CANDIDATES){
      const result=validateLead(lead(p));
-     assert.equal(result.success,true,p.sku+' non-binding interest');
-     assert.equal(result.data.profile.moduleCount,p.count);
-     assert.equal(result.data.profile.offerPhase,p.phase);
-     assert.equal(Object.hasOwn(result.data.profile,'technicalRelease'),false);
+     assert.equal(result.success,!IVO_PUBLIC_CATALOG,p.sku+' old product selection must fail closed in 14-SKU mode');
+     if(result.success){
+       assert.equal(result.data.profile.moduleCount,p.count);
+       assert.equal(result.data.profile.offerPhase,p.phase);
+       assert.equal(Object.hasOwn(result.data.profile,'technicalRelease'),false);
+     }
      assert.equal(p.assortmentStatus==='new_candidate',p.technicalRelease==='pending');
    }
  }finally{if(prior===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=prior;}

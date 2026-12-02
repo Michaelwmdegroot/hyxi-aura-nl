@@ -10,6 +10,7 @@ import {createApp} from '../server/app.mjs';
 import {loadConfig} from '../server/config.mjs';
 import {PACKAGE_CANDIDATES} from '../src/assortment-registry.mjs';
 import {priceForSku,euro} from '../src/assortment-prices.mjs';
+import {IVO_PUBLIC_CATALOG} from '../src/catalog-release.mjs';
 
 test('12 isolated HTTP lead submissions preserve correct system SKU, VAT-inclusive standard-installation price and existing CRM/sales routing',async t=>{
   const before=process.env.AURA_TWELVE_PACKAGES_ENABLED,previousNode=process.env.NODE_ENV;
@@ -50,6 +51,11 @@ test('12 isolated HTTP lead submissions preserve correct system SKU, VAT-inclusi
     const reply=await fetch(base+'/api/leads',{method:'POST',headers:{
       'Content-Type':'application/json',Origin:'https://hyxi-aura.nl',Cookie:cookie,
       'X-CSRF-Token':csrf,'Idempotency-Key':randomUUID()},body:JSON.stringify(payload)});
+    if(IVO_PUBLIC_CATALOG){
+      assert.equal(reply.status,422,pack.sku+' outdated explicit selection must fail closed');
+      assert.equal(messages.length,0,'Old HTML must not generate a mispriced CRM or sales email');
+      continue;
+    }
     assert.equal(reply.status,201,pack.sku+': '+await reply.text().catch(()=>'')); 
     const pair=messages.splice(0);
     assert.equal(pair.length,2,pack.sku+' should emit CRM and sales notifications exactly once');

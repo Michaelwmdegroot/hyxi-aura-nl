@@ -6,6 +6,7 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 import { findCandidate } from '../../src/assortment-registry.mjs';
 import {priceForSku,euro} from '../../src/assortment-prices.mjs';
+import {findIvoSku,IVO_MASTER_ID} from '../../src/ivo-assortment-review.mjs';
 const prefix = '/api/beheer';
 const cookieSession = 'aura_beheer_session';
 const cookieCsrf = 'aura_beheer_csrf';
@@ -199,10 +200,12 @@ export function mountAdminRoutes(app,{adminStore,config,now=Date.now}) {
     try{
       const lead=await adminStore.getLead(req.beheerUser,req.params.requestId);
       const p=lead.profile||{};
-      const pack=findCandidate(p.offerPhase||p.phase,p.moduleCount);
-      const price=pack?priceForSku(pack.sku):null;
+      const pack=p.selectedSku?findIvoSku(p.selectedSku):findCandidate(p.offerPhase||p.phase,p.moduleCount);
+      const snapshot=p.selectionSnapshot?.sku===p.selectedSku?p.selectionSnapshot:null;
+      const price=snapshot||(pack?(p.selectedSku?pack:priceForSku(pack.sku)):null);
       res.json({ok:true,lead:{...lead,selection:pack?{
-        sku:pack.sku,assortmentStatus:pack.assortmentStatus,
+        sku:pack.sku,assortmentStatus:p.selectedSku?'new_candidate':pack.assortmentStatus,
+        ...(p.selectedSku?{inverterModelReference:price?.inverterModelReference||pack.inverterModelReference,inverterKw:price?.inverterKw||pack.inverterKw,priceMasterId:snapshot?.masterId||IVO_MASTER_ID}:{}),
         priceLabel:price?euro(price.incVatCents)+' incl. 21% btw en standaardinstallatie':null,
       }:null}});
     }

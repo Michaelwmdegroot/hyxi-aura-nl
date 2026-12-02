@@ -15,6 +15,85 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  unit-regression-shards:
+    name: 14-SKU isolated unit regression shard ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      NODE_ENV: production
+      CI: 'true'
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Run every unit file individually with a bounded open-handle diagnostic
+        shell: bash
+        run: |
+          mapfile -t files < <(find tests -maxdepth 1 -name '*.test.mjs' -type f | sort)
+          failures=0
+          for i in "${!files[@]}"; do
+            if (( i % 8 != SHARD )); then continue; fi
+            echo "::group::${files[i]}"
+            timeout --signal=TERM --kill-after=5s 90s node --test --test-force-exit "${files[i]}" || failures=1
+            echo "::endgroup::"
+          done
+          exit "$failures"
+
+  all-unit-diagnostic:
+    name: 14-SKU full unit and API regression with forced teardown diagnostic
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      NODE_ENV: production
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Run every unit and API assertion and report failures despite lingering test handles
+        run: node --test --test-force-exit tests/*.test.mjs
+
+  release-focused-unit:
+    name: Release 14-SKU public HTML, catalog and read-only probe units
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      NODE_ENV: production
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Test release catalog, HTML and probe deterministically
+        run: node --test tests/assortiment-publiek.test.mjs tests/offer-catalog-integrity.test.mjs tests/seo-longtail-phase2.test.mjs tests/probe-production.test.mjs
+      - run: npm run check
+
   verify:
     name: Production build, API and browser journey
     runs-on: ubuntu-24.04
@@ -211,6 +290,8 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci --no-audit --no-fund
+      - name: Run legacy twelve-package regression against its historical switch
+        run: sed -i 's/IVO_PUBLIC_CATALOG = true/IVO_PUBLIC_CATALOG = false/' src/catalog-release.mjs
       - name: Build isolated twelve-package frontend
         run: npm run build
       - name: Prepare Chromium
@@ -223,6 +304,22 @@ jobs:
       - name: Verify all twelve candidates in responsive preview without sending mail
         run: node tests/assortment-preview-browser.mjs
 
+      - name: Build private Ivo 14-SKU price review (never deployed)
+        run: node scripts/ivo-build-review.mjs
+
+      - name: Check exact 3-dimensional Ivo SKU/price selection on desktop and mobile
+        run: node tests/ivo-review-browser.mjs
+
+      - name: Upload private Ivo catalog review and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ivo-14-price-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ivo-assortment-review/
+          if-no-files-found: ignore
+          retention-days: 14
+          include-hidden-files: false
+
       - name: Upload twelve-package desktop/mobile visual approval evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -232,3 +329,69 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
           include-hidden-files: false
+
+  ivo-fourteen-review:
+    name: Ivo 14-SKU exact inverter and price (isolated noindex)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    env:
+      CI: 'true'
+      NODE_ENV: test
+      VITE_AURA_IVO_FOURTEEN: 'true'
+      AURA_IVO_FOURTEEN_ENABLED: 'true'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Preserve isolated legacy-gate behavior in this review job
+        run: sed -i 's/IVO_PUBLIC_CATALOG = true/IVO_PUBLIC_CATALOG = false/' src/catalog-release.mjs
+      - name: Build private noindex 14-product catalog and pages
+        run: npm run build
+      - name: Verify all exact SKU/price selections via isolated API
+        run: node --test tests/ivo-request-integration.test.mjs
+      - name: Prepare Chromium
+        run: |
+          if [ -x /usr/bin/google-chrome ]; then
+            echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/google-chrome" >> "$GITHUB_ENV"
+          else
+            npx --no-install playwright install --with-deps chromium
+          fi
+      - name: Verify homepage, models and quote 14-SKU responsive (without customer submission)
+        run: node tests/ivo-fullsite-browser.mjs
+      - name: Upload 14-SKU isolated review screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ivo-site-preview-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ivo-fullsite-review/
+          if-no-files-found: ignore
+          retention-days: 14
+          include-hidden-files: false
+
+  ivo-conditional-candidate:
+    name: Conditional public catalog build and 28 isolated requests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Assert real production release switch is enabled
+        run: grep -F 'IVO_PUBLIC_CATALOG = true' src/catalog-release.mjs
+      - name: Build conditional indexable public catalog
+        run: npm run build
+      - name: Check public static pages
+        run: npm run check
+      - name: Verify 14 advice and 14 quote requests with fake SMTP
+        run: node --test tests/ivo-conditional-release.test.mjs

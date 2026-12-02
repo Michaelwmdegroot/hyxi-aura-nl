@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validateLead} from '../server/validation.mjs';
 import {PACKAGE_CANDIDATES,findCandidate} from '../src/assortment-registry.mjs';
+import {IVO_PUBLIC_CATALOG} from '../src/catalog-release.mjs';
 
 const base={
  fullName:'Fictieve Tester',email:'staging@example.test',phone:'0612345678',
@@ -19,7 +20,7 @@ test('all twelve owner-approved SKUs accept a non-binding advice enquiry without
  try{
    process.env.NODE_ENV='production';
    for(const p of PACKAGE_CANDIDATES){
-     assert.equal(validateLead(candidate(p.phase,p.count)).success,true,p.sku);
+     assert.equal(validateLead(candidate(p.phase,p.count)).success,!IVO_PUBLIC_CATALOG,p.sku+' stale selection must be rejected when the new catalog is live');
      assert.equal(findCandidate(p.phase,p.count).assortmentStatus,
        p.count<=(p.phase==='single'?2:3)?'existing_reference':'new_candidate');
      if(p.assortmentStatus==='new_candidate'){

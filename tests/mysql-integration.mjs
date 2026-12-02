@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { createApp } from '../server/app.mjs';
+import { IVO_MASTER_ID } from '../src/ivo-assortment-review.mjs';
 import { loadConfig } from '../server/config.mjs';
 import { applyInitialMigration } from '../scripts/db-migrate.mjs';
 import { applyNotificationMigration } from '../scripts/db-notification-migrate.mjs';
@@ -33,6 +34,9 @@ const sample = name => ({
   profile: {
     solar: 'planned', annualUsage: 4200, goal: 'backup', phase: 'three',
     moduleType: 9, moduleCount: 2,
+    offerPhase: 'three', catalogVersion: IVO_MASTER_ID,
+    selectedSku: 'HYX-AUR-18-100-3', inverterKw: 10,
+    inverterModelReference: 'HYX-H10K-HTA2',
   },
   attribution: { utm_source: 'ci', utm_medium: 'test' },
 });

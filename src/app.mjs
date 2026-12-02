@@ -1,8 +1,12 @@
 import './ads-consent.mjs';
 import { configuration, decimal, STAGED_PACKAGES } from './configurator-model.mjs';
 import {priceForSku,euro} from './assortment-prices.mjs';
+import {initIvoConfigurator} from './ivo-configurator-ui.mjs';
 // Public discovery is owner-approved; seven new installations remain technical-review only.
-const previewTwelve = true;
+import { IVO_PUBLIC_CATALOG } from './catalog-release.mjs';
+import { IVO_MASTER_ID } from './ivo-assortment-review.mjs';
+const previewIvo = IVO_PUBLIC_CATALOG || import.meta.env.VITE_AURA_IVO_FOURTEEN === 'true';
+const previewTwelve = !previewIvo;
 import { energyScenario } from './energy-model.mjs';
 import { mountFallbackScene } from './fallback-scene.mjs';
 import { getCampaignAttribution } from './campaign-attribution.mjs';
@@ -23,6 +27,8 @@ document.querySelectorAll('.config-quote-link, [data-quote-link]').forEach(link 
 });
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="/icons.svg#${name}"></use></svg>`;
 let chosen = configuration();
+// Shared with the request dialog: assign from the active catalog branch below.
+let updateConfiguration=()=>{};
 let mode = 'solar';
 let batteryEnabled = true;
 let scene = null;
@@ -109,7 +115,8 @@ if ('IntersectionObserver' in window) {
 } else startScene();
 
 
-// Explicit staging-only build opt-in; default public build retains exactly five packages.
+// Current public 12-SKU mode and gated 14-SKU review are never active together.
+if (!previewIvo) {
 if (previewTwelve) {
   document.documentElement.classList.add('aura-twelve-preview');
   const selectedPrice=document.createElement('p');
@@ -179,7 +186,7 @@ if (previewTwelve) {
   note.textContent='De twaalf getoonde systeemprijzen zijn door Thuisbatterij Team vastgesteld. Voor zeven nieuwe opstellingen geldt een technische beoordeling vóór bevestiging van de installatie. Alle bedragen zijn inclusief 21% btw en standaardinstallatie. Afwijkend of extra installatiewerk wordt na de schouw afzonderlijk besproken; definitieve geschiktheid en beschikbaarheid worden gecontroleerd.';
   overview?.after(note);
 }
-function updateConfiguration() {
+updateConfiguration = function updateConfigurationForPublicCatalog() {
   const phase = $('input[name="offer-phase"]:checked').value;
   const slider = $('#module-count');
   slider.max = previewTwelve ? '6' : phase === 'single' ? '2' : '3';
@@ -230,6 +237,15 @@ $$('.package-option').forEach(option => option.addEventListener('click', () => {
   updateConfiguration();
 }));
 updateConfiguration();
+}
+if(previewIvo){
+  initIvoConfigurator({publicMode:IVO_PUBLIC_CATALOG,onChange:(product)=>{chosen=product;}});
+  // Review only: prevent any advice or quote submission, including keyboard-activated CTAs.
+  if(!IVO_PUBLIC_CATALOG) document.addEventListener('click',event=>{
+    const opener=event.target?.closest?.('[data-open-lead]');
+    if(opener){event.preventDefault();event.stopImmediatePropagation();}
+  },true);
+}
 
 const scrollHandler = () => {
   document.body.classList.toggle('is-scrolled', scrollY > 25);
@@ -346,7 +362,8 @@ function openRequest(event) {
   fitRequestDialog();
   dialog.showModal();
   updateConfiguration();
-  const matchingPhase = form.querySelector('input[name="phase"][value="' + chosen.phase + '"]');
+  if(IVO_PUBLIC_CATALOG&&!chosen)$('#form-configuration').textContent='Persoonlijk advies zonder pakketkeuze. We bepalen samen de juiste capaciteit en omvormer.';
+  const matchingPhase = form.querySelector('input[name="phase"][value="' + (chosen?.phase || 'unknown') + '"]');
   if (matchingPhase) matchingPhase.checked = true;
   if (!completed) {
     setStep(formStep);
@@ -384,7 +401,10 @@ function payload() {
     city: String(data.get('city') || '').trim(),
     consent: data.get('consent') === 'on', website: String(data.get('website') || ''),
     profile: { solar: data.get('solar'), annualUsage: data.get('annualUsage') ? Number(data.get('annualUsage')) : null,
-      goal: data.get('goal'), phase: data.get('phase'), moduleType: 9, moduleCount: chosen.count, offerPhase: chosen.phase }, attribution,
+      goal: data.get('goal'), phase: data.get('phase'), moduleType: 9, moduleCount: chosen?.count || 1,
+      ...(chosen ? { offerPhase: chosen.phase,
+        ...(IVO_PUBLIC_CATALOG?{catalogVersion:IVO_MASTER_ID,selectedSku:chosen.sku,inverterKw:chosen.inverterKw,inverterModelReference:chosen.inverterModelReference}:{})
+      } : IVO_PUBLIC_CATALOG ? { adviceUnconfigured: true } : {}) }, attribution,
   };
 }
 

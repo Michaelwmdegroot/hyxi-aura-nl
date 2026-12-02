@@ -2,14 +2,21 @@
 import '../src/ads-consent.mjs';
 import {configuration} from '../src/configurator-model.mjs';
 import {priceForSku,euro} from '../src/assortment-prices.mjs';
+import {IVO_CANDIDATES,findIvoSku} from '../src/ivo-assortment-review.mjs';
 // All twelve SKUs may be requested for non-binding advice; final installation suitability is checked first.
-const previewTwelve=true;
+import { IVO_PUBLIC_CATALOG } from '../src/catalog-release.mjs';
+import { IVO_MASTER_ID } from '../src/ivo-assortment-review.mjs';
+const previewIvo=IVO_PUBLIC_CATALOG || import.meta.env.VITE_AURA_IVO_FOURTEEN === 'true';
+const previewTwelve=!previewIvo;
 import { getCampaignAttribution } from '../src/campaign-attribution.mjs';
 import { createConversionReference, publishAcceptedLeadSignal } from '../src/lead-conversion-signal.mjs';
 const $ = id => document.getElementById(id);
 const form = $('quoteForm'),button=$('submitQuote');
 let config=null,configPromise=null,submitting=false,complete=false,key=null,conversionRef=null;
+let ivoSelected=null;
+let ivoInverterSelect=null;
 function selection(){
+  if(previewIvo){renderIvoSelection();return;}
   const offeredPhase=$('phase').value==='three'?'three':'single';
   const countField=$('moduleCount');
   for(const option of countField.options){
@@ -37,6 +44,63 @@ function selection(){
     }
     priceDetail.textContent='Prijs inclusief 21% btw en standaardinstallatie: '+euro(priceForSku(packageChoice.sku).incVatCents)+'. Eventueel meerwerk na schouw in overleg.';
   }
+}
+function renderIvoSelection(){
+  const phase=$('phase').value;
+  const count=Number($('moduleCount').value);
+  const phaseKey=phase==='single'||phase==='three'?phase:null;
+  if($('offerPhase'))$('offerPhase').value=phaseKey||'single';
+  const matches=IVO_CANDIDATES.filter(p=>p.phase===phaseKey&&p.count===count);
+  ivoSelected=matches.find(p=>p.sku===ivoInverterSelect?.value)||null;
+  const label=$('selectionLabel');
+  if(label)label.textContent=ivoSelected?
+    ivoSelected.phaseLabel+' · '+ivoSelected.advertisedKwh+' kWh · '+ivoSelected.inverterModelReference+' · '+ivoSelected.sku+(IVO_PUBLIC_CATALOG?' · technische controle vereist':' · TECHNISCHE HOLD'):
+    'Selecteer fase, capaciteit én exact omvormermodel voor de juiste productprijs.';
+  let price=$('selectionPrice');
+  if(!price){
+    price=document.createElement('p');price.id='selectionPrice';
+    price.className='selection-price';price.setAttribute('aria-live','polite');
+    label?.after(price);
+  }
+  price.textContent=ivoSelected?'Prijs inclusief 21% btw en standaardinstallatie: '+euro(ivoSelected.incVatCents)+'. Technische geschiktheid moet nog worden bevestigd.':
+    'Nog geen prijs geselecteerd; er is geen automatische standaardomvormer.';
+}
+function refreshIvoOptions(resetCount=false){
+  if(!previewIvo)return;
+  const phase=$('phase').value;
+  const options=IVO_CANDIDATES.filter(p=>p.phase===phase);
+  const countSelect=$('moduleCount');
+  const current=resetCount?'':countSelect.value;
+  countSelect.replaceChildren(new Option(phase==='single'||phase==='three'?'Kies opslagcapaciteit':'Selecteer eerst 1 of 3 fasen',''));
+  const counts=[...new Set(options.map(p=>p.count))].sort((a,b)=>a-b);
+  for(const n of counts)countSelect.add(new Option(n*9+' kWh · '+n+' BAT-Q9',String(n)));
+  countSelect.disabled=counts.length===0;
+  countSelect.value=counts.includes(Number(current))?current:'';
+  const inverters=options.filter(p=>String(p.count)===countSelect.value);
+  ivoInverterSelect.replaceChildren(new Option('Kies een exact omvormermodel',''));
+  for(const p of inverters)ivoInverterSelect.add(new Option(p.inverterKw+' kW · '+p.inverterModelReference,p.sku));
+  ivoInverterSelect.disabled=inverters.length===0;
+  renderIvoSelection();
+}
+function mountIvoQuoteReview(){
+  const control=document.createElement('div');control.className='field';
+  const label=document.createElement('label');label.htmlFor='ivoInverter';label.textContent='Omvormer · exact model';
+  ivoInverterSelect=document.createElement('select');ivoInverterSelect.id='ivoInverter';
+  ivoInverterSelect.name='ivoInverter';ivoInverterSelect.required=true;
+  control.append(label,ivoInverterSelect);
+  $('moduleCount').closest('.field')?.after(control);
+  const warning=document.createElement('p');warning.className='selection-price';
+  warning.textContent=IVO_PUBLIC_CATALOG?'Vrijblijvende aanvraag: technische geschiktheid en leverbaarheid worden gecontroleerd. Eventueel meerwerk na schouw.':'INTERNE REVIEW: 14 producten en bedragen inclusief standaardinstallatie. Geen definitieve offertes of aanvragen mogelijk zolang technische vrijgave en SKU/Odoo-mapping HOLD zijn.';
+  $('selectionLabel').before(warning);
+  if(!IVO_PUBLIC_CATALOG){
+    $('submitQuote').disabled=true;
+    $('submitQuote').setAttribute('aria-disabled','true');
+    $('submitQuote').title='Nieuwe catalogus in review: aanvragen niet vrijgegeven';
+  }
+  $('phase').addEventListener('change',()=>refreshIvoOptions(true));
+  $('moduleCount').addEventListener('change',()=>refreshIvoOptions(false));
+  ivoInverterSelect.addEventListener('change',renderIvoSelection);
+  refreshIvoOptions(true);
 }
 function error(message,withFallback=false){
   $('quoteError').textContent=message;$('quoteError').hidden=false;
@@ -82,6 +146,11 @@ function payload(){
       moduleType:9,
       moduleCount:Number(data.get('moduleCount')),
       offerPhase:$('offerPhase').value,
+      ...(previewIvo && ivoSelected?{
+        ...(IVO_PUBLIC_CATALOG?{catalogVersion:IVO_MASTER_ID}:{}),
+        selectedSku:ivoSelected.sku,inverterKw:ivoSelected.inverterKw,
+        inverterModelReference:ivoSelected.inverterModelReference,
+      }:{}),
     },
   };
   const details=String(data.get('projectDetails')||'').trim();
@@ -90,6 +159,9 @@ function payload(){
   return body;
 }
 form.addEventListener('input',()=>{if(!submitting){key=null;conversionRef=null;clearError();}});
+if(previewIvo){
+  mountIvoQuoteReview();
+}
 if(previewTwelve){
   const select=$('moduleCount');
   for(let count=4;count<=6;count++){
@@ -110,10 +182,14 @@ for(const [field,allowed] of Object.entries({solar:['yes','planned','no'],phase:
   const value=preset.get(field);
   if(value!==null && allowed.includes(value)){$(field).value=value;prefilled=true;}
 }
+// Build the phase-specific options before applying a validated old deep-link capacity.
+// A select cannot accept a value for an option that has not been mounted yet.
+if(previewIvo)refreshIvoOptions(false);
 if(preset.get('moduleType')==='9' && (previewTwelve?/^[1-6]$/:/^[1-3]$/).test(preset.get('moduleCount')||'')){
   const count=Number(preset.get('moduleCount'));
   if(previewTwelve || count<=2 || $('phase').value==='three')$('moduleCount').value=String(count);
 }
+if(previewIvo)refreshIvoOptions(false);
 if(prefilled)$('check-prefill-note').hidden=false;
 $('phase').addEventListener('change',selection);
 $('moduleCount').addEventListener('change',selection);
@@ -121,6 +197,8 @@ selection();
 form.addEventListener('submit',async event=>{
   event.preventDefault();
   if(submitting||complete)return;
+  if(previewIvo&&!IVO_PUBLIC_CATALOG){error('Dit is een afgeschermde productreview; echte aanvragen zijn nog niet vrijgegeven.');return;}
+  if(IVO_PUBLIC_CATALOG&&!ivoSelected){error('Kies eerst fase, opslag en exact omvormermodel.');return;}
   clearError();
   if(!form.checkValidity()){form.reportValidity();return;}
   const active=await loadConfig();
@@ -161,6 +239,6 @@ form.addEventListener('submit',async event=>{
     error('We konden de ontvangst niet bevestigen. Probeer het opnieuw met dezelfde gegevens of neem contact met ons op.',true);
   }finally{setBusy(false);}
 });
-loadConfig().then(ready=>{
+if(!previewIvo||IVO_PUBLIC_CATALOG)loadConfig().then(ready=>{
   if(ready && !ready.leadEnabled)error('Online aanvragen is tijdelijk niet beschikbaar. Gebruik de contactmogelijkheden hieronder.',true);
 });
