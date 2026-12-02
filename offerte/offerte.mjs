@@ -80,6 +80,7 @@ function refreshIvoOptions(resetCount=false){
   ivoInverterSelect.replaceChildren(new Option('Kies een exact omvormermodel',''));
   for(const p of inverters)ivoInverterSelect.add(new Option(p.inverterKw+' kW · '+p.inverterModelReference,p.sku));
   ivoInverterSelect.disabled=inverters.length===0;
+  if(IVO_PUBLIC_CATALOG&&inverters.length===1)ivoInverterSelect.value=inverters[0].sku;
   renderIvoSelection();
 }
 function mountIvoQuoteReview(){
@@ -185,11 +186,19 @@ for(const [field,allowed] of Object.entries({solar:['yes','planned','no'],phase:
 // Build the phase-specific options before applying a validated old deep-link capacity.
 // A select cannot accept a value for an option that has not been mounted yet.
 if(previewIvo)refreshIvoOptions(false);
-if(preset.get('moduleType')==='9' && (previewTwelve?/^[1-6]$/:/^[1-3]$/).test(preset.get('moduleCount')||'')){
+if(preset.get('moduleType')==='9' && ((previewTwelve||IVO_PUBLIC_CATALOG)?/^[1-6]$/:/^[1-3]$/).test(preset.get('moduleCount')||'')){
   const count=Number(preset.get('moduleCount'));
-  if(previewTwelve || count<=2 || $('phase').value==='three')$('moduleCount').value=String(count);
+  if(previewTwelve || IVO_PUBLIC_CATALOG || count<=2 || $('phase').value==='three')$('moduleCount').value=String(count);
 }
 if(previewIvo)refreshIvoOptions(false);
+if(IVO_PUBLIC_CATALOG&&preset.has('sku')){
+ const product=findIvoSku(preset.get('sku'));
+ if(product){
+  $('phase').value=product.phase;refreshIvoOptions(true);
+  $('moduleCount').value=String(product.count);refreshIvoOptions(false);
+  ivoInverterSelect.value=product.sku;renderIvoSelection();prefilled=true;
+ }
+}
 if(prefilled)$('check-prefill-note').hidden=false;
 $('phase').addEventListener('change',selection);
 $('moduleCount').addEventListener('change',selection);

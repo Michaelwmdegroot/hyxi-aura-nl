@@ -42,7 +42,7 @@ test('retired Q7/Q9 guide is excluded while twelve-package comparison is discove
   assert.doesNotMatch(home, /href="\/kennis\/bat-q7-vs-bat-q9\/"/);
   assert.doesNotMatch(sitemap, /<loc>https:\/\/hyxi-aura\.nl\/kennis\/bat-q7-vs-bat-q9\/<\/loc>/);
   assert.match(models, /BAT-Q9/);
-  assert.match(models, IVO_PUBLIC_CATALOG?/14 BAT-Q9/i:/twaalf BAT-Q9/i);
+  assert.match(models, IVO_PUBLIC_CATALOG?/48 BAT-Q9/i:/twaalf BAT-Q9/i);
 });
 
 test('public discovery includes both guides and links back to conversion flows', async () => {

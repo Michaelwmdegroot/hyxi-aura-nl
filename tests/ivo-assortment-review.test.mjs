@@ -4,7 +4,7 @@ import {
   IVO_MASTER_ID,IVO_CANDIDATES,IVO_RETAINED_SKUS,IVO_NEW_SKUS,
   IVO_RETIRED_SKUS,IVO_PRICE_BY_SKU,IVO_RELEASE_GATES,
   findIvoSku,findIvoVariant,findIvoVariants,ivoSku,
-} from '../src/ivo-assortment-review.mjs';
+} from '../src/ivo-assortment-2026-11-30.mjs';
 import {APPROVED_PRICES as LIVE_PRICES} from '../src/assortment-prices.mjs';
 import {PACKAGE_CANDIDATES as LIVE_PACKAGES} from '../src/assortment-registry.mjs';
 

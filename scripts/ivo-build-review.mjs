@@ -6,7 +6,7 @@
 import {mkdir,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {IVO_CANDIDATES} from '../src/ivo-assortment-review.mjs';
+import {IVO_CANDIDATES} from '../src/ivo-assortment-2026-11-30.mjs';
 import {IVO_ALL_POTENTIAL_COMBINATIONS} from '../src/ivo-price-gap-matrix.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));

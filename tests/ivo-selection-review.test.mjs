@@ -39,7 +39,7 @@ test('same phase+count but another inverter cannot be silently re-priced',()=>{
 test('missing inverter, retired SKU, BAT-Q7 and forged price are rejected',()=>{
  const product=IVO_CANDIDATES[0];
  assert.equal(validateIvoSelection({phase:'single',count:1}).code,'INVALID_SELECTION');
- assert.equal(validateIvoSelection({...select(product),selectedSku:'HYX-AUR-54-100-3'}).code,'UNKNOWN_SKU');
+ assert.equal(validateIvoSelection({...select(product),selectedSku:'HYX-AUR-54-250-3'}).code,'UNKNOWN_SKU');
  assert.equal(validateIvoSelection({...select(product),moduleType:7}).code,'INVALID_SELECTION');
  assert.equal(validateIvoSelection({...select(product),retailInclVatCents:1}).code,'INVALID_SELECTION');
  assert.equal(validateIvoSelection({...select(product),count:7}).code,'INVALID_SELECTION');

@@ -76,7 +76,7 @@ export async function probeProduction(fetcher = fetch) {
         observed[path].content.includes('src="/vendor/gsap.min.js"') &&
         observed[path].content.includes('href="/favicon.png"') &&
         observed[path].content.includes('id="ervaringen"') &&
-        (observed[path].content.match(/class="package-option"/g)||[]).length === 14);
+        (observed[path].content.match(/class="package-option"/g)||[]).length === IVO_CANDIDATES.length);
       const assetReady = brandAsset && observed[path].status === 200 &&
         (path.endsWith('.png') ? observed[path].content.length > 64 :
           path.endsWith('.svg') ? observed[path].content.includes('<svg') &&
@@ -91,9 +91,9 @@ export async function probeProduction(fetcher = fetch) {
     }
   }
   const checks = {
-    // Route B is read-only verified against the exact currently approved 14-SKU master.
+    // Route B is read-only verified against the exact currently approved 48-SKU master.
     fourteenPackageHomeLive: observed['/'].status === 200 &&
-      (observed['/'].content.match(/class="package-option"/g)||[]).length === 14 &&
+      (observed['/'].content.match(/class="package-option"/g)||[]).length === IVO_CANDIDATES.length &&
       IVO_CANDIDATES.every(p => observed['/'].content.includes('data-sku="'+p.sku+'"') &&
         observed['/'].content.includes(euro(p.incVatCents))) &&
       !IVO_RETIRED_SKUS.some(sku => observed['/'].content.includes('data-sku="'+sku+'"')) &&
@@ -112,9 +112,9 @@ export async function probeProduction(fetcher = fetch) {
       observed['/offerte/'].content.includes('standaardinstallatie') &&
       observed['/offerte/'].content.includes('Technische geschiktheid'),
     fourteenCatalogSeoCopyDeployed: observed['/kennis/prijs-en-installatie/'].status === 200 &&
-      observed['/kennis/prijs-en-installatie/'].content.includes('14 BAT-Q9-configuraties') &&
-      observed['/kennis/hoeveel-kwh-nodig/'].content.includes('14 aangeboden BAT-Q9-configuraties') &&
-      observed['/vergelijken/'].content.includes('14 HYXI AURA-configuraties') &&
+      observed['/kennis/prijs-en-installatie/'].content.includes('48 BAT-Q9-configuraties') &&
+      observed['/kennis/hoeveel-kwh-nodig/'].content.includes('48 aangeboden BAT-Q9-configuraties') &&
+      observed['/vergelijken/'].content.includes('48 HYXI AURA-configuraties') &&
       !['/kennis/prijs-en-installatie/','/kennis/hoeveel-kwh-nodig/','/vergelijken/'].some(path =>
         /(?:vijf BAT-Q9-pakketten|twaalf (?:HYXI|BAT-Q9|prijsgoedgekeurde)\b)/i.test(observed[path].content)),
     // Dedicated read-only release gate for the editorial clean-up and
@@ -223,7 +223,7 @@ export async function probeProduction(fetcher = fetch) {
     priceGuideDeployed: observed['/kennis/prijs-en-installatie/'].status === 200 &&
       observed['/kennis/prijs-en-installatie/'].content.includes('<link rel="canonical" href="https://hyxi-aura.nl/kennis/prijs-en-installatie/">') &&
       observed['/kennis/prijs-en-installatie/'].content.includes('HYXI AURA prijs') &&
-      observed['/kennis/prijs-en-installatie/'].content.includes('De 14 pakketprijzen zijn gepubliceerd') &&
+      observed['/kennis/prijs-en-installatie/'].content.includes('De 48 pakketprijzen zijn gepubliceerd') &&
       observed['/kennis/prijs-en-installatie/'].content.includes('href="/offerte/"'),
     solarGuideDeployed: observed['/kennis/bestaande-zonnepanelen/'].status === 200 &&
       observed['/kennis/bestaande-zonnepanelen/'].content.includes('<link rel="canonical" href="https://hyxi-aura.nl/kennis/bestaande-zonnepanelen/">') &&

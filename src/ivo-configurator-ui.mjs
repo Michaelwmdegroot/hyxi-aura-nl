@@ -13,13 +13,13 @@ export function initIvoConfigurator({onChange,publicMode=false}){
  const phaseButtons=$$('input[name="offer-phase"]');
  const control=document.createElement('div');
  control.className='ivo-inverter-picker';
- control.innerHTML='<label for="ivo-inverter-select">3. Kies het exacte omvormermodel</label><select id="ivo-inverter-select" aria-describedby="ivo-inverter-help"><option value="">Selecteer je omvormer</option></select><p id="ivo-inverter-help">Het vermogen (kW) bepaalt niet de opslag (kWh). Verschillende omvormers kunnen een andere pakketprijs hebben.</p>';
+ control.innerHTML='<label for="ivo-inverter-select">3. Kies je omvormervermogen</label><select id="ivo-inverter-select" aria-describedby="ivo-inverter-help"><option value="">Selecteer je omvormer</option></select><p id="ivo-inverter-help">Het vermogen (kW) staat los van de opslag (kWh). Wij controleren welke omvormer past.</p>';
  $('.count-control')?.after(control);
  const phaseLabels=$('.module-option em');
  if(phaseLabels[0])phaseLabels[0].textContent='5 kW · HSA2';
  if(phaseLabels[1])phaseLabels[1].textContent='5–30 kW · HTA2';
  const helper=$('#module-help');
- if(helper)helper.textContent='1 fase: 9 of 18 kWh bij 5 kW. 3 fasen: 9 tot 54 kWh met meerdere exacte omvormervermogens. Elk systeem vereist technische controle.';
+ if(helper)helper.textContent=publicMode?'9 tot 54 kWh voor beide aansluitingen. De adviseur controleert de technische geschiktheid.':'1 fase: 9 of 18 kWh bij 5 kW. 3 fasen: 9 tot 54 kWh met meerdere exacte omvormervermogens. Elk systeem vereist technische controle.';
  const cta=$('.config-cta[data-open-lead]');
  if(cta&&!publicMode){cta.textContent='Preview · aanvragen nog uitgeschakeld';cta.classList.add('ivo-review-disabled-cta');}
  const inverterSelect=$('#ivo-inverter-select');
@@ -28,14 +28,14 @@ export function initIvoConfigurator({onChange,publicMode=false}){
  price.setAttribute('aria-live','polite');
  $('.config-preview .capacity-result')?.after(price);
  const hero=$('.hero-description');
- if(hero)hero.textContent='HYXI AURA met BAT-Q9-opslag van 9 tot circa 54 kWh. Kies fase, capaciteit én omvormervermogen. Veertien consumentenprijzen zijn inclusief 21% btw en standaardinstallatie. Technische geschiktheid wordt per opstelling bevestigd.';
+ if(hero&&!publicMode)hero.textContent='HYXI AURA met BAT-Q9-opslag van 9 tot circa 54 kWh. Kies fase, capaciteit én omvormervermogen. Veertien consumentenprijzen zijn inclusief 21% btw en standaardinstallatie. Technische geschiktheid wordt per opstelling bevestigd.';
  const heading=$('#package-overview-title');
- if(heading)heading.textContent='14 systeemvarianten. Kies de omvormer die bij je past.';
+ if(heading&&!publicMode)heading.textContent='14 systeemvarianten. Kies de omvormer die bij je past.';
  const overviewText=$('.package-overview-head>p');
- if(overviewText)overviewText.textContent='Veertien BAT-Q9-pakketten met een eigen omvormerkeuze en inclusief standaardinstallatie. Wij controleren de technische geschiktheid tijdens het advies.';
+ if(overviewText&&!publicMode)overviewText.textContent='Veertien BAT-Q9-pakketten met een eigen omvormerkeuze en inclusief standaardinstallatie. Wij controleren de technische geschiktheid tijdens het advies.';
  const snap=$('.hero-snapshot');
- if(snap){const spans=snap.querySelectorAll('span');if(spans[0])spans[0].textContent='14 geprijsde varianten';if(spans[1])spans[1].textContent='9–54 kWh';}
- if(overview){
+ if(snap&&!publicMode){const spans=snap.querySelectorAll('span');if(spans[0])spans[0].textContent='14 geprijsde varianten';if(spans[1])spans[1].textContent='9–54 kWh';}
+ if(overview&&!publicMode){
   overview.setAttribute('aria-label','Veertien BAT-Q9 pakketten met exacte omvormer en prijs');
   overview.replaceChildren();
   for(const phase of ['single','three']){
@@ -65,19 +65,32 @@ export function initIvoConfigurator({onChange,publicMode=false}){
    }
   }
  }
+ if(publicMode&&overview){
+   document.documentElement.classList.add('aura-matrix-public');
+   const summary=document.createElement('p');summary.className='matrix-selection';summary.id='matrix-selection';summary.setAttribute('aria-live','polite');
+   const jump=document.createElement('a');jump.href='#samenstellen';jump.textContent='Bekijk je samenstelling';jump.className='matrix-jump';
+   const footer=document.createElement('div');footer.className='matrix-footer';footer.append(summary,jump);overview.after(footer);
+   for(const button of overview.querySelectorAll('button[data-sku]'))button.addEventListener('click',()=>{
+     const p=findIvoSku(button.dataset.sku);if(!p)return;
+     const radio=phaseButtons.find(el=>el.value===p.phase);if(radio)radio.checked=true;
+     interacted=true;slider.max='6';slider.value=String(p.count);updateOptions(p.sku);render();
+   });
+ }
  let selected=null;
+ let interacted=false;
  const phaseValue=()=>phaseButtons.find(el=>el.checked)?.value||'single';
  const selectedCount=()=>Number(slider.value);
  function updateOptions(preferredSku=''){
   const phase=phaseValue();
-  slider.max=phase==='single'?'2':'6';
+  slider.max=publicMode?'6':phase==='single'?'2':'6';
   if(Number(slider.value)>Number(slider.max))slider.value=slider.max;
   const count=selectedCount();
   const options=findIvoVariants(phase,count);
   inverterSelect.replaceChildren(new Option('Kies een exact omvormermodel',''));
   for(const p of options)inverterSelect.add(new Option(p.inverterKw+' kW · '+p.inverterModelReference,p.sku));
   // Do not auto-select the first inverter: two products may share kWh.
-  inverterSelect.value=options.some(p=>p.sku===preferredSku)?preferredSku:'';
+  const samePower=publicMode&&selected?.phase===phase?options.find(p=>p.inverterKw===selected.inverterKw):null;
+  inverterSelect.value=options.some(p=>p.sku===preferredSku)?preferredSku:(publicMode&&options.length===1?options[0].sku:samePower?.sku||'');
  }
  function render(){
   const phase=phaseValue(),count=selectedCount();
@@ -93,12 +106,20 @@ export function initIvoConfigurator({onChange,publicMode=false}){
   $('#nominal-capacity').textContent=(9.04*count).toLocaleString('nl-NL',{maximumFractionDigits:2});
   $('#usable-capacity').textContent=(8.6*count).toLocaleString('nl-NL',{maximumFractionDigits:1})+' kWh';
   $('#stack-count').textContent=count+'× BAT-Q9';
+  if(publicMode)$('#capacity-description').textContent=count===1?'Een compacte start met ruimte om te groeien.':'Meer BAT-Q9-modules voor later gebruik van je zonnestroom.';
   $('#offer-preview-label').textContent=(phase==='single'?'1 fase':'3 fasen')+(selected?' · '+selected.inverterKw+' kW':' · omvormer kiezen');
   $('#offer-inverter').textContent=selected?selected.inverterModelReference+' · '+selected.inverterKw+' kW · technische controle vereist':'Kies een omvormer voor de exacte pakketprijs';
   const stack=$('#stack-modules');
   while(stack.children.length>count)stack.lastElementChild.remove();
   while(stack.children.length<count){const module=document.createElement('div');module.className='stack-module';stack.append(module);}
-  price.textContent=selected?'Pakketprijs: '+euro(selected.incVatCents)+' incl. 21% btw en standaardinstallatie. '+selected.sku+(publicMode?' · Technische controle en leverbaarheid worden vooraf bevestigd.':' · TECHNISCHE HOLD.') : 'Kies het exacte omvormermodel om de bijbehorende pakketprijs te bekijken.';
+  if(publicMode){
+   price.replaceChildren();
+   const label=document.createElement('span');label.className='matrix-price-label';label.textContent='Jouw pakketprijs';
+   const amount=document.createElement('strong');amount.textContent=selected?euro(selected.incVatCents):'Kies je omvormer';
+   const note=document.createElement('small');note.textContent=selected?'Inclusief 21% btw en standaardinstallatie. Technische geschiktheid en leverbaarheid worden vooraf bevestigd.':'Selecteer het gewenste vermogen voor de exacte pakketprijs.';
+   price.append(label,amount,note);
+   const summary=$('#matrix-selection');if(summary)summary.textContent=selected?selected.phaseLabel+' · '+selected.advertisedKwh+' kWh · '+selected.inverterKw+' kW · '+euro(selected.incVatCents):'Kies een prijs in de tabel om je AURA samen te stellen.';
+  }else price.textContent=selected?'Pakketprijs: '+euro(selected.incVatCents)+' incl. 21% btw en standaardinstallatie. '+selected.sku+(publicMode?' · Technische controle en leverbaarheid worden vooraf bevestigd.':' · TECHNISCHE HOLD.') : 'Kies het exacte omvormermodel om de bijbehorende pakketprijs te bekijken.';
   $('#form-configuration').textContent=selected?selected.phaseLabel+' · '+selected.advertisedKwh+' kWh · '+selected.inverterKw+' kW · '+selected.sku:'Selecteer eerst je omvormermodel';
   for(const item of $$('.package-option'))item.setAttribute('aria-pressed',String(item.dataset.sku===selected?.sku));
   const buttons=$$('[data-open-lead]');
@@ -108,11 +129,11 @@ export function initIvoConfigurator({onChange,publicMode=false}){
     button.setAttribute('aria-disabled','true');
     button.setAttribute('title','14-pakkettenreview: geen aanvragen tot technische en Odoo-vrijgave');
   }
-  onChange(selected);
+  onChange(publicMode&&!interacted?null:selected);
  }
- phaseButtons.forEach(radio=>radio.addEventListener('change',()=>{updateOptions();render();}));
- slider.addEventListener('input',()=>{updateOptions();render();});
- inverterSelect.addEventListener('change',render);
+ phaseButtons.forEach(radio=>radio.addEventListener('change',()=>{interacted=true;updateOptions();render();}));
+ slider.addEventListener('input',()=>{interacted=true;updateOptions();render();});
+ inverterSelect.addEventListener('change',()=>{interacted=true;render();});
  updateOptions();
  render();
  return {current:()=>selected};

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ivoReviewHtml} from '../scripts/ivo-build-review.mjs';
-import {IVO_CANDIDATES} from '../src/ivo-assortment-review.mjs';
+import {IVO_CANDIDATES} from '../src/ivo-assortment-2026-11-30.mjs';
 
 test('private review HTML contains 14 exact SKU/price combinations, no supplier data and no publication',()=>{
  const html=ivoReviewHtml();
