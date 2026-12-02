@@ -52,9 +52,9 @@ const good = {
 };
 // Release #71: the passing fixture must include the actual public twelve-SKU
 // discovery surface. Requests remain read-only and use entirely synthetic HTML.
-good['/kennis/prijs-en-installatie/'][1] += ' 14 BAT-Q9-configuraties De 14 pakketprijzen zijn gepubliceerd';
-good['/kennis/hoeveel-kwh-nodig/'][1] += ' 14 aangeboden BAT-Q9-configuraties';
-good['/vergelijken/'][1] += ' 14 HYXI AURA-configuraties';
+good['/kennis/prijs-en-installatie/'][1] += ' 48 BAT-Q9-configuraties De 48 pakketprijzen zijn gepubliceerd';
+good['/kennis/hoeveel-kwh-nodig/'][1] += ' 48 aangeboden BAT-Q9-configuraties';
+good['/vergelijken/'][1] += ' 48 HYXI AURA-configuraties';
 good['/'][1] += IVO_CANDIDATES.map(p =>
   '<button class="package-option" data-phase="'+p.phase+'" data-count="'+p.count+
   '" data-sku="'+p.sku+'">'+p.inverterModelReference+' '+euro(p.incVatCents)+

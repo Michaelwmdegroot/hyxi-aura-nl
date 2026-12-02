@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   unit-regression-shards:
-    name: 14-SKU isolated unit regression shard ${{ matrix.shard }}
+    name: 48-SKU isolated unit regression shard ${{ matrix.shard }}
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     strategy:
@@ -52,7 +52,7 @@ jobs:
           exit "$failures"
 
   all-unit-diagnostic:
-    name: 14-SKU full unit and API regression with forced teardown diagnostic
+    name: 48-SKU full unit and API regression with forced teardown diagnostic
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     env:
@@ -73,7 +73,7 @@ jobs:
         run: node --test --test-force-exit tests/*.test.mjs
 
   release-focused-unit:
-    name: Release 14-SKU public HTML, catalog and read-only probe units
+    name: Release 48-SKU public HTML, catalog and read-only probe units
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -375,7 +375,7 @@ jobs:
           include-hidden-files: false
 
   ivo-conditional-candidate:
-    name: Conditional public catalog build and 28 isolated requests
+    name: Conditional public catalog build and 96 isolated requests
     runs-on: ubuntu-24.04
     timeout-minutes: 14
     steps:
@@ -393,5 +393,5 @@ jobs:
         run: npm run build
       - name: Check public static pages
         run: npm run check
-      - name: Verify 14 advice and 14 quote requests with fake SMTP
+      - name: Verify 48 advice and 48 quote requests with fake SMTP
         run: node --test tests/ivo-conditional-release.test.mjs
