@@ -237,7 +237,7 @@ async function configurations(page,label) {
       await expect(page.locator('#stack-modules .stack-module')).toHaveCount(p.count);
       await assertNoOverflow(page,label+'/exact-package/'+p.sku);
     }
-    record(label+': all 14 exact 1-/3-phase SKU and inverter selections, prices and module stacks');
+    record(label+': all 48 exact 1-/3-phase SKU and inverter selections, prices and module stacks');
     return;
   }
   for(const phase of ['single','three']){
@@ -489,7 +489,7 @@ try {
       await expect(page.locator('.benefit-card > .card-icon')).toHaveCount(3);
       await expect(page.locator('.benefit-card > .card-icon').first()).toBeVisible();
     }
-    await expect(page.locator('.config-preview .preview-live')).toHaveText(IVO_PUBLIC_CATALOG?'1 fase · omvormer kiezen':'1 fase · 5 kW');
+    await expect(page.locator('.config-preview .preview-live')).toHaveText('1 fase · 5 kW');
     const footerOwner=await page.locator('.site-footer .footer-presenter .tbt-wordmark').boundingBox();
     const footerLine=await page.locator('.site-footer .footer-presenter .presenter-subline').boundingBox();
     assert.ok(footerLine.y >= footerOwner.y + footerOwner.height - 2, 'Footer HYXI credit must sit below TBT owner');

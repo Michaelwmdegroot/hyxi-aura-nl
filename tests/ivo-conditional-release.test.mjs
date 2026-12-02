@@ -20,7 +20,7 @@ const userData=(p,intent='quote')=>({
   offerPhase:p.phase,moduleType:9,moduleCount:p.count,
   catalogVersion:IVO_MASTER_ID,selectedSku:p.sku,inverterKw:p.inverterKw,inverterModelReference:p.inverterModelReference},
 });
-test('all 14 Ivo package requests resolve exact inverter-specific price & technical HOLD in isolated CRM and sales email',async t=>{
+test('all current catalog package requests resolve exact inverter-specific price & technical HOLD in isolated CRM and sales email',async t=>{
  if(!IVO_PUBLIC_CATALOG){t.skip('conditional candidate switch disabled');return;}
  const oldNode=process.env.NODE_ENV,oldGate=process.env.AURA_IVO_FOURTEEN_ENABLED;
  process.env.NODE_ENV='production';delete process.env.AURA_IVO_FOURTEEN_ENABLED;
@@ -38,6 +38,7 @@ test('all 14 Ivo package requests resolve exact inverter-specific price & techni
   SMTP_FROM:'sender@example.test',LEAD_TO:'odoo@example.test',SALES_NOTIFICATION_TO:'sales@example.test',
   CSRF_SECRET:'local-fixture-ivo-14-secret-for-ci-only',TRUST_PROXY:'false'});
  const sent=[];const transport={async sendMail(mail){sent.push(mail);return {accepted:[mail.to],rejected:[]};}};
+ for(const intent of ['quote','advice']){
  const server=createApp({config,transport,distDir}).listen(0,'127.0.0.1');
  await once(server,'listening');
  t.after(()=>new Promise(resolve=>server.close(resolve)));
@@ -46,7 +47,7 @@ test('all 14 Ivo package requests resolve exact inverter-specific price & techni
  assert.equal(tokenResponse.status,200);
  const csrf=(await tokenResponse.json()).csrfToken;
  const cookie=tokenResponse.headers.get('set-cookie').split(';')[0];
- for(const p of IVO_CANDIDATES)for(const intent of ['quote','advice']){
+ for(const p of IVO_CANDIDATES){
   const payload=userData(p,intent);
   const parsed=validateLead(payload);
   assert.equal(parsed.success,true,p.sku);
@@ -73,6 +74,7 @@ test('all 14 Ivo package requests resolve exact inverter-specific price & techni
   assert.equal(pair.find(m=>m.to==='odoo@example.test').subject,payload.fullName+' | Teststad');
  }
  assert.equal(sent.length,0);
+ }
  const p=IVO_CANDIDATES.find(p=>p.sku==='HYX-AUR-54-200-3');
  assert.equal(validateLead({...userData(p),profile:{...userData(p).profile,catalogVersion:undefined}}).success,false,'stale client rejected');
  for(const bad of [

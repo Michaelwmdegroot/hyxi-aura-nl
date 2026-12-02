@@ -5,7 +5,7 @@ import {
  IVO_14_PRICED,IVO_112_UNPRICED,IVO_34_UNPRICED_PRIORITY,
  IVO_78_UNPRICED_EXPLORATORY
 } from '../src/ivo-price-gap-matrix.mjs';
-import {IVO_CANDIDATES} from '../src/ivo-assortment-review.mjs';
+import {IVO_CANDIDATES} from '../src/ivo-assortment-2026-11-30.mjs';
 
 test('matrix matches 10 HSA2 + 11 HTA2 × 1–6 Q9 without claiming hardware compatibility',()=>{
  assert.equal(INVERTER_MODELS.length,21);

@@ -27,7 +27,7 @@ test('comparison market registry and all nine detail pages describe only offered
   assert.match(hyxi.capacity,/8,6 kWh/);
   assert.doesNotMatch(hyxi.identity+' '+hyxi.capacity,/BAT-Q7|6,7 kWh/);
   const hub=await built('vergelijken/index.html');
-  assert.match(hub,IVO_PUBLIC_CATALOG?/14 geprijsde configuraties/:/twaalf prijsgoedgekeurde configuraties/);
+  assert.match(hub,IVO_PUBLIC_CATALOG?/48 geprijsde configuraties/:/twaalf prijsgoedgekeurde configuraties/);
   assert.doesNotMatch(hub,/6,7 of 8,6 kWh bruikbaar per batterijmodule/);
   for(const slug of ['alphaess','byd','ecoflow','enphase','huawei','sessy','sigenergy','solaredge','tesla-powerwall']){
     const html=await built('vergelijken/hyxi-aura-vs-'+slug+'/index.html');
@@ -43,11 +43,11 @@ test('public comparison shows twelve approved SKUs while BAT-Q7 is still technic
     built('kennis/uitbreiden/index.html'),built('hyxi-power/index.html'),
     built('offerte/index.html'),source('offerte/offerte.mjs'),
   ]);
-  assert.match(home,IVO_PUBLIC_CATALOG?/14 configuraties|14 systeemvarianten/i:/Twaalf configuraties/);
+  assert.match(home,IVO_PUBLIC_CATALOG?/48 configuraties|48 systeemvarianten/i:/Twaalf configuraties/);
   assert.equal((home.match(/class="package-option"/g)||[]).length,IVO_PUBLIC_CATALOG?IVO_CANDIDATES.length:12);
   assert.doesNotMatch(home,/data-quote-link|Offerte voor deze opstelling/);
   assert.match(models,/BAT-Q7 is geen verkoopoptie/);
-  assert.match(models,IVO_PUBLIC_CATALOG?/14 BAT-Q9-configuraties|14 BAT-Q9-systeemvarianten/i:/twaalf BAT-Q9-configuraties/i);
+  assert.match(models,IVO_PUBLIC_CATALOG?/48 BAT-Q9-configuraties|48 BAT-Q9-systeemvarianten/i:/twaalf BAT-Q9-configuraties/i);
   assert.match(capacity,/BAT-Q9: hoeveel bruikbare opslag/);
   assert.doesNotMatch(capacity,/<th scope="row">1 × BAT-Q7<\/th>/);
   assert.doesNotMatch(expand,/<th scope="row">1 × BAT-Q7<\/th>/);
