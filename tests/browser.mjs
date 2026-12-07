@@ -339,6 +339,7 @@ async function contactJourney(page, fixture, label, phase, count) {
   await page.locator('#email').fill(`${label}@example.test`);
   await page.locator('#phone').fill('06 1234 5678');
   await expect(page.locator('.contact-grid input')).toHaveCount(6);
+  assert.deepEqual(await page.locator('.contact-grid input').evaluateAll(inputs=>inputs.map(input=>input.id)), ["fullName","city","streetAddress","postcode","phone","email"], 'Advice field and keyboard order');
   await page.locator('#form-submit').click();
   await expect(page.locator('#streetAddress')).toBeFocused();
   assert.equal(fixture.calls.length,callsBefore,'Missing address must not send mail');
@@ -666,6 +667,7 @@ try {
   await quotePage.locator('#moduleCount').selectOption('2');
    if(IVO_PUBLIC_CATALOG)await quotePage.locator('#ivoInverter').selectOption('HYX-AUR-18-100-3');
   await quotePage.locator('#projectDetails').fill('Fictieve behoefte: passende installatie beoordelen.');
+  assert.deepEqual(await quotePage.locator('#quoteForm input').evaluateAll(inputs=>inputs.map(input=>input.id).filter(id=>["fullName","city","streetAddress","postcode","phone","email"].includes(id))), ["fullName","city","streetAddress","postcode","phone","email"], 'Quote field and keyboard order');
   await quotePage.locator('#fullName').fill('Fictieve Browserofferte');
   await quotePage.locator('#city').fill('Utrecht');
   await quotePage.locator('#email').fill('browserofferte@example.test');

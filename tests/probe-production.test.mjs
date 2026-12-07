@@ -66,6 +66,10 @@ good['/modellen/'][1] += '<section id="ivo-fourteen-comparison">'+
 good['/offerte/'][1] += '<select><option value="6">54 kWh</option></select>'+
   ' standaardinstallatie Technische geschiktheid wordt vooraf beoordeeld';
 
+const orderedContactFields = ["fullName","city","streetAddress","postcode","phone","email"].map(id=>'<input id="'+id+'" name="'+id+'">').join('');
+good['/'][1] += orderedContactFields;
+good['/offerte/'][1] += orderedContactFields;
+
 const mock = (data) => async url => {
   const path = new URL(url).pathname;
   const [status,body] = data[path] ?? [404,''];
@@ -74,9 +78,9 @@ const mock = (data) => async url => {
 
 test('productieprobe leest uitsluitend publieke metadata en rapporteert alle P0-beveiligingschecks',async()=>{
   const result=await probeProduction(mock(good));
-  assert.deepEqual(Object.entries(result.checks).filter(([,ok])=>!ok).map(([key])=>key),[], 'all 45 public readiness gates need a passing fixture');
+  assert.deepEqual(Object.entries(result.checks).filter(([,ok])=>!ok).map(([key])=>key),[], 'all 47 public readiness gates need a passing fixture');
   assert.equal(result.ok,true);
-  assert.equal(Object.keys(result.checks).length,45);
+  assert.equal(Object.keys(result.checks).length,47);
   assert.doesNotMatch(JSON.stringify(result),/DO-NOT-LOG/);
 });
 
@@ -286,4 +290,13 @@ test('live release blocks a stale homepage missing real TBT customer reviews',as
   const wrong=await probeProduction(mock({...good,'/':[200,wrongBrand]}));
   assert.equal(wrong.checks.customerReviewsDeployed,false);
   assert.equal(wrong.ok,false);
+});
+
+
+test('public readiness requires the exact contact field order on both forms', async()=>{
+  const swapped = ['fullName','city','postcode','streetAddress','phone','email'].map(id=>'<input id="'+id+'" name="'+id+'">').join('');
+  const old=await probeProduction(mock({...good,'/':[200,good['/'][1].replace(orderedContactFields,swapped)],'/offerte/':[200,good['/offerte/'][1].replace(orderedContactFields,swapped)]}));
+  assert.equal(old.checks.adviceContactOrderDeployed,false);
+  assert.equal(old.checks.quoteContactOrderDeployed,false);
+  assert.equal(old.ok,false);
 });
