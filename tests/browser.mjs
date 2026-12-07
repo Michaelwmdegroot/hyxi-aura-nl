@@ -301,6 +301,16 @@ async function contactJourney(page, fixture, label, phase, count) {
   await expect(page.locator('#lead-dialog')).not.toBeVisible();
   await expect(opener).toBeFocused();
   await opener.click();
+  const closeButton=page.getByRole('button',{name:'Aanvraag sluiten'});
+  await expect(closeButton).toBeVisible();
+  const closeBounds=await closeButton.boundingBox();
+  const stepBounds=await page.locator('#step-label').boundingBox();
+  assert.ok(closeBounds.width>=38 && Math.abs(closeBounds.width-closeBounds.height)<1,'Close button stays circular');
+  assert.ok(Math.abs((closeBounds.y+closeBounds.height/2)-(stepBounds.y+stepBounds.height/2))<1,'Close button and step label are vertically aligned');
+  await closeButton.click();
+  await expect(page.locator('#lead-dialog')).not.toBeVisible();
+  await expect(opener).toBeFocused();
+  await opener.click();
   await page.locator('label:has(input[name="goal"][value="backup"])').click();
   await page.locator('label:has(input[name="solar"][value="planned"])').click();
   await page.locator('#form-next').click();
@@ -328,6 +338,11 @@ async function contactJourney(page, fixture, label, phase, count) {
   await page.locator('#postcode').fill('1234 AB');
   await page.locator('#email').fill(`${label}@example.test`);
   await page.locator('#phone').fill('06 1234 5678');
+  await expect(page.locator('.contact-grid input')).toHaveCount(6);
+  await page.locator('#form-submit').click();
+  await expect(page.locator('#streetAddress')).toBeFocused();
+  assert.equal(fixture.calls.length,callsBefore,'Missing address must not send mail');
+  await page.locator('#streetAddress').fill('Teststraat 12A');
   await page.locator('#form-submit').click();
   await expect(page.locator('#form-error')).toContainText('Geef aan dat Thuisbatterij Team contact mag opnemen');
   await expect(page.locator('#consent')).toBeFocused();
@@ -359,7 +374,7 @@ async function contactJourney(page, fixture, label, phase, count) {
   assert.equal(adviceConversions.length, 1, 'Accepted advice publishes exactly one GTM dataLayer conversion');
   assert.equal(adviceConversions[0].hyxi_lead_intent, 'advice');
   assert.equal(adviceConversions[0].hyxi_conversion_ref, adviceSignals[0].conversionRef);
-  assert.doesNotMatch(JSON.stringify(adviceConversions[0]), /Browsercontrole|@example\.test|0612345678|1234AB|AURA-/i,
+  assert.doesNotMatch(JSON.stringify(adviceConversions[0]), /Browsercontrole|@example\.test|0612345678|1234AB|Teststraat|AURA-/i,
     'GTM conversion payload must not contain contact data or the internal receipt');
   await page.evaluate(reference => window.dispatchEvent(new CustomEvent('hyxi:lead-accepted', {
     detail: { intent: 'advice', conversionRef: reference },
@@ -374,6 +389,7 @@ async function contactJourney(page, fixture, label, phase, count) {
      ...(chosenPack?{catalogVersion:IVO_MASTER_ID,selectedSku:chosenPack.sku,inverterKw:chosenPack.inverterKw,inverterModelReference:chosenPack.inverterModelReference}:{}) });
   assert.equal(submitted.postcode, '1234AB');
   assert.equal(submitted.city, 'Leiden');
+  assert.equal(submitted.streetAddress, 'Teststraat 12A');
   assert.equal(submitted.consent, true);
   assert.deepEqual(submitted.attribution, { utm_source: 'browser-qa', utm_medium: 'test' });
   const mail = fixture.calls.at(-1);
@@ -381,6 +397,7 @@ async function contactJourney(page, fixture, label, phase, count) {
   assert.equal(mail.replyTo.address, `${label}@example.test`);
   assert.match(mail.text, /Bron: https:\/\/hyxi-aura\.nl/);
   assert.ok(mail.text.includes(receipt.requestId));
+  assert.match(mail.text,/Straatnaam \+ huisnummer: Teststraat 12A/);
   assert.ok(mail.text.includes(`${count} × BAT-Q9`));
   assert.ok(mail.text.includes(chosenPack?chosenPack.inverterModelReference:(phase === 'single' ? '1 fase · 5 kW omvormer' : '3 fasen · 10 kW omvormer')));
   assert.equal(await page.locator('#fullName').inputValue(), '');
@@ -654,6 +671,7 @@ try {
   await quotePage.locator('#email').fill('browserofferte@example.test');
   await quotePage.locator('#phone').fill('0612345678');
   await quotePage.locator('#postcode').fill('1234AB');
+  await quotePage.locator('#streetAddress').fill('Teststraat 34B');
   await quotePage.locator('#consent').check();
   await assertNoOverflow(quotePage,'mobile/offerte-complete');
   await quotePage.locator('#submitQuote').click();
@@ -666,7 +684,7 @@ try {
   assert.equal(quoteConversions.length, 1, 'Accepted quote publishes exactly one GTM dataLayer conversion');
   assert.equal(quoteConversions[0].hyxi_lead_intent, 'quote');
   assert.equal(quoteConversions[0].hyxi_conversion_ref, quoteSignals[0].conversionRef);
-  assert.doesNotMatch(JSON.stringify(quoteConversions[0]), /Fictieve|@example\.test|0612345678|1234AB|AURA-/i,
+  assert.doesNotMatch(JSON.stringify(quoteConversions[0]), /Fictieve|@example\.test|0612345678|1234AB|Teststraat|AURA-/i,
     'GTM quote conversion payload must not contain contact data or the internal receipt');
   await quotePage.evaluate(reference => window.dispatchEvent(new CustomEvent('hyxi:lead-accepted', {
     detail: { intent: 'quote', conversionRef: reference },
@@ -676,6 +694,7 @@ try {
   await expect(quotePage.locator('#quoteReceipt')).toHaveText(/^AURA-[a-f0-9-]{36}$/);
   const sentQuote=live.calls.find(mail=>/Nieuwe HYXI AURA offerteaanvraag/.test(mail.text));
   assert.ok(sentQuote,'A quote must be sent via the existing API and injected SMTP transport');
+  assert.match(sentQuote.text,/Straatnaam \+ huisnummer: Teststraat 34B/);
   assert.match(sentQuote.text,/Fictieve behoefte: passende installatie beoordelen/);
   assertNoProductionQuote();
   await accessibility(quotePage,'mobile/offerte-confirmation');

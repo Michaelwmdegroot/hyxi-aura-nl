@@ -78,6 +78,7 @@ export function buildLeadMail(config, lead, requestId, now) {
     `Naam: ${lead.fullName}`,
     `E-mail: ${lead.email}`,
     `Telefoon: ${lead.phone}`,
+    ...(lead.streetAddress ? [`Straatnaam + huisnummer: ${lead.streetAddress}`] : []),
     `Postcode: ${lead.postcode}`,
     `Woonplaats: ${lead.city || 'Niet opgegeven'}`,
     '',
@@ -107,7 +108,7 @@ export function buildLeadMail(config, lead, requestId, now) {
     ...(quote && lead.projectDetails ? ['', 'Aanvullende wensen (door de aanvrager aangeleverd)', lead.projectDetails] : []),
     '',
     'De bezoeker heeft expliciet verzocht om contact over deze aanvraag.',
-    'Privacyversie: 2026-11-27. Geen toestemming voor nieuwsbrieven of andere marketing gevraagd.',
+    `Privacyversie: ${lead.streetAddress ? '2026-12-07' : '2026-11-27'}. Geen toestemming voor nieuwsbrieven of andere marketing gevraagd.`,
   ];
   if (lead.attribution && Object.values(lead.attribution).some(Boolean)) {
     lines.push('', 'Campagneherkomst (door de bezoeker aangeleverde UTM-waarden)');

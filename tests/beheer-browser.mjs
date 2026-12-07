@@ -32,7 +32,7 @@ const leadData = {
   requestId,status:leadStatus,requestType:'advice',source:'hyxi-aura.nl',
   createdAt:now,assignedTo:null,
   notification:{status:'accepted',attempts:1,errorCode:null},
-  contact:{fullName:'Fictieve Browsercontrole',email:'testpersoon@example.test',phone:'0612345678',postcode:'1234AB'},
+  contact:{fullName:'Fictieve Browsercontrole',email:'testpersoon@example.test',phone:'0612345678',postcode:'1234AB',streetAddress:'Teststraat 12A'},
   profile:{solar:'yes',annualUsage:4200,goal:'solar',phase:'three',moduleType:9,moduleCount:2},
   attribution:{utm_source:'test'},
 };
@@ -207,6 +207,7 @@ async function loginAndReview(context,label){
   await expect(page.locator('#detailPane')).toBeVisible();
   await expect(page.locator('#detailTitle')).toHaveText(requestId);
   await expect(page.locator('#contactFields')).toContainText('Fictieve Browsercontrole');
+  await expect(page.locator('#contactFields')).toContainText('Teststraat 12A');
   await accessibility(page,label+'/detail');
   await layout(page,label+'/detail');
   await page.screenshot({path:resolve(output,'beheer-'+label+'-detail.png')});
@@ -351,6 +352,7 @@ async function checkSalesAndExpiry(){
   await page.locator('#leadsTab').click();
   await page.locator('.open-lead').first().click();
   await expect(page.locator('#contactFields')).toContainText('Fictieve Browsercontrole');
+  await expect(page.locator('#contactFields')).toContainText('Teststraat 12A');
   await expect(page.locator('#assignmentForm')).not.toBeVisible();
   await expect(page.locator('#privacySection')).not.toBeVisible();
   assert.deepEqual(privateRequests,[],'Sales UI does not request admin-only data');
