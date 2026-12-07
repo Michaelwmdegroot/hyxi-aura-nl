@@ -30,7 +30,7 @@ const pool = createLeadPool(config);
 
 const sample = name => ({
   fullName: name, email: 'aura-test@example.test', phone: '0612345678',
-  city: 'Leiden', postcode: '1234AB', consent: true, website: '',
+  city: 'Leiden', postcode: '1234AB', streetAddress: 'Teststraat 12A', consent: true, website: '',
   profile: {
     solar: 'planned', annualUsage: 4200, goal: 'backup', phase: 'three',
     moduleType: 9, moduleCount: 2,
@@ -119,6 +119,7 @@ try {
 
   const [sealed] = await pool.query('SELECT encrypted_payload FROM aura_leads LIMIT 1');
   assert.ok(!sealed[0].encrypted_payload.includes(Buffer.from('Fictional Alpha')));
+  assert.ok(!sealed[0].encrypted_payload.includes(Buffer.from('Teststraat 12A')));
 
   const persistedKey = randomUUID();
   const secondLead = await store.receive({ lead: sample('Fictional Beta'), requestKey: persistedKey });
@@ -243,6 +244,7 @@ try {
   const [quoteRows]=await pool.execute('SELECT id,request_type,encrypted_payload FROM aura_leads WHERE request_id=?',[quoteLead.requestId]);
   assert.equal(quoteRows[0]?.request_type,'quote');
   assert.equal(openLead(quoteRows[0].encrypted_payload,quoteRows[0].id,key).projectDetails,'Vraag over bestaande omvormer.');
+  assert.equal(openLead(quoteRows[0].encrypted_payload,quoteRows[0].id,key).streetAddress,'Teststraat 12A');
   assert.ok(!quoteRows[0].encrypted_payload.includes(Buffer.from('Vraag over bestaande omvormer.')));
   const quoteMails=[];
   const quoteWorker=createNotificationWorker({store,config,transport:{async sendMail(mail){quoteMails.push(mail);return {accepted:[mail.to]};}}});

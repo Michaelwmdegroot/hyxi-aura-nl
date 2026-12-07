@@ -136,6 +136,7 @@ function payload(){
     email:String(data.get('email')||'').trim(),
     phone:String(data.get('phone')||'').trim(),
     city:String(data.get('city')||'').trim(),
+    ...(data.has('streetAddress')?{streetAddress:String(data.get('streetAddress')||'').trim()}:{}),
     postcode:String(data.get('postcode')||'').trim(),
     consent:$('consent').checked,
     website:String(data.get('website')||''),

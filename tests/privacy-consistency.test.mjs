@@ -22,15 +22,17 @@ test('privacyverklaring, database-privacyversie en mailvermelding zijn gelijk', 
   const privacy = file('privacy/index.html');
   const db = file('server/db/store.mjs');
   const mail = file('server/mail.mjs');
-  assert.match(privacy, /Privacyverklaring · versie 27 november 2026/);
+  assert.match(privacy, /Privacyverklaring · versie 7 december 2026/);
   assert.match(privacy, /naam, woonplaats, e-mailadres, telefoonnummer en postcode/);
-  assert.match(db, /PRIVACY_VERSION = '2026-11-27'/);
-  assert.match(mail, /Privacyversie: 2026-11-27/);
+  assert.match(privacy, /straatnaam en het huisnummer van de beoogde installatie/);
+  assert.match(db, /const PRIVACY_VERSION = '2026-12-07'/);
+  assert.match(db, /LEGACY_PRIVACY_VERSION = '2026-11-27'/);
+  assert.match(mail, /Privacyversie:.*2026-12-07.*2026-11-27/);
 });
 
 test('privacy notice explicitly names the already operational Odoo mail-import destination',async()=>{
   const html=await file('privacy/index.html');
-  assert.match(html,/versie 27 november 2026/);
+  assert.match(html,/versie 7 december 2026/);
   assert.match(html,/leads@thuisbatterijteam\.nl/);
   assert.match(html,/Odoo CRM/);
   assert.match(html,/verwijdert niet automatisch/);

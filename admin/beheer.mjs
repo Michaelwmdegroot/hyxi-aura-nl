@@ -415,7 +415,7 @@ async function openDetail(requestId){
     currentLead=data.lead;
     const r=currentLead,p=r.profile||{},c=r.contact||{},n=r.notification||{};
     fillDetails('contactFields',[
-      ['Naam',c.fullName],['E-mail',c.email],['Telefoon',c.phone],['Postcode',c.postcode],['Woonplaats',c.city],
+      ['Naam',c.fullName],['E-mail',c.email],['Telefoon',c.phone],['Straatnaam + huisnummer',c.streetAddress],['Postcode',c.postcode],['Woonplaats',c.city],
     ]);
     fillDetails('profileFields',[
       ['Zonnepanelen',({yes:'Aanwezig',planned:'Gepland',no:'Niet aanwezig'})[p.solar]],

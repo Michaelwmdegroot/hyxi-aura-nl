@@ -12,7 +12,7 @@ import { IVO_PUBLIC_CATALOG } from '../src/catalog-release.mjs';
 import { IVO_MASTER_ID } from '../src/ivo-assortment-review.mjs';
 
 const sample = () => ({
-  fullName: 'Test Bewoner', email: 'bewoner@example.test', phone: '0612345678', city: 'Leiden', postcode: '1234 AB', consent: true,
+  fullName: 'Test Bewoner', email: 'bewoner@example.test', phone: '0612345678', city: 'Leiden', postcode: '1234 AB', streetAddress: 'Teststraat 12A', consent: true,
   profile: { solar: 'yes', annualUsage: 4200, goal: 'solar', phase: 'three', moduleType: 9, moduleCount: 2,
     ...(IVO_PUBLIC_CATALOG?{offerPhase:'three',catalogVersion:IVO_MASTER_ID,selectedSku:'HYX-AUR-18-100-3',inverterKw:10,inverterModelReference:'HYX-H10K-HTA2'}:{}) },
   attribution: { utm_source: 'test', utm_medium: 'qa', utm_campaign: 'aura' }, website: '',
@@ -70,6 +70,8 @@ test('valid lead is confirmed only after the configured recipient accepts it', a
   assert.match(f.calls[0].text, /Bron: https:\/\/hyxi-aura.nl/);
   assert.match(f.calls[0].text, /Postcode: 1234AB/);
   assert.match(f.calls[0].text, /Woonplaats: Leiden/);
+  assert.match(f.calls[0].text, /Straatnaam \+ huisnummer: Teststraat 12A/);
+  assert.match(f.calls[0].text, /Privacyversie: 2026-12-07/);
   assert.match(f.calls[0].text, /17\.2 kWh/);
   assert.doesNotMatch(JSON.stringify(receipt), /bewoner|1234AB|0612345678/);
 });
@@ -186,6 +188,7 @@ test('field validation blocks invalid consent, header injection, unsafe ranges, 
   const bad = [
     { consent: false }, { email: 'bad\r\nBcc:foo@example.test' }, { fullName: 'Jan\r\nBcc: foo@example.test' },
     { phone: 'letters only' }, { city: 'A\r\nB' }, { postcode: '0000 XX' }, { source: 'another-site.example' },
+    { streetAddress: '' }, { streetAddress: 'Teststraat' }, { streetAddress: '12' }, { streetAddress: 'Teststraat 12\r\nBcc: other@example.test' }, { streetAddress: 'A'.repeat(161)+' 1' },
     { profile: { ...sample().profile, moduleCount: 7 } }, { profile: { ...sample().profile, annualUsage: -1 } },
     { profile: { ...sample().profile, moduleType: '9' } }, { attribution: { utm_source: 'x'.repeat(121) } },
   ];
@@ -413,4 +416,13 @@ test('concurrent delivery work is capped without cancelling accepted work', asyn
   for (const response of await Promise.all(running)) assert.equal(response.status, 201);
   assert.equal((await f.post({ ...sample(), fullName: 'Zesde bewoner' })).status, 201);
   assert.equal(f.calls.length, 6);
+});
+
+
+test('legacy cached client without address remains accepted and does not invent an address', async t => {
+  const f = await fixture(t);
+  const {streetAddress, ...legacy} = sample();
+  assert.equal((await f.post(legacy)).status, 201);
+  assert.doesNotMatch(f.calls[0].text, /Straatnaam \+ huisnummer:/);
+  assert.match(f.calls[0].text, /Privacyversie: 2026-11-27/);
 });

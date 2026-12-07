@@ -29,7 +29,7 @@ let servers=[];
 
 function fictitiousLead(name) {
   return {
-    fullName:name,email:'only-tests@example.test',phone:'0612345678',postcode:'1234AB',
+    fullName:name,email:'only-tests@example.test',phone:'0612345678',postcode:'1234AB',streetAddress:'Teststraat 12A',
     consent:true,website:'',profile:{
       solar:'planned',annualUsage:4200,goal:'backup',phase:'three',moduleType:9,moduleCount:2,
     },attribution:{utm_source:'isolated-ci'},
@@ -155,7 +155,9 @@ try {
   assert.equal((await secured(f,'/api/beheer/leads?search=%25',adminSession)).status,422,'Wildcard search must not be allowed');
   const details=await secured(f,'/api/beheer/leads/'+assigned.requestId,adminSession);
   assert.equal(details.status,200);
-  assert.equal((await details.json()).lead.contact.fullName,'Test Assigned');
+  const detail = (await details.json()).lead.contact;
+  assert.equal(detail.fullName,'Test Assigned');
+  assert.equal(detail.streetAddress,'Teststraat 12A');
   const [audit] = await pool.execute(
     "SELECT COUNT(*) AS total FROM aura_admin_audit WHERE actor_user_id=? AND action='lead_view'",[admin.id],
   );

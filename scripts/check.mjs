@@ -180,7 +180,7 @@ const checkPage = documentCache.get(resolve(dist, 'kennis/installatiecheck/index
 ensure(Boolean(checkPage), 'Installation check: static HTML in production build');
 ensure(checkPage.includes('<form class="check-form" id="installation-check-form" action="/offerte/" method="get">'), 'Installation check: native GET to existing quote page');
 for (const field of ['solar', 'phase', 'goal']) ensure(checkPage.includes(`name="${field}"`), `Installation check: ${field} present`);
-for (const field of ['fullName','email','phone','postcode']) ensure(!new RegExp(`name=["']${field}["']`).test(checkPage), `Installation check: no ${field} collected`);
+for (const field of ['fullName','email','phone','postcode','streetAddress']) ensure(!new RegExp(`name=["']${field}["']`).test(checkPage), `Installation check: no ${field} collected`);
 ensure(checkPage.includes('Preliminary') && checkPage.includes('href="/kennis/noodstroom/"') && checkPage.includes('href="/modellen/"'), 'Installation check: original source-backed content and internal links');
 ensure(home.includes('href="/kennis/installatiecheck/"'), 'Installation check: homepage discovery');
 ensure(checkPage.includes('href="/downloads/hyxi-aura-1-fase-datasheet.pdf"'), 'Installation check: official manufacturer source');
