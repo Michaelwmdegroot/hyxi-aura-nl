@@ -35,6 +35,13 @@ const KNOWLEDGE = [
 const BRAND_ASSETS = ['/favicon.png', '/apple-touch-icon.png', '/icons/brand-192.png', '/icons/brand-512.png', '/site.webmanifest', '/assets/thuisbatterijteam-logo.svg'];
 const PATHS = [...BRAND_ASSETS, '/index.html', '/', '/api/health', '/api/config', '/privacy/', '/bronnen/', '/offerte/', '/kennis/bat-q7-vs-bat-q9/', ...KNOWLEDGE.map(item => item.path), '/sitemap.xml', '/sitemap.css', '/robots.txt', '/api/beheer/leads'];
 
+const CONTACT_ORDER = ["fullName","city","streetAddress","postcode","phone","email"];
+function contactOrderMatches(html) {
+  const fields = [...html.matchAll(/<input\b[^>]*\bid="([^"]+)"[^>]*>/g)]
+    .map(match=>match[1]).filter(id=>CONTACT_ORDER.includes(id));
+  return fields.length===CONTACT_ORDER.length && fields.every((id,index)=>id===CONTACT_ORDER[index]);
+}
+
 export async function probeProduction(fetcher = fetch) {
   const observed = {};
   for (const path of PATHS) {
@@ -91,6 +98,8 @@ export async function probeProduction(fetcher = fetch) {
     }
   }
   const checks = {
+    adviceContactOrderDeployed: observed['/'].status === 200 && contactOrderMatches(observed['/'].content),
+    quoteContactOrderDeployed: observed['/offerte/'].status === 200 && contactOrderMatches(observed['/offerte/'].content),
     // Route B is read-only verified against the exact currently approved 48-SKU master.
     fourteenPackageHomeLive: observed['/'].status === 200 &&
       (observed['/'].content.match(/class="package-option"/g)||[]).length === IVO_CANDIDATES.length &&
