@@ -1,0 +1,3 @@
+# HYXI AURA v4 price update
+
+Scope: price-only release for 48 existing conditional configurations. Reference EUR 8500 net, EUR 10285 gross incl. 21% VAT. The public generated price module and active matrix use identical integer-cent data from the private TBT v4 master. No private ERP IDs or costs in this repository. Historical catalog files and snapshots remain unchanged. Production not yet deployed. Before merge run Node 24 full CI, static/build/browser/offer/server/admin/mail and stale-tab checks; preserve prior historical snapshots, technical warnings and existing lead/consent flows. Coordinate deployment with TBT and Odoo; check exact 48 SKU amounts on the live site; do not manufacture production leads or conversions.
