@@ -5,7 +5,7 @@ import {IVO_CANDIDATES as PREVIOUS,IVO_MASTER_ID as PREVIOUS_ID} from '../src/iv
 import {IVO_PUBLIC_CATALOG} from '../src/catalog-release.mjs';
 import {priceMatrixHtml} from '../src/aura-price-matrix.mjs';
 import {euro} from '../src/assortment-prices.mjs';
-const approved=[
+const priorGross=[
  [6995,8695,10695,12995,15295,17595],
  [7195,8895,10995,13195,15495,17795],
  [7395,9095,11195,13395,15695,17995],
@@ -15,7 +15,10 @@ const approved=[
  [8295,9995,12195,14495,16795,18995],
  [8995,10695,12895,15195,17495,19795]
 ];
-test('owner matrix contains all 48 exact amounts, eight powers, no guessed SKUs, unchanged original 14',()=>{
+const exactNet=old=>Math.round(old*850000/9195);
+const exactGross=old=>Math.round(exactNet(old)*121/100);
+const approved=priorGross.map(row=>row.map(old=>exactGross(old)/100));
+test('v4 owner matrix has 48 exact proportionate amounts, eight powers, and preserved historical SKUs',()=>{
  assert.deepEqual(MATRIX_ROWS.map(r=>r.amounts),approved);
  assert.equal(MATRIX_CANDIDATES.length,48);
  assert.equal(new Set(MATRIX_CANDIDATES.map(p=>p.sku)).size,48);
@@ -23,13 +26,18 @@ test('owner matrix contains all 48 exact amounts, eight powers, no guessed SKUs,
  assert.equal(MATRIX_CANDIDATES.filter(p=>p.phase==='three').length,42);
  assert.equal(MATRIX_CANDIDATES.filter(p=>p.count===6).length,8);
  for(const p of MATRIX_CANDIDATES){
-  assert.equal(p.incVatCents,approved[MATRIX_ROWS.findIndex(r=>r.phase===p.phase&&r.kw===p.inverterKw)][p.count-1]*100);
+  const old=priorGross[MATRIX_ROWS.findIndex(r=>r.phase===p.phase&&r.kw===p.inverterKw)][p.count-1];
+  assert.equal(p.incVatCents,exactGross(old));
+  assert.equal(p.exVatCents,exactNet(old));
   assert.equal(p.exVatCents,Math.round(p.incVatCents/1.21));
   assert.equal(p.technicalRelease,'pending');
   assert.equal(p.installationScope,'standard_included');
   if(IVO_PUBLIC_CATALOG)assert.equal(findIvoSku(p.sku),p);
  }
- for(const p of PREVIOUS)assert.equal(MATRIX_CANDIDATES.find(v=>v.sku===p.sku)?.incVatCents,p.incVatCents);
+ for(const p of PREVIOUS){const v=MATRIX_CANDIDATES.find(v=>v.sku===p.sku);assert.equal(v.incVatCents,exactGross(p.incVatCents/100));}
+ assert.equal(MATRIX_MASTER_ID,'TBT-HYXI-AURA-PRICE-2026-12-08-v4.0');
+ const ref=MATRIX_CANDIDATES.find(v=>v.sku==='HYX-AUR-18-100-3');
+ assert.equal(ref.exVatCents,850000);assert.equal(ref.incVatCents,1028500);
  assert.notEqual(MATRIX_MASTER_ID,PREVIOUS_ID);
  assert.equal(IVO_MASTER_ID,IVO_PUBLIC_CATALOG?MATRIX_MASTER_ID:PREVIOUS_ID);
  assert.equal(IVO_CANDIDATES.length,IVO_PUBLIC_CATALOG?48:14);

@@ -1,5 +1,5 @@
 /**
- * QA acceptance for new public conditional product HYX-AUR-54-100-3.
+ * QA acceptance for public conditional HYX-AUR-54-200-3 (legacy preview: HYX-AUR-54-100-3).
  * Entirely isolated; NOT a real Odoo lead, SMTP message, or ad conversion.
  */
 import test from 'node:test';
@@ -35,7 +35,7 @@ const lead={
   }
 };
 
-test('new six-module 3-phase product has correct immutable SKU, 10 kW inverter, capacity, price and technical HOLD',()=>{
+test('six-module 3-phase product has correct immutable SKU, exact inverter, capacity, price and technical HOLD',()=>{
  const pack=IVO_PUBLIC_CATALOG?findIvoSku(SKU):findCandidate('three',6);
  assert.equal(pack.sku,SKU);
  assert.equal(pack.inverterModelReference,IVO_PUBLIC_CATALOG?'HYX-H20K-HTA2':'HYX-H10K-HTA2');
@@ -48,10 +48,10 @@ test('new six-module 3-phase product has correct immutable SKU, 10 kW inverter, 
  assert.equal(IVO_PUBLIC_CATALOG?pack.sourceStatus:pack.assortmentStatus,IVO_PUBLIC_CATALOG?'HOLD':'new_candidate');
  assert.equal(pack.technicalRelease,'pending','commercial price approval is NOT installer technical signoff');
  const price=IVO_PUBLIC_CATALOG?pack:priceForSku(SKU);
- assert.equal(price.exVatCents,IVO_PUBLIC_CATALOG?1569835:1309900);
- assert.equal(price.incVatCents,IVO_PUBLIC_CATALOG?1899500:1584979);
+ assert.equal(price.exVatCents,IVO_PUBLIC_CATALOG?1755927:1309900);
+ assert.equal(price.incVatCents,IVO_PUBLIC_CATALOG?2124672:1584979);
  assert.equal(price.installationScope,'standard_included');
- assert.equal(euro(price.incVatCents),IVO_PUBLIC_CATALOG?'€ 18.995,00':'€ 15.849,79');
+ assert.equal(euro(price.incVatCents),IVO_PUBLIC_CATALOG?'€ 21.246,72':'€ 15.849,79');
  assert.equal(validateLead(lead).success,true);
  assert.equal(validateLead({...lead,profile:{...lead.profile,moduleCount:7}}).success,false);
  assert.equal(validateLead({...lead,profile:{...lead.profile,moduleType:7}}).success,false);
@@ -98,7 +98,7 @@ test('one isolated HTTP quote is accepted and routes identical SKU/price and TEC
    const message=deliveries.find(m=>m.to===to);
    assert.ok(message,'expected independent destination '+to);
    assert.ok(message.text.includes(SKU));
-   assert.ok(message.text.includes(IVO_PUBLIC_CATALOG?'€ 18.995,00':'€ 15.849,79'));
+   assert.ok(message.text.includes(IVO_PUBLIC_CATALOG?'€ 21.246,72':'€ 15.849,79'));
    assert.ok(message.text.includes('standaardinstallatie'));
    assert.ok(message.text.includes('TECHNISCHE HOLD'));
    assert.doesNotMatch(message.text,/technisch goedgekeurd|direct leverbaar/i);
