@@ -1,6 +1,7 @@
 // Standalone quote intake. Personal data stays in form memory; never in URL/storage/analytics.
 import '../src/ads-consent.mjs';
 import {configuration} from '../src/configurator-model.mjs';
+import {suggestCapacity} from '../src/capacity-suggestion.mjs';
 import {priceForSku,euro} from '../src/assortment-prices.mjs';
 import {IVO_CANDIDATES,findIvoSku} from '../src/ivo-assortment-review.mjs';
 // All twelve SKUs may be requested for non-binding advice; final installation suitability is checked first.
@@ -15,6 +16,7 @@ const form = $('quoteForm'),button=$('submitQuote');
 let config=null,configPromise=null,submitting=false,complete=false,key=null,conversionRef=null;
 let ivoSelected=null;
 let ivoInverterSelect=null;
+let capacityChosen=false;
 function selection(){
   if(previewIvo){renderIvoSelection();return;}
   const offeredPhase=$('phase').value==='three'?'three':'single';
@@ -201,6 +203,31 @@ if(IVO_PUBLIC_CATALOG&&preset.has('sku')){
  }
 }
 if(prefilled)$('check-prefill-note').hidden=false;
+// Preserve explicit package selections from a link and from the visitor.
+capacityChosen = (preset.get('moduleType')==='9' && /^[1-6]$/.test(preset.get('moduleCount')||'')) ||
+  (IVO_PUBLIC_CATALOG && Boolean(findIvoSku(preset.get('sku'))));
+function updateCapacitySuggestion(){
+  const hint=$('capacitySuggestion');
+  if(!hint || !IVO_PUBLIC_CATALOG)return;
+  const phase=$('phase').value;
+  const annual=Number($('annualUsage').value);
+  const suggestion=suggestCapacity(annual,phase,IVO_CANDIDATES);
+  hint.hidden=!suggestion;
+  if(!suggestion){hint.textContent='';return;}
+  hint.textContent='Voorlopige richting: '+suggestion.capacity+' kWh. Gemiddeld dagverbruik: '+
+    suggestion.daily.toLocaleString('nl-NL',{minimumFractionDigits:1,maximumFractionDigits:1})+
+    ' kWh. Dit is een grove vergelijking; opwek, verbruiksprofiel en installatie bepalen de uiteindelijke keuze.';
+  const count=String(suggestion.count);
+  if(!capacityChosen && $('moduleCount').value!==count){
+    $('moduleCount').value=count;
+    refreshIvoOptions(false);
+  }
+}
+$('annualUsage').addEventListener('input',updateCapacitySuggestion);
+$('phase').addEventListener('change',updateCapacitySuggestion);
+$('moduleCount').addEventListener('change',()=>{capacityChosen=true;});
+ivoInverterSelect?.addEventListener('change',()=>{capacityChosen=true;});
+updateCapacitySuggestion();
 $('phase').addEventListener('change',selection);
 $('moduleCount').addEventListener('change',selection);
 selection();
